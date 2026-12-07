@@ -38,6 +38,11 @@ body{margin:0;background:#ececec;color:var(--ink);font-family:"Hiragino Kaku Got
 .info{padding:8px 2px;color:#333}
 .info p{margin:0 0 1.05em;line-height:1.9;font-size:14px}
 .info p.ttl{font-weight:800;font-size:15px}
+.wtable{width:100%;border-collapse:collapse;margin-top:6px}
+.wtable td{border:1px solid #e3ddc8;padding:7px 8px;font-size:13.5px}
+.wtable td:first-child{background:#fffdf5}
+.wtable td:last-child{text-align:center;width:64px}
+.wtable small{display:block;color:#888;font-size:11px}
 .greeting{display:none;background:#fff8e1;border:1px solid #f0df9a;border-radius:10px;padding:12px 14px;margin:12px 0 2px;font-size:14.5px;line-height:1.7}
 .char.own{cursor:pointer}
 .char.own:hover{filter:brightness(1.07)}
@@ -189,7 +194,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
   <h1 class="event-title">全関映　大同窓会　東京編</h1>
   <div class="meta-row"><span>👥 <span id="respCount">回答者 0名</span></span>
     <span>イラストを表示する <label class="switch"><input type="checkbox" id="partyToggle" checked onchange="toggleParty()"><i></i></label>
-    <button class="kanji-btn" onclick="openAdmin()">幹事メニュー</button><button class="msg-btn" onclick="openMsg()">管理者へのメッセージ</button></span></div>
+    <button class="kanji-btn" onclick="openAdmin()">幹事メニュー</button><button class="msg-btn" onclick="openMsg()">幹事にメッセージを送る</button></span></div>
   <div class="deadline">回答締切：2026/12/20(日) 23:00</div>
   <div class="greeting" id="greeting"></div>
 <div class="poster-wrap">
@@ -272,9 +277,6 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
   <div class="url-box share-box"><h3>この案内を共有する</h3>
     <button class="dl-btn" style="float:none" onclick="openShare()">共有する（URLコピー・2次元バーコード）</button>
     <p class="note" style="margin-top:8px">誤送信を防ぐため、共有はURLのコピーと2次元バーコードの表示のみです。</p></div>
-  <div class="url-box"><h3>このイベントのURL</h3>
-    <div class="url-row"><input readonly id="shareUrl" value="https://keenneel.github.io/ZT/"><button onclick="copyUrl()">コピーする</button></div>
-    <p class="note">※出欠の変更は、登録した端末のブラウザから行えます。</p></div>
   <a class="go-link" href="#poll" onclick="openForm()">▲ 出欠表の入力はこちら</a>
 <a class="admin-link" href="#" onclick="openAdmin();return false;">管理者画面</a>
 </main>
@@ -310,7 +312,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <p class="note">画像はエディタへ直接貼り付け（ペースト）もできます。大きな画像は自動で縮小されます。</p>
 <button class="go" onclick="saveAnnouncement()">案内文を保存する</button>
 </div>
-<div class="card"><h3 style="margin-top:0">管理者あてメッセージ</h3><div id="adminMsgs"></div><button class="toolbtn" onclick="window.open(ADMIN_MESSENGER_URL,'_blank')">幹部会チャットを開く（転送用）</button></div>
+<div class="card"><h3 style="margin-top:0">参加者から幹事へのメッセージ</h3><div id="adminMsgs"></div><button class="toolbtn" onclick="window.open(ADMIN_MESSENGER_URL,'_blank')">幹部会チャットを開く（転送用）</button></div>
 <div class="card"><h3 style="margin-top:0">登録者への一斉メール</h3>
 <p class="note">メールアドレスを登録した全員に、<b>BCC</b>で配信します（宛先同士のアドレスは見えません）。</p>
 <p class="note">※メールアドレスは暗号化して保存されており、<b>管理者もアドレスそのものは見られません</b>。配信はGASが内部で復号して行います。</p>
@@ -506,7 +508,7 @@ function openForm(){ const f = document.getElementById("formCard"); if(f) f.styl
     if(rec){ document.getElementById("name").value = rec.name;
       document.getElementById("modeNote").textContent = "※同じ名前が登録されています。修正は登録した端末から行ってください（この端末では本人確認ができないため、新規登録はできません）。幹事に連絡すれば管理者側で直せます。"; } }
   document.getElementById("poll").scrollIntoView({behavior:"smooth"}); }
-function copyUrl(){ const v = document.getElementById("shareUrl").value;
+function copyUrl(){ const v = "https://keenneel.github.io/ZT/";
   if(navigator.clipboard) navigator.clipboard.writeText(v); alert("URLをコピーしました"); }
 function downloadTableCsv(){
   const rows = [["日程","○","×","△"].concat(allData.map(e=>e.name))];
@@ -530,7 +532,7 @@ return {ok:true, pending:true};}
 async function loadAll(){
 if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]");}
 else{ try{ const d=await jsonp(GAS_URL+"?action=list"); if(d.ok) allData=d.responses;}catch(e){}}
-renderAll(); maybePrefillOwn();
+renderAll(); maybePrefillOwn(); maybeShowWelcome();
 }
 async function loadAnnouncement(){
 let html="";
@@ -601,6 +603,7 @@ if(dupE){
   else alert("同じ名前が登録されています。");
   return;
 }
+suppressWelcome = true;
 const btn=document.getElementById("submitBtn"); btn.disabled=true; btn.textContent="送信中…";
 const ip=await myIp(); const meta={ip, ua:navigator.userAgent, device:deviceType()};
   const imgPayload = entryImage? {image_thumb: entryImage.thumb, image_view: entryImage.view} : (entryImageRemoved? {image_clear: true} : {});
@@ -611,7 +614,7 @@ if(r && r.ok===false && r.error==="invalid_email"){ alert("メールアドレス
     else if(r && r.ok===false && r.error==="duplicate_name"){ alert("同じ名前が登録されています。"); }
 else if(r && r.ok===false && r.error==="conflict"){ alert("他の人が先に更新したため、競合しました。最新の内容を読み直してから編集してください。");}
 else if(r && r.ok===false){ alert("更新できませんでした（"+r.error+"）");}
-else { alert("更新しました"); if(r && r.version) editing.version = r.version; }
+else { if(r && r.version) editing.version = r.version; showDone(true, e); }
 }else{
 const token=Math.random().toString(36).slice(2)+Date.now().toString(36);
 const r=await postData(Object.assign({action:"create", token}, e, meta, imgPayload));
@@ -626,7 +629,7 @@ else{ if(r.id){ myTokens[r.id]=token; localStorage.setItem("zke_tokyo_tokens",JS
 editing={id:r.id, version:r.version||1};
 document.getElementById("submitBtn").textContent="出欠を更新する";
 document.getElementById("cancelEditBtn").style.display="block"; document.getElementById("deleteBtn").style.display="block"; }
-alert("登録しました"); }
+showDone(false, e); }
 }
 }finally{ btn.disabled=false; btn.textContent=editing?"出欠を更新する":"出欠を登録する"; setTimeout(loadAll, DEMO?100:1600);}
 }
@@ -878,6 +881,33 @@ async function openImage(id){
 /* ---------- 共有先を選ぶ画面 ---------- */
 function openShare(){ document.getElementById("shareModal").style.display = "flex"; }
 function closeModal(id){ document.getElementById(id).style.display = "none"; }
+/* ---------- 再訪問ダイアログ・完了ダイアログ ---------- */
+let welcomeShown = false, suppressWelcome = false;
+function maybeShowWelcome(){
+  if(welcomeShown || suppressWelcome) return;
+  const av = document.getElementById("adminView");
+  if(av && av.style.display === "block") return;
+  const own = (typeof myEntry === "function")? myEntry() : null;
+  if(!own) return;
+  welcomeShown = true;
+  document.getElementById("welcomeTitle").textContent = own.name + "さん";
+  let h = '<table class="wtable">' + SLOTS.map((s,i)=>'<tr><td>'+s.label+'<small>'+s.time+'</small></td><td>'+markImg(own.marks[i],26)+'</td></tr>').join("") + '</table>';
+  if(own.comment) h += '<p class="note" style="margin-top:8px">コメント： ' + esc(own.comment) + '</p>';
+  if(own.image_thumb) h += '<img class="thumb" src="' + own.image_thumb + '" alt="添付画像" style="margin-top:6px">';
+  document.getElementById("welcomeBody").innerHTML = h;
+  document.getElementById("welcomeModal").style.display = "flex";
+}
+function welcomeEdit(){ closeModal("welcomeModal"); const own = myEntry(); if(own) startEdit(own.id); }
+function welcomeView(){ closeModal("welcomeModal"); const t = document.getElementById("tally"); if(t) t.scrollIntoView({behavior:"smooth"}); }
+function showDone(isUpdate, e){
+  document.getElementById("doneTitle").textContent = isUpdate? "変更を保存しました" : "登録が完了しました";
+  let h = '<p class="note" style="margin:0 0 4px">' + esc(e.name) + ' さんの内容です。</p>'
+    + '<table class="wtable">' + SLOTS.map((s,i)=>'<tr><td>'+s.label+'<small>'+s.time+'</small></td><td>'+markImg(e.marks[i],26)+'</td></tr>').join("") + '</table>';
+  if(e.comment) h += '<p class="note" style="margin-top:8px">コメント： ' + esc(e.comment) + '</p>';
+  if(e.email) h += '<p class="note" style="margin-top:10px">✉ 確認メールを ' + esc(e.email) + ' へ送信しました。</p>';
+  document.getElementById("doneBody").innerHTML = h;
+  document.getElementById("doneModal").style.display = "flex";
+}
 /* ---------- 管理者へのメッセージ ---------- */
 function openMsg(){ document.getElementById("msgModal").style.display = "flex";
   const nm = localStorage.getItem("zke_my_name"); if(nm && !document.getElementById("msgName").value) document.getElementById("msgName").value = nm;
@@ -890,11 +920,11 @@ async function sendAdminMessage(){
   const btn = document.getElementById("msgSendBtn"); btn.disabled = true; btn.textContent = "送信中…";
   const ip = await myIp(); const meta = {ip, ua: navigator.userAgent, device: deviceType()};
   const r = await postData(Object.assign({action:"message", name, message: text}, meta));
-  btn.disabled = false; btn.textContent = "送信する";
+  btn.disabled = false; btn.textContent = "幹事に送信する";
   if(r && r.ok === false){ alert("送信できませんでした（"+r.error+"）"); return; }
   document.getElementById("msgText").value = "";
   closeModal("msgModal");
-  alert("管理者へ送信しました。内容は幹事だけが確認できます。");
+  alert("幹事に送信しました。内容は幹事だけが確認でき、他の参加者には見えません。");
 }
 /* ---------- 再訪問時のあいさつ ---------- */
 function showGreeting(){
@@ -920,11 +950,8 @@ document.getElementById("modeNote").textContent = DEMO
 : "※回答は全員で共有され、自動で集計されます。自分の回答は後から編集・削除できます。";
 (async()=>{ fitLines(); await loadAll(); showGreeting(); await loadAnnouncement();
 const ip=await myIp(); postData({action:"access", ip, ua:navigator.userAgent, device:deviceType()});
-if(location.protocol.startsWith("http")) document.getElementById("shareUrl").value = location.href.split("#")[0];
-  const pageUrl = document.getElementById("shareUrl").value;
-  const shareText = "全関映 大同窓会 東京編 〜君たちがいて、ぼくがいる〜 出欠確認（調整ちゃんZ）";
   const savedOrient = localStorage.getItem("zke_orient");
-  orient = savedOrient? savedOrient : (window.innerWidth >= 768 ? "h" : "v");
+  orient = savedOrient || "h"; // 初期表示はスマホでも横
   renderAll();
   if(!DEMO) setInterval(loadAll, 20000); // 20秒ごとに最新化
 })();
@@ -938,14 +965,28 @@ if(location.protocol.startsWith("http")) document.getElementById("shareUrl").val
   <div class="row" style="margin-top:0"><button class="btn-send" onclick="copyUrl()">URLをコピーする</button></div>
   <div class="row"><button class="btn-cancel" onclick="closeModal('shareModal')">閉じる</button></div>
 </div></div>
+<div class="modal" id="welcomeModal"><div class="sheet">
+  <h3 id="welcomeTitle">登録済みです</h3>
+  <p class="note" style="margin:4px 0 6px">あなたは次の内容で登録済みです。</p>
+  <div id="welcomeBody"></div>
+  <div class="row" style="margin-top:14px"><button class="btn-send" onclick="welcomeEdit()">登録内容を修正する</button></div>
+  <div class="row"><button class="btn-cancel" onclick="welcomeView()">そのまま出欠表を見る</button></div>
+  <div class="row"><button class="btn-cancel" onclick="closeModal('welcomeModal')">この画面を閉じる</button></div>
+</div></div>
+<div class="modal" id="doneModal"><div class="sheet">
+  <div style="text-align:center;font-size:42px;line-height:1.1">✅</div>
+  <h3 id="doneTitle" style="text-align:center">登録が完了しました</h3>
+  <div id="doneBody"></div>
+  <div class="row" style="margin-top:14px"><button class="btn-send" onclick="closeModal('doneModal')">閉じる</button></div>
+</div></div>
 <div class="modal" id="msgModal"><div class="sheet">
-  <h3>管理者（幹事）へのメッセージ</h3>
+  <h3>幹事にメッセージを送る</h3>
   <p class="note">宛先：幹事（高久保・里田・新田）あて。送信内容は幹事だけが確認でき、他の参加者には見えません。</p>
   <input type="text" id="msgName" placeholder="お名前">
   <textarea id="msgText" placeholder="メッセージを入力してください"></textarea>
   <div class="row">
     <button class="btn-cancel" onclick="closeModal('msgModal')">キャンセル</button>
-    <button class="btn-send" id="msgSendBtn" onclick="sendAdminMessage()">送信する</button>
+    <button class="btn-send" id="msgSendBtn" onclick="sendAdminMessage()">幹事に送信する</button>
   </div>
   <p class="note" id="msgNote"></p>
 </div></div>
