@@ -42,6 +42,7 @@ body{margin:0;background:#ececec;color:var(--ink);font-family:"Hiragino Kaku Got
 .char.own{cursor:pointer}
 .char.own:hover{filter:brightness(1.07)}
 .char.own .label{text-decoration:underline dotted}
+.svtag{display:inline-block;font-size:10px;font-weight:700;background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7;border-radius:8px;padding:0 5px;margin-left:4px;white-space:nowrap;vertical-align:middle}
 .hl{background:#ffe45e;color:#111;padding:0 4px;border-radius:4px;font-weight:800}
 .hl-pink{background:var(--pink);color:#fff;padding:0 4px;border-radius:4px;font-weight:800}
 .hl-date{background:#fff;color:#c00;padding:0 4px;border-radius:4px;font-weight:800;border:2px solid #c00}
@@ -250,7 +251,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <label for="name">お名前</label>
 <input type="text" id="name" placeholder="例：新田" autocomplete="name">
 <label for="comment">コメント（近況・ポエム・何でもどうぞ）</label>
-<textarea id="comment" placeholder="×でも大丈夫！ 近況とか、ポエムとかも"></textarea>
+<textarea id="comment" rows="4" placeholder="×でも大丈夫！ 近況とか、ポエムとかも"></textarea>
 <label class="fld" style="margin-top:8px">メールアドレス（任意） <a href="javascript:void(0)" onclick="toggleEmailNote()" style="font-size:12px">メールアドレスについて</a></label>
 <input type="email" id="email" placeholder="連絡のつくメールアドレス" autocomplete="email">
 <p class="note" id="emailNote" style="margin:2px 0 0;display:none">任意入力です。入力すると、登録完了や変更の通知メールがそのアドレスに届きます。アドレスは暗号化して保存され、管理者もアドレスそのものは見られません。幹事からの連絡メール（一斉・個別）の配信にだけ使われます。連絡メールは送信専用（noreply）で、返信はできません。</p>
@@ -396,15 +397,22 @@ let orient = "v"; // 既定は縦（不明な場合は縦）。PC幅なら起動
 function toggleOrient(){ orient = (orient==="h")? "v":"h"; localStorage.setItem("zke_orient", orient); renderAll(); }
 function renderAll(){
   const btn = document.getElementById("orientBtn"); if(btn) btn.textContent = "表示切替：" + (orient==="h"? "横":"縦");
-  const base = editing? allData.filter(e=>e.id!==editing.id) : allData;
   const cur = currentEntry();
-  const identical = base.some(e=> e.name===cur.name && JSON.stringify(e.marks)===JSON.stringify(cur.marks) && (e.comment||"")===cur.comment);
-  const nameTaken = !editing && !!cur.name && allData.some(e=> normalizeName(e.name)===normalizeName(cur.name));
-  const showPreview = (cur.name || cur.marks.some(m=>m)) && !identical && !nameTaken;
-  const list = showPreview? [...base, Object.assign({id:"__preview", preview:true}, cur)] : base;
-  const rc = document.getElementById("respCount"); if(rc) rc.textContent = "回答者 " + base.length + "名";
+  let list;
+  if(editing && allData.some(e=>e.id===editing.id)){
+    /* 編集中: 自分の登録済みデータをフォーム内容で差し替えて表示する (画像・IDは登録済みのものを保持し、「入力済」と示す) */
+    list = allData.map(e=> e.id===editing.id
+      ? Object.assign({}, e, cur, { id: e.id, name: cur.name || e.name, saved: true, image_thumb: e.image_thumb || "", image_view: e.image_view || "" })
+      : e);
+  } else {
+    const identical = allData.some(e=> e.name===cur.name && JSON.stringify(e.marks)===JSON.stringify(cur.marks) && (e.comment||"")===cur.comment);
+    const nameTaken = !!cur.name && allData.some(e=> normalizeName(e.name)===normalizeName(cur.name));
+    const showPreview = (cur.name || cur.marks.some(m=>m)) && !identical && !nameTaken;
+    list = showPreview? [...allData, Object.assign({id:"__preview", preview:true}, cur)] : allData;
+  }
+  const rc = document.getElementById("respCount"); if(rc) rc.textContent = "回答者 " + allData.length + "名";
   const t = document.getElementById("tally");
-  const personHead = e=>'<th class="person-h'+(e.preview?" preview-h":"")+'" '+(myTokens[e.id]? 'onclick="startEdit(\''+e.id+'\')" title="クリックで変更"':'')+'>'+esc(e.preview? "入力中": e.name)+'</th>';
+  const personHead = e=>'<th class="person-h'+(e.preview?" preview-h":"")+'" '+(myTokens[e.id]? 'onclick="startEdit(\''+e.id+'\')" title="クリックで変更"':'')+'>'+(e.preview? "入力中" : esc(e.name) + (e.saved? '<span class="svtag">入力済</span>' : ""))+'</th>';
   if(orient === "h"){
     /* 横表示：行=日程、列=回答者（本家形式） */
     let h = '<table class="grid"><tr><th class="slotname">日程</th>'
@@ -627,7 +635,7 @@ editing={id:e.id, version:e.version};
 document.getElementById("name").value=e.name; document.getElementById("comment").value=e.comment||"";
 document.getElementById("email").value = myTokens[e.id]? (localStorage.getItem("zke_my_email")||"") : "";
 answers=[...e.marks];
-document.querySelectorAll("#slots.slot").forEach((row,i)=>row.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x.dataset.sym===answers[i])));
+document.querySelectorAll("#slots .seg").forEach((seg,i)=>seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x.dataset.sym===answers[i])));
 document.getElementById("submitBtn").textContent="出欠を更新する";
 document.getElementById("cancelEditBtn").style.display="block"; document.getElementById("deleteBtn").style.display="block";
   entryImage = null; entryImageRemoved = false; showAttachPreview(e.image_thumb || null);
