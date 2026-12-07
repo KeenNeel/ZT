@@ -586,7 +586,13 @@ if(!editing){ const own = (typeof myEntry==="function")? myEntry(): null; if(own
 localStorage.setItem("zke_my_name", e.name);
 if(!e.name){ alert("お名前を入れてください"); return;}
 if(e.marks.some(m=>!m)){ alert("4つの項目すべてで ○×△ のどれかを押してください"); return;}
-if(dupNameEntry(e.name, editing? editing.id : null)){ alert("同じ名前が登録されています。"); return; }
+const dupE = dupNameEntry(e.name, editing? editing.id : null);
+if(dupE){
+  const ownName = normalizeName(localStorage.getItem("zke_my_name")||"") === normalizeName(e.name);
+  if(!editing && ownName){ alert("『"+e.name+"』さんはすでに登録されています。\nこの端末では本人確認ができないため、ここから修正はできません。登録した端末でページを開くか、幹事に連絡してください（管理者側で修正できます）。"); }
+  else alert("同じ名前が登録されています。");
+  return;
+}
 const btn=document.getElementById("submitBtn"); btn.disabled=true; btn.textContent="送信中…";
 const ip=await myIp(); const meta={ip, ua:navigator.userAgent, device:deviceType()};
   const imgPayload = entryImage? {image_thumb: entryImage.thumb, image_view: entryImage.view} : (entryImageRemoved? {image_clear: true} : {});
@@ -602,7 +608,11 @@ else { alert("更新しました"); cancelEdit();}
 const token=Math.random().toString(36).slice(2)+Date.now().toString(36);
 const r=await postData(Object.assign({action:"create", token}, e, meta, imgPayload));
 if(r && r.ok===false && r.error==="invalid_email"){ alert("メールアドレスの形式が正しくありません。"); }
-    else if(r && r.ok===false && r.error==="duplicate_name"){ alert("同じ名前が登録されています。"); }
+    else if(r && r.ok===false && r.error==="duplicate_name"){
+  const ownName = normalizeName(localStorage.getItem("zke_my_name")||"") === normalizeName(e.name);
+  if(ownName) alert("『"+e.name+"』さんはすでに登録されています。\nこの端末では本人確認ができないため、ここから修正はできません。登録した端末でページを開くか、幹事に連絡してください（管理者側で修正できます）。");
+  else alert("同じ名前が登録されています。");
+}
 else if(r && r.ok===false){ alert("登録できませんでした（"+r.error+"）");}
 else{ if(r.id){ myTokens[r.id]=token; localStorage.setItem("zke_tokyo_tokens",JSON.stringify(myTokens));}
 alert("登録しました"); document.getElementById("comment").value=""; document.getElementById("email").value=""; answers=[null,null,null,null];
