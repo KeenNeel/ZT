@@ -1,0 +1,7 @@
+# セキュリティ: GAS側コード（管理者パスワードを含む）と配布物は Git に載せない
+Code.gs
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
