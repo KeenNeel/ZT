@@ -522,7 +522,7 @@ return {ok:true, pending:true};}
 async function loadAll(){
 if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]");}
 else{ try{ const d=await jsonp(GAS_URL+"?action=list"); if(d.ok) allData=d.responses;}catch(e){}}
-renderAll();
+renderAll(); maybePrefillOwn();
 }
 async function loadAnnouncement(){
 let html="";
@@ -583,7 +583,7 @@ async function myIp(){ try{ const r=await fetch("https://api.ipify.org?format=js
 async function submitForm(){
 const e=currentEntry(); e.email = (document.getElementById("email").value || "").trim();
 if(!editing){ const own = (typeof myEntry==="function")? myEntry(): null; if(own) editing = {id: own.id, version: own.version}; }
-localStorage.setItem("zke_my_name", e.name);
+localStorage.setItem("zke_my_name", e.name); if(e.email) localStorage.setItem("zke_my_email", e.email);
 if(!e.name){ alert("お名前を入れてください"); return;}
 if(e.marks.some(m=>!m)){ alert("4つの項目すべてで ○×△ のどれかを押してください"); return;}
 const dupE = dupNameEntry(e.name, editing? editing.id : null);
@@ -603,7 +603,7 @@ if(r && r.ok===false && r.error==="invalid_email"){ alert("メールアドレス
     else if(r && r.ok===false && r.error==="duplicate_name"){ alert("同じ名前が登録されています。"); }
 else if(r && r.ok===false && r.error==="conflict"){ alert("他の人が先に更新したため、競合しました。最新の内容を読み直してから編集してください。");}
 else if(r && r.ok===false){ alert("更新できませんでした（"+r.error+"）");}
-else { alert("更新しました"); cancelEdit();}
+else { alert("更新しました"); if(r && r.version) editing.version = r.version; }
 }else{
 const token=Math.random().toString(36).slice(2)+Date.now().toString(36);
 const r=await postData(Object.assign({action:"create", token}, e, meta, imgPayload));
@@ -614,21 +614,32 @@ if(r && r.ok===false && r.error==="invalid_email"){ alert("メールアドレス
   else alert("同じ名前が登録されています。");
 }
 else if(r && r.ok===false){ alert("登録できませんでした（"+r.error+"）");}
-else{ if(r.id){ myTokens[r.id]=token; localStorage.setItem("zke_tokyo_tokens",JSON.stringify(myTokens));}
-alert("登録しました"); document.getElementById("comment").value=""; document.getElementById("email").value=""; answers=[null,null,null,null];
-document.querySelectorAll(".seg").forEach(seg=>seg.querySelectorAll("button").forEach(x=>x.classList.remove("on")));}
+else{ if(r.id){ myTokens[r.id]=token; localStorage.setItem("zke_tokyo_tokens",JSON.stringify(myTokens));
+editing={id:r.id, version:r.version||1};
+document.getElementById("submitBtn").textContent="出欠を更新する";
+document.getElementById("cancelEditBtn").style.display="block"; document.getElementById("deleteBtn").style.display="block"; }
+alert("登録しました"); }
 }
 }finally{ btn.disabled=false; btn.textContent=editing?"出欠を更新する":"出欠を登録する"; setTimeout(loadAll, DEMO?100:1600);}
 }
-function startEdit(id){
-const e=allData.find(x=>x.id===id); if(!e) return;
+function fillForm(e){
 editing={id:e.id, version:e.version};
 document.getElementById("name").value=e.name; document.getElementById("comment").value=e.comment||"";
+document.getElementById("email").value = myTokens[e.id]? (localStorage.getItem("zke_my_email")||"") : "";
 answers=[...e.marks];
 document.querySelectorAll("#slots.slot").forEach((row,i)=>row.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x.dataset.sym===answers[i])));
 document.getElementById("submitBtn").textContent="出欠を更新する";
 document.getElementById("cancelEditBtn").style.display="block"; document.getElementById("deleteBtn").style.display="block";
-  entryImage = null; entryImageRemoved = false; showAttachPreview(e.image_thumb || null); openForm(); renderAll();
+  entryImage = null; entryImageRemoved = false; showAttachPreview(e.image_thumb || null);
+}
+function startEdit(id){
+const e=allData.find(x=>x.id===id); if(!e) return;
+fillForm(e); openForm(); renderAll();
+}
+function maybePrefillOwn(){
+  if(editing) return;
+  const own = (typeof myEntry==="function")? myEntry(): null;
+  if(own && !document.getElementById("name").value) fillForm(own);
 }
 function cancelEdit(){ editing=null; window._adminEdit = false; document.getElementById("submitBtn").textContent="出欠を登録する";
 document.getElementById("cancelEditBtn").style.display="none"; renderAll();}
