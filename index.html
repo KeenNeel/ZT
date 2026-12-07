@@ -79,11 +79,11 @@ table.grid th.preview-h{background:#fff3e0;color:#e65100}
 .circle-btn:active{transform:scale(.97)}
 /* 入力フォーム */
 .ticket{background:#fff;color:var(--ink);border:1px solid #ddd;border-radius:10px;padding:16px 14px}
-.slot{padding:12px 0 14px;border-bottom:1px dotted #bbb}
+.slot{padding:7px 0 8px;border-bottom:1px dotted #bbb}
 .slot:last-of-type{border-bottom:none}
 .when{font-weight:700;font-size:14.5px;line-height:1.5}
 .when small{display:block;font-weight:400;color:#777;font-size:12.5px}
-.seg{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.seg{display:flex;justify-content:flex-end;gap:10px;margin-top:5px}
 .seg button{width:60px;height:60px;flex:none;cursor:pointer;padding:5px;border-radius:14px;
   background:linear-gradient(180deg,#ffffff,#dedede);border:2px solid #aaa;
   box-shadow:0 6px 0 #9a9a9a,0 10px 14px rgba(0,0,0,.25);transition:all .06s}
@@ -92,10 +92,10 @@ table.grid th.preview-h{background:#fff3e0;color:#e65100}
 .seg button.on[data-sym="○"]{border-color:var(--green);outline:3px solid var(--green)}
 .seg button.on[data-sym="×"]{border-color:#ff2d95;outline:3px solid #ff2d95}
 .seg button.on[data-sym="△"]{border-color:var(--yellow);outline:3px solid var(--yellow)}
-label{display:block;font-weight:700;margin:16px 0 6px;font-size:14px}
+label{display:block;font-weight:700;margin:9px 0 4px;font-size:14px}
 input[type=text],textarea{width:100%;font-size:16px;padding:11px;border:1.5px solid #bbb;border-radius:8px;background:#fff}
-textarea{min-height:84px}
-.go{display:block;width:100%;margin-top:20px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;background:var(--green);color:#fff;border:0;border-radius:10px}
+textarea{min-height:60px}
+.go{display:block;width:100%;margin-top:10px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;background:var(--green);color:#fff;border:0;border-radius:10px}
 .go:disabled{background:#999}
 .note{font-size:12.5px;color:#999;line-height:1.7}.ticket .note{color:#777}
 .url-box{margin-top:30px}
@@ -146,7 +146,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 .share-row{display:flex;gap:14px;flex-wrap:wrap}
 .share-row a,.share-row button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;cursor:pointer;text-decoration:none;color:#555;font-size:11px;padding:0}
 .share-row img{width:48px;height:48px}
-.attach img{max-width:180px;border-radius:8px;display:block;margin:6px 0}
+.attach img{max-width:130px;max-height:88px;border-radius:8px;display:block;margin:4px 0}
 .toolbtn2{padding:8px 14px;border-radius:8px;border:2px solid var(--ink);background:#fff;font-weight:700;cursor:pointer;margin-right:8px}
 #imgModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;align-items:center;justify-content:center}
 #imgModal img{max-width:92vw;max-height:88vh;border-radius:8px}
@@ -247,10 +247,10 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <label>画像（任意）</label>
     <div class="attach">
       <img id="attachPreview" style="display:none" alt="添付画像プレビュー">
-      <button type="button" class="toolbtn2" onclick="document.getElementById('entryImgFile').click()">画像を選ぶ</button>
-      <button type="button" class="toolbtn2" id="attachRemove" style="display:none" onclick="clearEntryImage()">画像を外す</button>
+      <button type="button" class="toolbtn2" style="padding:5px 10px;font-size:13px" onclick="document.getElementById('entryImgFile').click()">画像を選ぶ</button>
+      <button type="button" class="toolbtn2" id="attachRemove" style="display:none;padding:5px 10px;font-size:13px" onclick="clearEntryImage()">画像を外す</button>
       <input type="file" id="entryImgFile" accept="image/*" style="display:none" onchange="entryImageFile(this)">
-      <p class="note">フォーム表示中は、ここに画像を貼り付け（ペースト）もできます。大きな画像は自動で縮小され、サムネイル用（小）と閲覧用（大）が保存されます。</p>
+      <p class="note" style="margin:3px 0 0">貼り付けでもOK。大きな画像は自動で縮小されます。</p>
     </div>
     <button class="go" id="submitBtn" onclick="submitForm()">出欠を登録する</button>
 <button class="go" id="cancelEditBtn" style="display:none;background:#555" onclick="cancelEdit()">編集をやめる</button>
@@ -259,8 +259,8 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 </div>
 
   <div class="url-box share-box"><h3>この案内を共有する</h3>
-    <button class="dl-btn" style="float:none" onclick="openShare()">共有先を選んで共有する</button>
-    <p class="note" style="margin-top:8px">押すと共有先（URLコピー / メール / Facebook / LINE など）を選ぶ画面が出ます。</p></div>
+    <button class="dl-btn" style="float:none" onclick="openShare()">共有する（URLコピー・2次元バーコード）</button>
+    <p class="note" style="margin-top:8px">誤送信を防ぐため、共有はURLのコピーと2次元バーコードの表示のみです。</p></div>
   <div class="url-box"><h3>このイベントのURL</h3>
     <div class="url-row"><input readonly id="shareUrl" value="https://keenneel.github.io/ZT/"><button onclick="copyUrl()">コピーする</button></div>
     <p class="note">※出欠の変更は、登録した端末のブラウザから行えます。</p></div>
@@ -299,7 +299,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <p class="note">画像はエディタへ直接貼り付け（ペースト）もできます。大きな画像は自動で縮小されます。</p>
 <button class="go" onclick="saveAnnouncement()">案内文を保存する</button>
 </div>
-<div class="card"><h3 style="margin-top:0">管理者あてメッセージ</h3><div id="adminMsgs"></div></div>
+<div class="card"><h3 style="margin-top:0">管理者あてメッセージ</h3><div id="adminMsgs"></div><button class="toolbtn" onclick="window.open(ADMIN_MESSENGER_URL,'_blank')">幹部会チャットを開く（転送用）</button></div>
 <div class="card"><h3 style="margin-top:0">入力された出欠</h3><div id="adminResponses"></div></div>
 <div class="card"><h3 style="margin-top:0">ログ（アクセス・入力・編集・削除）</h3><div id="adminLogs"></div></div>
 </div>
@@ -315,7 +315,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbwTbHNXcOKks_dedUx6ROjw
 /* 管理者メッセージの宛先チャットURL。Messengerで幹部会チャットを開いたときの
    アドレス (https://www.messenger.com/t/数字...) を貼ると、そのチャットが直接開きます。
    空のままなら Messenger のトップを開きます。 */
-const ADMIN_MESSENGER_URL = "";
+const ADMIN_MESSENGER_URL = "https://www.facebook.com/messages/t/2424620728363837";
 const DEMO_ADMIN_PASSWORD = "demo"; // デモ動作時の管理者パスワード（GAS連携時は Code.gs 側のパスワード）
 
 const MARKS = [
@@ -710,20 +710,8 @@ async function openImage(id){
   document.getElementById("imgModal").style.display = "flex";
 }
 /* ---------- 共有先を選ぶ画面 ---------- */
-function openShare(){ document.getElementById("shareModal").style.display = "flex";
-  document.getElementById("nativeShareWrap").style.display = navigator.share? "block":"none"; }
+function openShare(){ document.getElementById("shareModal").style.display = "flex"; }
 function closeModal(id){ document.getElementById(id).style.display = "none"; }
-function sharePageUrl(){ const el = document.getElementById("shareUrl"); return el? el.value : location.href.split("#")[0]; }
-function shareVia(kind){
-  const url = sharePageUrl();
-  const text = "全関映 大同窓会 東京編 〜君たちがいて、ぼくがいる〜 出欠確認（調整ちゃんZ）";
-  closeModal("shareModal");
-  if(kind === "copy"){ copyUrl(); }
-  else if(kind === "mail"){ location.href = "mailto:?subject="+encodeURIComponent(text)+"&body="+encodeURIComponent(text+"\n"+url); }
-  else if(kind === "fb"){ window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url), "_blank"); }
-  else if(kind === "line"){ window.open("https://social-plugins.line.me/lineit/share?url="+encodeURIComponent(url), "_blank"); }
-  else if(kind === "native" && navigator.share){ navigator.share({title: text, text: text, url}).catch(()=>{}); }
-}
 /* ---------- 管理者へのメッセージ ---------- */
 function openMsg(){ document.getElementById("msgModal").style.display = "flex";
   const nm = localStorage.getItem("zke_my_name"); if(nm && !document.getElementById("msgName").value) document.getElementById("msgName").value = nm;
@@ -738,15 +726,9 @@ async function sendAdminMessage(){
   const r = await postData(Object.assign({action:"message", name, message: text}, meta));
   btn.disabled = false; btn.textContent = "送信する";
   if(r && r.ok === false){ alert("送信できませんでした（"+r.error+"）"); return; }
-  // Messenger 幹部会チャットを開き、本文を貼れるようクリップボードへコピー
-  const full = "【調整ちゃんZから】"+name+"さん：\n"+text;
-  try{ await navigator.clipboard.writeText(full); }catch(_){}
   document.getElementById("msgText").value = "";
   closeModal("msgModal");
-  const target = ADMIN_MESSENGER_URL || "https://www.messenger.com/";
-  if(confirm("メッセージを記録しました。\nMessengerの幹部会チャット「全関映 関東同窓会幹部会」を開きますか？\n（開いたら、貼り付けてもう一度送信してください。本文はコピー済みです）")){
-    window.open(target, "_blank");
-  }
+  alert("管理者へ送信しました。内容は幹事だけが確認できます。");
 }
 /* ---------- 再訪問時のあいさつ ---------- */
 function showGreeting(){
@@ -784,19 +766,15 @@ if(location.protocol.startsWith("http")) document.getElementById("shareUrl").val
 <div id="imgModal" onclick="this.style.display='none'"><img id="imgModalImg" alt="添付画像"></div>
 
 <div class="modal" id="shareModal"><div class="sheet">
-  <h3>共有先を選んでください</h3>
-  <div class="share-grid">
-    <button onclick="shareVia('copy')"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA+VemSAAAFDElEQVR4nO3da04bMRiG0aFibcmak821P1AEJaWZi2/v+JwN4Fp++DzpKCwLAAAAAAAAAGfy1nsBpVwul9+910CW+/0ef/4j/wFipZa0qCMWK1h6GT3ooRcnXEYxasjDLUq0jG6kmIdZiHBJM0LI3RcgXNL1DPlXrx+8LOLlHHqe4y6/OYTLWbWexs0nsHg5s9bnu2nA4mUGLc95k3EvXGZV+0pdfQKLl5nVPv9VAxYv1O2gWsDihU+1eqgSsHjhWY0uigcsXvhZ6T6KBixeeK1kJ11fpQSOKRaw6QvrleqlSMDihe1KdHM4YPHCfkf78QwMwQ4FbPrCcUc62h2weKGcvT25QkOwXQGbvlDenq5MYAi2OWDTF+rZ2pcJDMEEDME2Bez6DPVt6cwEhmCrAzZ9oZ21vZnAEEzAEEzAEGxVwJ5/ob013ZnAEEzAEEzAEEzAEOxlwD7Agn5e9WcCQ7D33guY2e12672EONfrtfcShiLgDoS732PvhPzBFbox8ZZhHz8IuCGHriz7KeBmHLY6Zt9XATcw+yGrbeb9FTAEE3BlM0+HlmbdZwFDMAFDMAFDMG9iDcTbRc9mfbZdywSGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYAKGYFN/rexoX1k62nr+xVffjmXKgBNCGdVj74Q8humu0OItwz6OYaqAHbqy7Gd/0wTssNVhX/uaImCHrC77288UAcNZnT5g06EN+9zH6QOGMxMwBBMwBJvyTayfeLvomWfbsZnAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEEzAEOy99wI4j9vt1nsJ0zGBIZiAIZiAIZiAOYXr9dp7CV0IGIIJmHizTt9lETDhZo53WQRMsNnjXRYBE0q8H7yJRRTh/k3AFCOu9lyhIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZiAIZivlf3CX5gnjQkMwQQMwQQMwU4fsD/30YZ97uP0AcOZTRGw6VCX/e1nioCXxSGrxb72NU3Ay+KwlWY/+5sq4GVx6Eqxj2OY8k2sx+Hz5tV2wh3LlAE/OIykm+4KDWciYAgmYAgmYAgmYAj2MuD7/f7WYiHAs1f9mcAQTMAQTMAQTMAQbFXAPsiC9tZ0ZwJDMAFDMAFDsNUBew6Gdtb2ZgJDsE0Bm8JQ35bOTGAIJmAItjlg12ioZ2tfJjAE2xWwKQzl7enKBIZguwM2haGcvT0dmsAihuOOdOQKDcEOB2wKw35H+ykygUUM25XoptgVWsSwXqlePANDsKIBm8LwWslOik9gEcPPSvdR5QotYnhWo4tqz8Aihk+1eqj6IZaIoW4H1T+FFjEzq33+m8Z1uVx+t/x50EurwdX0/4FNY2bQ8pw3f5FDxJxZ6/PdNSZXas6i12Dq+iqlacwZ9DzHwwRkGpNmhAHUfQHfCZnRjRDuwzAL+RcxM4qRov1qyEV9J2R6GTXch6EX9xNBU8vowX4Xtdj/ETVbpcUKAAAAAAAAK/0BlKBA20SRyUQAAAAASUVORK5CYII=" alt="">URLコピー</button>
-    <button onclick="shareVia('mail')"><img src="data:image/png;base64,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" alt="">メール</button>
-    <button onclick="shareVia('fb')"><img src="data:image/png;base64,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" alt="">Facebook</button>
-    <button onclick="shareVia('line')"><img src="data:image/png;base64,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" alt="">LINE</button>
-  </div>
-  <div id="nativeShareWrap" style="display:none;margin-top:6px"><button class="btn-send" style="width:100%;padding:12px;border-radius:10px" onclick="shareVia('native')">その他のアプリで共有…</button></div>
-  <div class="row"><button class="btn-cancel" onclick="closeModal('shareModal')">キャンセル</button></div>
+  <h3>共有する</h3>
+  <div style="text-align:center"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYwAAAGMAQAAAADhQqjnAAACWUlEQVR4nO2cUU7EMAxEZ1D/kxtw/2PtDZITmA87Sdvlp6sFXDQRQmnqJ2rJctxxCg0XR/+4SgBChAgR8rMI56hgBTpZ47ZP9gbJfRGSFCnmA4C1dY8kOk8G2X0RkhUZOQroRDF7RHSZ2Upl9Q8eTMj9ke10zWIErBgBlPamvyJEyHEU82zmhdl+9/zjBxNySyTy2EHB8Bqs03q1Ts9mO4O0vghJjPR4a4y1Yv7DT+OnPRnk9kVIOmTDKYkB6PQV6zTAzgZpfRGSE4GZuTSB8o3kP/SKnWVL64uQnMiIohLimLWlhs35slaMCbk8Vs1vvRIgYADnok969cqfv/dgQv4X4mIF4NnL9Qpr8NYSGTpGvG8m90VIOmTtlbEztggw3yvX3C9Ne6WQy2PUXqNZ6cGGqNBUjwl5G9KJYqywx2iCtwgz1sPlDXwRkgvZAKDXqO0BAPTQKs28SHPDUbMl9kVITmQDgGKMHmWLAMPoKI03TR/2ew8m5N8gG6ZeUQyd5m1Kv9krjlIGS0vsi5CcCFbB/yT4x7zs1lXzC3kZ8STW4ir0sXkO1hcfqseEvK6P7dIUgIMmdrBUHhNyeaxzFzZKL//N0qLa9y7SOhOb1hcheZHjZ0dA52yIu9HxY6XUvgjJh7h20fyCSyJrro8t3ay0ca4srS9CciJYL5IlJrN5dK7HmnpJQt6A+Ouk1/xz5fj15W18EZIDOeexCKdxAGPazEa58piQ15AVRZ3otAfXvjk64yPksvsiJBniPfEltI6GuO0PxMKPwqpfKeQVhPrfUEKECLk58gWdGZUtf7yD6wAAAABJRU5ErkJggg==" alt="2次元バーコード" style="width:220px;height:220px">
+  <p class="note" style="margin:4px 0 10px">相手のスマホで読み取ってください（公開ページが開きます）</p></div>
+  <div class="row" style="margin-top:0"><button class="btn-send" onclick="copyUrl()">URLをコピーする</button></div>
+  <div class="row"><button class="btn-cancel" onclick="closeModal('shareModal')">閉じる</button></div>
 </div></div>
 <div class="modal" id="msgModal"><div class="sheet">
   <h3>管理者（幹事）へのメッセージ</h3>
-  <p class="note">宛先：Messengerグループ「全関映 関東同窓会幹部会」（高久保・里田・新田）</p>
+  <p class="note">宛先：幹事（高久保・里田・新田）あて。送信内容は幹事だけが確認でき、他の参加者には見えません。</p>
   <input type="text" id="msgName" placeholder="お名前">
   <textarea id="msgText" placeholder="メッセージを入力してください"></textarea>
   <div class="row">
