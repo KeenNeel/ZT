@@ -649,8 +649,14 @@ fillForm(e); openForm(); renderAll();
 }
 function maybePrefillOwn(){
   if(editing) return;
-  const own = (typeof myEntry==="function")? myEntry(): null;
-  if(own && !document.getElementById("name").value) fillForm(own);
+  const own = (typeof recognizedEntry==="function")? recognizedEntry(): null;
+  if(!own || document.getElementById("name").value) return;
+  if(myTokens[own.id]){ fillForm(own); return; }
+  document.getElementById("name").value = own.name; document.getElementById("comment").value = own.comment || "";
+  document.getElementById("email").value = localStorage.getItem("zke_my_email") || "";
+  answers = [...own.marks];
+  document.querySelectorAll("#slots .seg").forEach((seg,i)=>seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x.dataset.sym===answers[i])));
+  entryImage = null; entryImageRemoved = false; showAttachPreview(own.image_thumb || null);
 }
 function cancelEdit(){ editing=null; window._adminEdit = false; document.getElementById("submitBtn").textContent="出欠を登録する";
 document.getElementById("cancelEditBtn").style.display="none"; renderAll();}
@@ -887,17 +893,19 @@ function maybeShowWelcome(){
   if(welcomeShown || suppressWelcome) return;
   const av = document.getElementById("adminView");
   if(av && av.style.display === "block") return;
-  const own = (typeof myEntry === "function")? myEntry() : null;
+  const own = (typeof recognizedEntry === "function")? recognizedEntry() : ((typeof myEntry === "function")? myEntry() : null);
   if(!own) return;
+  const hasToken = !!(typeof myTokens !== "undefined" && myTokens[own.id]);
   welcomeShown = true;
   document.getElementById("welcomeTitle").textContent = own.name + "さん";
   let h = '<table class="wtable">' + SLOTS.map((s,i)=>'<tr><td>'+s.label+'<small>'+s.time+'</small></td><td>'+markImg(own.marks[i],26)+'</td></tr>').join("") + '</table>';
   if(own.comment) h += '<p class="note" style="margin-top:8px">コメント： ' + esc(own.comment) + '</p>';
   if(own.image_thumb) h += '<img class="thumb" src="' + own.image_thumb + '" alt="添付画像" style="margin-top:6px">';
+  if(!hasToken) h += '<p class="note" style="margin-top:10px">この端末では本人確認ができないため、ここからの修正はできません。登録した端末で開くか、幹事に連絡してください（管理者側で修正できます）。</p>';
   document.getElementById("welcomeBody").innerHTML = h;
   document.getElementById("welcomeModal").style.display = "flex";
 }
-function welcomeEdit(){ closeModal("welcomeModal"); const own = myEntry(); if(own) startEdit(own.id); }
+function welcomeEdit(){ closeModal("welcomeModal"); const own = myEntry(); if(own){ startEdit(own.id); return; } const rec = (typeof recognizedEntry === "function")? recognizedEntry() : null; if(rec) alert("『" + rec.name + "』さんはすでに登録されています。\nこの端末では本人確認ができないため、ここから修正はできません。登録した端末でページを開くか、幹事に連絡してください（管理者側で修正できます）。"); }
 function welcomeView(){ closeModal("welcomeModal"); const t = document.getElementById("tally"); if(t) t.scrollIntoView({behavior:"smooth"}); }
 function showDone(isUpdate, e){
   document.getElementById("doneTitle").textContent = isUpdate? "変更を保存しました" : "登録が完了しました";
