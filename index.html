@@ -279,6 +279,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 
   <h2 class="sec-title" id="poll">出欠入力</h2>
   <div class="ticket" id="formCard" style="display:none">
+<div style="text-align:right"><button type="button" class="dl-btn" onclick="closeForm()">✕ 閉じる</button></div>
 <div id="slots"></div>
 <label for="name">お名前</label>
 <input type="text" id="name" placeholder="例：新田" autocomplete="name">
@@ -528,6 +529,7 @@ function renderParty(list){
 function toggleParty(){ const on = document.getElementById("partyToggle").checked;
   document.getElementById("partyScene").style.display = on? "block":"none"; }
 let formOpened = false;
+function closeForm(){ if(editing) cancelEdit(); document.getElementById("formCard").style.display = "none"; }
 function openForm(){ const f = document.getElementById("formCard"); if(f) f.style.display = "block";
   document.getElementById("poll").scrollIntoView({behavior:"smooth"}); }
 function copyUrl(){ const v = "https://keenneel.github.io/ZT/";
@@ -676,17 +678,23 @@ document.getElementById("name").value=""; document.getElementById("comment").val
 answers=[null,null,null,null];
 document.querySelectorAll("#slots .seg").forEach(seg=>seg.querySelectorAll("button").forEach(x=>x.classList.remove("on")));
 entryImage = null; entryImageRemoved = false; showAttachPreview(null); renderAll();}
-async function removeEntry(id){
-if(!confirm("この回答を削除しますか？")) return;
-const r=await postData({action:"remove", id, token:myTokens[id]||""});
-if(r && r.ok===false){ alert("削除できませんでした（"+r.error+"）"); return;}
-delete myTokens[id]; localStorage.setItem("zke_tokyo_tokens",JSON.stringify(myTokens));
-setTimeout(loadAll, DEMO?100:1600);
-}
-function myEntry(){ return allData.find(e=>myTokens[e.id]); }
-async function removeCurrent(){ if(!editing) return; const id = editing.id; await removeEntry(id); cancelEdit(); entryImage = null; entryImageRemoved = false; showAttachPreview(null);
-  document.getElementById("name").value=""; document.getElementById("comment").value=""; document.getElementById("email").value=""; answers=[null,null,null,null];
-  document.querySelectorAll(".seg").forEach(seg=>seg.querySelectorAll("button").forEach(x=>x.classList.remove("on"))); entryImage = null; entryImageRemoved = false; showAttachPreview(null); }
+let pendingRemove = null;
+function removeEntry(id){ const e = allData.find(x=>x.id===id) || (editing && editing.id===id ? editing : null);
+ if(!e) return; pendingRemove = e;
+ document.getElementById("delModalName").textContent = e.name + " さんの回答";
+ document.getElementById("delModal").style.display = "flex"; }
+function closeDelModal(){ document.getElementById("delModal").style.display = "none"; pendingRemove = null; }
+async function doRemove(){ const e = pendingRemove; closeDelModal(); if(!e) return;
+ const r = await postData({action:"remove", id: e.id, version: e.version, token: myTokens[e.id] || ""});
+ if(r && r.ok === false){ alert("削除できませんでした（" + r.error + "）"); return; }
+ delete myTokens[e.id]; localStorage.setItem("zke_tokyo_tokens", JSON.stringify(myTokens));
+ if(editing && editing.id === e.id){ cancelEdit();
+  document.getElementById("name").value=""; document.getElementById("comment").value=""; document.getElementById("email").value="";
+  answers=[null,null,null,null];
+  document.querySelectorAll(".seg").forEach(seg=>seg.querySelectorAll("button").forEach(x=>x.classList.remove("on")));
+  entryImage = null; entryImageRemoved = false; showAttachPreview(null); }
+ toast("削除しました"); setTimeout(loadAll, DEMO? 100 : 1600); }
+function removeCurrent(){ if(!editing) return; removeEntry(editing.id); }
 
 
 /* ---------- 管理者 ---------- */
@@ -988,6 +996,14 @@ const ip=await myIp(); postData({action:"access", ip, ua:navigator.userAgent, de
   <div class="row" style="margin-top:0"><button class="btn-send" onclick="copyUrl()">URLをコピーする</button></div>
   <div class="row"><button class="btn-cancel" onclick="closeModal('shareModal')">閉じる</button></div>
 </div></div>
+<div class="modal" id="delModal"><div class="sheet">
+  <h3>この回答を削除しますか？</h3>
+  <p id="delModalName" style="font-weight:700;margin:6px 0"></p>
+  <p class="note">削除すると出欠表から消えます。元に戻せません。</p>
+  <button class="go" style="background:#c0392b;width:100%" onclick="doRemove()">削除する</button>
+  <button class="dl-btn" style="width:100%;margin-top:8px" onclick="closeDelModal()">やめる</button>
+</div></div>
+
 <div class="modal" id="welcomeModal"><div class="sheet">
   <h3 id="welcomeTitle">登録済みです</h3>
   <p class="note" style="margin:4px 0 6px">あなたは次の内容で登録済みです。</p>
