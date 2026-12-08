@@ -529,16 +529,16 @@ fish:'<path d="M-10,1 Q-4,-5 3,-3.6 L10,-7 L9.4,0 L10,6 Q3,3.4 -4,4.4 Q-9,4 -10,
 fishbone:'<g stroke="#a89f8d" stroke-width="1.7" stroke-linecap="round"><path d="M-9,0 H6"/><path d="M-5,-3.4 V3.4"/><path d="M-1,-4 V4"/><path d="M3,-3.4 V3.4"/></g><circle cx="9" cy="0" r="2.6" fill="none" stroke="#a89f8d" stroke-width="1.5"/><circle cx="9.8" cy="-0.6" r="0.7" fill="#a89f8d"/>',
 apple:'<circle cx="0" cy="1.4" r="5.6" fill="#e23b3b"/><path d="M0,-3.4 q0.8,-3 3,-3.4" stroke="#6e4520" fill="none" stroke-width="1.4"/><ellipse cx="3" cy="-5.2" rx="2.6" ry="1.2" fill="#4a9e4a" transform="rotate(-24 3 -5.2)"/><ellipse cx="-2" cy="-0.6" rx="1.5" ry="2.2" fill="#f08383" opacity="0.7"/>',
 salad:'<path d="M-8.6,1.6 a8.6,5.4 0 0,0 17.2,0 Z" fill="#5b8dd9"/><circle cx="-4.4" cy="0.4" r="3.1" fill="#58b368"/><circle cx="0" cy="-1.4" r="3.6" fill="#6cc477"/><circle cx="4.4" cy="0.4" r="3.1" fill="#58b368"/><circle cx="1" cy="-0.8" r="1.25" fill="#e74c3c"/>',
-pea:'<circle cx="0" cy="0" r="1.9" fill="#58b368"/><circle cx="-0.6" cy="-0.6" r="0.6" fill="#8fd79a"/>',
+pea:'<circle cx="-1" cy="0.6" r="2.9" fill="#58b368"/><circle cx="-2" cy="-0.4" r="0.9" fill="#8fd79a"/><path d="M3.4,3.4 V-4.6" stroke="#c9a227" stroke-width="0.9"/><path d="M3.4,-4.6 L7.6,-3.2 L3.4,-1.8 Z" fill="#e23b3b"/>',
 cake:'<rect x="-6.4" y="-1.6" width="12.8" height="5" rx="1" fill="#f7a8b8"/><rect x="-6.4" y="-4.6" width="12.8" height="3" rx="1" fill="#fff5f7"/><circle cx="0" cy="-5.8" r="1.5" fill="#e23b3b"/><path d="M0,-7.2 v-1.4" stroke="#e8a13a" stroke-width="1"/>'
 };
 const FOOD_KEYS = Object.keys(FOOD_G);
 function seatTable(f1, f2){
   return '<svg class="stable" viewBox="0 0 96 32" aria-hidden="true">'
-    + '<g transform="translate(26,9.5)">' + FOOD_G[f1] + '</g>'
-    + '<g transform="translate(70,9.5)">' + FOOD_G[f2] + '</g>'
     + '<ellipse cx="26" cy="15" rx="14.5" ry="3.4" fill="#ffffff" stroke="#d9d2c2" stroke-width="0.8"/>'
     + '<ellipse cx="70" cy="15" rx="14.5" ry="3.4" fill="#ffffff" stroke="#d9d2c2" stroke-width="0.8"/>'
+    + '<g transform="translate(26,10.5)">' + FOOD_G[f1] + '</g>'
+    + '<g transform="translate(70,10.5)">' + FOOD_G[f2] + '</g>'
     + '<rect x="2" y="16.5" width="92" height="5" rx="2.5" fill="#8a5a2b"/>'
     + '<rect x="9" y="21.5" width="4.5" height="9" fill="#6e4520"/>'
     + '<rect x="82.5" y="21.5" width="4.5" height="9" fill="#6e4520"/></svg>';
@@ -547,12 +547,16 @@ function renderParty(list){
   const cast = document.getElementById("partyCast"); if(!cast) return;
   if(!list.length){ cast.innerHTML = '<div class="party-empty">まだ誰もいません ― 最初の登録で、ここにキャラが並びます</div>'; return; }
   cast.innerHTML = "";
+  const usedChars = new Set();
   list.forEach((e,i)=>{
     const d = document.createElement("div"); d.className = "char";
     const nm = esc((e.name||"入力中").slice(0,6));
     const mini = e.marks.map(m=>{ const mm = MARKS.find(x=>x.sym===m); return mm? '<img src="'+mm.img+'" alt="'+m+'">' : '<span style="width:11px;display:inline-block;color:#bbb">―</span>'; }).join("");
     const h = (hashStr(e.name||("p"+i)) >>> 0);
-    const ci = CHAR_IMGS[h % CHAR_IMGS.length];
+    let cidx = h % CHAR_IMGS.length;
+    while(usedChars.has(cidx) && usedChars.size < CHAR_IMGS.length) cidx = (cidx + 1) % CHAR_IMGS.length;
+    usedChars.add(cidx);
+    const ci = CHAR_IMGS[cidx];
     let f1 = FOOD_KEYS[h % FOOD_KEYS.length], f2 = FOOD_KEYS[(h >> 3) % FOOD_KEYS.length];
     if(f2 === f1) f2 = FOOD_KEYS[(h + 3) % FOOD_KEYS.length];
     d.innerHTML = '<div class="label">'+nm+'<span class="mini">'+mini+'</span></div>'
