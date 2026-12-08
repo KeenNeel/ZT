@@ -501,7 +501,7 @@ const SLOTS = [
 const DEMO =!GAS_URL;
 let answers = [null,null,null,null]; // 最初はどれも押されていない
 let allData = []; // サーバー(またはデモ保存)から読んだ全回答
-let allThreads = {}; // 「皆から」コメント: {回答ID: "皆で書く共有テキスト"}
+let allThreads = {}; // 「この方にコメント」: {回答ID: "皆で書く共有テキスト"}
 let editing = null; // {id, version} 編集中
 let myTokens = JSON.parse(localStorage.getItem("zke_tokyo_tokens")||"{}"); // id -> 編集トークン
 
@@ -538,7 +538,7 @@ function toggleOrient(){ orient = (orient==="h")? "v":"h"; renderAll(); }
 function cmtHtml(e){
   const img = e.image_thumb? '<img class="thumb" src="'+e.image_thumb+'" onclick="openImage(\''+e.id+'\')" alt="添付画像">' : '';
   const th = typeof allThreads[e.id] === "string" && allThreads[e.id].trim() !== "";
-  const head = img + '<button class="minna-btn'+(th? ' has':'')+'" onclick="openThread(\''+e.id+'\')">皆から</button><span class="minna-note">（新田は必ず反応します）</span>';
+  const head = img + '<button class="minna-btn'+(th? ' has':'')+'" onclick="openThread(\''+e.id+'\')">この方にコメント</button><span class="minna-note">（新田は必ず反応します）</span>';
   const plain = e.comment || "";
   if(plain.length <= 50) return head + esc(plain);
   return head + '<span class="cmt-short">' + esc(plain.slice(0,50)) + '…</span><span class="cmt-full" style="display:none">' + esc(plain) + '</span> <a href="javascript:void(0)" class="cmt-more" onclick="toggleCmt(this)">全部読む</a>';
@@ -555,7 +555,7 @@ let threadTarget = null;
 function openThread(id){
   threadTarget = id;
   const e = allData.find(x=>x.id===id);
-  document.getElementById("threadTitle").textContent = (e? e.name : "") + " さんへのコメント（皆から）";
+  document.getElementById("threadTitle").textContent = (e? e.name : "") + " さんへのコメント";
   document.getElementById("threadText").value = (typeof allThreads[id] === "string")? allThreads[id] : "";
   document.getElementById("threadModal").style.display = "flex";
 }
@@ -1361,7 +1361,7 @@ const ip=await myIp(); postData({action:"access", ip, ua:navigator.userAgent, de
 <div class="modal" id="threadModal"><div class="sheet">
   <h3 id="threadTitle">さんへのコメント</h3>
   <p class="note">みんなで1つの文章を書き足していく欄です。いま書かれている内容がそのまま表示されるので、続きに追記したり、直したりして「保存する」を押してください。</p>
-  <textarea id="threadText" placeholder="ここに皆からのコメントを書いてください" style="min-height:180px"></textarea>
+  <textarea id="threadText" placeholder="ここにコメントを書いてください" style="min-height:180px"></textarea>
   <div class="row"><button class="btn-cancel" onclick="closeThread()">閉じる</button><button class="btn-send" onclick="saveThread()">保存する</button></div>
 </div></div>
 <div class="modal" id="delModal"><div class="sheet">
