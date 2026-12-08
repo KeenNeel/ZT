@@ -67,6 +67,16 @@ table.grid td.cmt img.thumb{float:left;margin:0 6px 3px 0}
 .cmt::after{content:"";display:block;clear:both}
 .cmt-more{color:var(--green-d);font-weight:700;font-size:11px;white-space:nowrap}
 .cmt{font-size:11px;text-align:left;max-width:120px;white-space:pre-wrap;vertical-align:top;line-height:1.5}
+.minna-btn{font-size:10px;padding:1px 8px;margin:0 2px 2px 0;border-radius:9px;border:1px solid #a5c4a0;background:#f2f7f0;color:#33691e;cursor:pointer;vertical-align:2px}
+.minna-btn.has{background:#e65100;border-color:#e65100;color:#fff;font-weight:700}
+.thread-item{border-bottom:1px solid #eee;padding:8px 0;text-align:left}
+.thread-item .t-head{font-size:11px;color:#888}
+.thread-item .t-body{font-size:14px;white-space:pre-wrap;margin-top:2px}
+.segbtn{padding:5px 14px;border:1px solid #9db89a;background:#fff;border-radius:8px;cursor:pointer;font-size:13px;margin-left:6px}
+.segbtn.on{background:#2e7d32;color:#fff;font-weight:700;border-color:#2e7d32}
+.jp-map{display:grid;gap:3px;max-width:560px;margin-top:6px}
+.jp-tile{border-radius:5px;padding:3px 1px;text-align:center;font-size:9px;line-height:1.3;background:#f0f0f0;color:#999;min-height:32px}
+.jp-tile b{display:block;font-size:13px}
 table.grid th.person-h{cursor:pointer;color:#222}
 table.grid th.person-h:hover{text-decoration:underline}
 table.grid th.preview-h{background:#fff3e0;color:#e65100}
@@ -453,7 +463,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <button class="toolbtn" onclick="document.getElementById('mailToCard').style.display='none'">閉じる</button>
 </div>
 <div class="card"><h3 style="margin-top:0">入力された出欠</h3><p class="note" style="margin:0 0 6px">並び替え：番号を書き換えて「この番号に移動」を押すと、その行だけが移動し、他の行は順番を保ったままずれます。</p><div id="adminResponses"></div></div>
-<div class="card"><h3 style="margin-top:0">アクセス統計（日別・地域別）</h3><div id="adminDaily"></div></div>
+<div class="card"><h3 style="margin-top:0">アクセス統計（日別・地域別）</h3><div id="adminDaily"></div><div style="margin-top:16px"><b>アクセス地図</b><button class="segbtn" id="mapBtnToday" onclick="setMapMode('today')">当日（今日）</button><button class="segbtn" id="mapBtnTotal" onclick="setMapMode('total')">累計</button></div><div id="adminMaps"></div></div>
 <div class="card"><h3 style="margin-top:0">ログ（アクセス・入力・編集・削除）</h3><div id="adminLogs"></div></div>
 </div>
 <a class="admin-link" href="#" onclick="closeAdmin();return false;">← 公開ページに戻る</a>
@@ -485,6 +495,7 @@ const SLOTS = [
 const DEMO =!GAS_URL;
 let answers = [null,null,null,null]; // 最初はどれも押されていない
 let allData = []; // サーバー(またはデモ保存)から読んだ全回答
+let allThreads = {}; // 「皆から」コメント: {回答ID: [{cid,name,text,ts}]}
 let editing = null; // {id, version} 編集中
 let myTokens = JSON.parse(localStorage.getItem("zke_tokyo_tokens")||"{}"); // id -> 編集トークン
 
@@ -520,9 +531,11 @@ let orient = "h"; // 既定は常に横 (前回の表示は記憶しない)
 function toggleOrient(){ orient = (orient==="h")? "v":"h"; renderAll(); }
 function cmtHtml(e){
   const img = e.image_thumb? '<img class="thumb" src="'+e.image_thumb+'" onclick="openImage(\''+e.id+'\')" alt="添付画像">' : '';
+  const th = allThreads[e.id] || [];
+  const head = img + '<button class="minna-btn'+(th.length? ' has':'')+'" onclick="openThread(\''+e.id+'\')">皆から'+(th.length? ' ('+th.length+')':'')+'</button>';
   const plain = e.comment || "";
-  if(plain.length <= 50) return img + esc(plain);
-  return img + '<span class="cmt-short">' + esc(plain.slice(0,50)) + '…</span><span class="cmt-full" style="display:none">' + esc(plain) + '</span> <a href="javascript:void(0)" class="cmt-more" onclick="toggleCmt(this)">全部読む</a>';
+  if(plain.length <= 50) return head + esc(plain);
+  return head + '<span class="cmt-short">' + esc(plain.slice(0,50)) + '…</span><span class="cmt-full" style="display:none">' + esc(plain) + '</span> <a href="javascript:void(0)" class="cmt-more" onclick="toggleCmt(this)">全部読む</a>';
 }
 function toggleCmt(a){
   const td = a.closest("td"); if(!td) return;
@@ -531,6 +544,49 @@ function toggleCmt(a){
   fu.style.display = open? "none" : "";
   if(sh) sh.style.display = open? "" : "none";
   a.textContent = open? "全部読む" : "閉じる";
+}
+let threadTarget = null, threadEditing = null;
+function openThread(id){
+  threadTarget = id; threadEditing = null;
+  const e = allData.find(x=>x.id===id);
+  document.getElementById("threadTitle").textContent = (e? e.name : "") + " さんへのコメント（皆から）";
+  document.getElementById("threadName").value = localStorage.getItem("zt_thread_name") || "";
+  document.getElementById("threadText").value = "";
+  renderThreadList();
+  document.getElementById("threadModal").style.display = "flex";
+}
+function closeThread(){ document.getElementById("threadModal").style.display = "none"; }
+function renderThreadList(){
+  const list = allThreads[threadTarget] || [];
+  const el = document.getElementById("threadList");
+  if(!list.length){ el.innerHTML = '<p class="note">まだコメントはありません。最初のコメントをどうぞ。</p>'; return; }
+  el.innerHTML = list.map(c=>{
+    if(threadEditing === c.cid){
+      return '<div class="thread-item"><input type="text" id="teName" value="'+esc(c.name||"")+'" placeholder="名前" style="width:100%;padding:8px;border:2px solid #cfd4dc;border-radius:10px;font-size:14px;margin-bottom:6px"><textarea id="teText" style="width:100%;min-height:60px;padding:8px;border:2px solid #cfd4dc;border-radius:10px;font-size:14px">'+esc(c.text||"")+'</textarea><div style="margin-top:6px"><button class="toolbtn" onclick="saveThreadEdit(\''+c.cid+'\')">保存する</button> <button class="toolbtn" onclick="cancelThreadEdit()">やめる</button></div></div>';
+    }
+    return '<div class="thread-item"><div class="t-head"><b>'+esc(c.name||"名無し")+'</b> '+(c.ts? esc(new Date(c.ts).toLocaleString("ja-JP")) : "")+' <button class="toolbtn" onclick="editThread(\''+c.cid+'\')">編集</button></div><div class="t-body">'+esc(c.text||"")+'</div></div>';
+  }).join("");
+}
+function editThread(cid){ threadEditing = cid; renderThreadList(); }
+function cancelThreadEdit(){ threadEditing = null; renderThreadList(); }
+async function submitThread(){
+  const name = document.getElementById("threadName").value.trim();
+  const text = document.getElementById("threadText").value.trim();
+  if(!text){ alert("コメントを入力してください"); return; }
+  localStorage.setItem("zt_thread_name", name);
+  const r = await postData({action:"thread_add", entry_id: threadTarget, name, text});
+  if(r && r.ok === false){ alert("送信できませんでした（"+(r.error||"")+"）"); return; }
+  document.getElementById("threadText").value = "";
+  await loadAll(); renderThreadList();
+}
+async function saveThreadEdit(cid){
+  const name = document.getElementById("teName").value.trim();
+  const text = document.getElementById("teText").value.trim();
+  if(!text){ alert("コメントを入力してください"); return; }
+  const r = await postData({action:"thread_edit", cid, name, text});
+  if(r && r.ok === false){ alert("保存できませんでした（"+(r.error||"")+"）"); return; }
+  threadEditing = null;
+  await loadAll(); renderThreadList();
 }
 function renderAll(){
   const btn = document.getElementById("orientBtn"); if(btn) btn.textContent = "表示切替：" + (orient==="h"? "横":"縦");
@@ -716,8 +772,8 @@ catch(e){ fetch(GAS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"t
 return {ok:true, pending:true};}
 }
 async function loadAll(){
-if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]");}
-else{ try{ const d=await jsonp(GAS_URL+"?action=list"); if(d.ok) allData=d.responses;}catch(e){}}
+if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]"); allThreads=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}");}
+else{ try{ const d=await jsonp(GAS_URL+"?action=list"); if(d.ok){ allData=d.responses; allThreads=d.threads||{}; }}catch(e){}}
 renderAll(); maybePrefillOwn();
 }
 async function loadAnnouncement(){
@@ -750,6 +806,8 @@ all=all.filter(x=>x.id!==d.id); localStorage.setItem(KEY,JSON.stringify(all)); p
 if(d.action==="message"){ const msgs=JSON.parse(localStorage.getItem("zke_tokyo_demo_messages")||"[]");
 msgs.push({time:new Date().toISOString(), name:d.name, message:d.message, ip:d.ip||"", device:d.device||""});
 localStorage.setItem("zke_tokyo_demo_messages",JSON.stringify(msgs)); pushLog("message","len="+String(d.message||"").length); localStorage.setItem("zke_tokyo_demo_logs",JSON.stringify(logs)); return {ok:true};}
+if(d.action==="thread_add"){ const th=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}"); const cid="demo-c"+Date.now()+"-"+Math.floor(Math.random()*1e6); (th[d.entry_id]||(th[d.entry_id]=[])).push({cid,name:d.name||"",text:d.text||"",ts:new Date().toISOString()}); localStorage.setItem("zke_tokyo_demo_threads",JSON.stringify(th)); return {ok:true,cid}; }
+if(d.action==="thread_edit"){ const th=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}"); let found=false; Object.values(th).forEach(list=>list.forEach(c=>{ if(c.cid===d.cid){ c.name=d.name||""; c.text=d.text||""; found=true; } })); localStorage.setItem("zke_tokyo_demo_threads",JSON.stringify(th)); return found? {ok:true} : {ok:false,error:"not_found"}; }
 if(d.action==="reorder"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {ok:false,error:"bad_admin_password"};
     d.order.forEach((id,i)=>{ const e=all.find(x=>x.id===id); if(e) e.sort_order=i+1; }); all.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)); localStorage.setItem(KEY,JSON.stringify(all)); return {ok:true};}
   if(d.action==="merge"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {ok:false,error:"bad_admin_password"};
@@ -950,6 +1008,94 @@ function renderDailyStats(){
     return '<div style="border-bottom:1px solid #eee;padding:8px 0"><b>'+k+'</b> <small>'+countStr(day.counts)+'</small>'+glines+'</div>';
   }).join("")
   + '<p class="note">【Muse確認用】は、Muse が動作確認のためにアクセスした記録です（Linux／データセンター経由のアクセスを分類）。【ボット等】は自動巡回プログラムと思われるアクセスです。海外からの名前のないアクセスは、VPNや自動巡回などの可能性があります。名前の（推定）は、同じIPアドレスからの登録・変更をもとにした推定です。直近500件のログから集計しています。</p>';
+  renderMaps();
+}
+let mapMode = "today";
+function setMapMode(m){ mapMode = m; renderMaps(); }
+const ROMAJI_PREF = {hokkaido:"北海道",aomori:"青森県",iwate:"岩手県",miyagi:"宮城県",akita:"秋田県",yamagata:"山形県",fukushima:"福島県",ibaraki:"茨城県",tochigi:"栃木県",gunma:"群馬県",saitama:"埼玉県",chiba:"千葉県",tokyo:"東京都",kanagawa:"神奈川県",niigata:"新潟県",toyama:"富山県",ishikawa:"石川県",fukui:"福井県",yamanashi:"山梨県",nagano:"長野県",gifu:"岐阜県",shizuoka:"静岡県",aichi:"愛知県",mie:"三重県",shiga:"滋賀県",kyoto:"京都府",osaka:"大阪府",hyogo:"兵庫県",nara:"奈良県",wakayama:"和歌山県",tottori:"鳥取県",shimane:"島根県",okayama:"岡山県",hiroshima:"広島県",yamaguchi:"山口県",tokushima:"徳島県",kagawa:"香川県",ehime:"愛媛県",kochi:"高知県",fukuoka:"福岡県",saga:"佐賀県",nagasaki:"長崎県",kumamoto:"熊本県",oita:"大分県",miyazaki:"宮崎県",kagoshima:"鹿児島県",okinawa:"沖縄県"};
+const JP_TILES = {"北海道":[9,0],"青森県":[9,1],"岩手県":[9,2],"秋田県":[8,2],"宮城県":[9,3],"山形県":[8,3],"福島県":[9,4],"栃木県":[8,4],"群馬県":[7,4],"茨城県":[9,5],"埼玉県":[8,5],"新潟県":[7,3],"石川県":[5,2],"富山県":[6,3],"福井県":[5,3],"長野県":[7,5],"千葉県":[9,6],"東京都":[8,6],"山梨県":[7,6],"岐阜県":[6,4],"神奈川県":[8,7],"静岡県":[7,7],"愛知県":[6,6],"三重県":[6,7],"滋賀県":[5,4],"京都府":[4,4],"兵庫県":[3,4],"大阪府":[4,5],"奈良県":[4,6],"和歌山県":[4,7],"鳥取県":[2,4],"島根県":[1,4],"岡山県":[2,5],"広島県":[1,5],"山口県":[0,6],"香川県":[3,6],"徳島県":[3,7],"愛媛県":[2,6],"高知県":[2,7],"福岡県":[1,7],"佐賀県":[0,7],"長崎県":[0,8],"熊本県":[1,8],"大分県":[2,7],"宮崎県":[2,8],"鹿児島県":[1,9],"沖縄県":[0,10]};
+const CITY_GEO = {"Washington":[38.9,-77.04],"San Jose":[37.34,-121.89],"Minsk":[53.9,27.56],"Amsterdam":[52.37,4.9],"London":[51.51,-0.13],"New York":[40.71,-74.01],"Los Angeles":[34.05,-118.24],"Singapore":[1.35,103.82],"Seoul":[37.57,126.98],"Sydney":[-33.87,151.21],"Paris":[48.86,2.35],"Frankfurt":[50.11,8.68],"Toronto":[43.65,-79.38],"Chicago":[41.88,-87.63],"Dallas":[32.78,-96.8],"Seattle":[47.61,-122.33],"Denver":[39.74,-104.99],"Ashburn":[39.04,-77.49],"Council Bluffs":[41.26,-95.86]};
+const COUNTRY_GEO = {"United States":[39.8,-98.6],"United Kingdom":[54.0,-2.5],"Netherlands":[52.2,5.3],"Belarus":[53.7,27.95],"France":[46.6,2.4],"Germany":[51.1,10.4],"Canada":[56.1,-106.3],"Australia":[-25.3,133.8],"South Korea":[36.5,127.9],"China":[35.0,104.9],"Taiwan":[23.7,121.0],"Singapore":[1.35,103.82],"India":[21.1,78.9],"Brazil":[-10.8,-52.9]};
+const LAND_POLYS = [
+[[-168,66],[-140,70],[-125,72],[-108,73],[-95,79],[-88,70],[-82,68],[-78,62],[-68,58],[-60,52],[-65,47],[-70,44],[-74,39],[-75,36],[-79,33],[-80,30],[-80,26],[-83,22],[-87,21],[-91,19],[-95,17],[-97,15],[-93,12],[-88,14],[-83,10],[-79,9],[-81,13],[-85,16],[-88,18],[-91,19],[-96,19],[-98,21],[-102,18],[-105,20],[-107,23],[-110,24],[-112,27],[-115,30],[-119,33],[-122,36],[-123,40],[-124,46],[-128,50],[-134,55],[-143,59],[-154,58],[-161,56],[-166,60]],
+[[-45,60],[-30,68],[-22,70],[-20,76],[-30,82],[-50,80],[-58,76],[-55,70],[-52,64]],
+[[-79,9],[-72,12],[-63,10],[-55,6],[-50,1],[-44,-3],[-35,-8],[-38,-13],[-40,-20],[-46,-24],[-50,-30],[-54,-35],[-58,-40],[-62,-42],[-65,-46],[-67,-51],[-68,-55],[-71,-54],[-73,-48],[-74,-40],[-73,-33],[-71,-27],[-70,-19],[-74,-15],[-78,-9],[-81,-5],[-80,0],[-77,4]],
+[[-6,35],[3,37],[10,37],[19,32],[28,31],[33,29],[36,26],[38,22],[40,18],[43,12],[48,11],[51,12],[46,5],[42,-2],[40,-10],[38,-18],[36,-24],[33,-27],[28,-33],[20,-35],[17,-32],[15,-27],[13,-18],[12,-10],[13,-5],[9,-1],[9,4],[4,6],[-3,5],[-8,5],[-13,8],[-16,13],[-17,18],[-16,24],[-13,28],[-9,31]],
+[[-10,36],[-9,43],[-2,44],[-1,46],[-5,48],[0,49],[2,51],[5,53],[8,55],[8,57],[10,59],[5,60],[5,62],[11,65],[16,68],[21,70],[28,71],[35,68],[40,66],[38,62],[40,55],[45,50],[48,46],[45,42],[40,42],[38,40],[35,38],[33,36],[28,37],[24,36],[20,39],[16,38],[13,38],[12,40],[10,44],[7,44],[3,43],[0,40],[-2,37]],
+[[35,38],[40,42],[45,42],[48,46],[50,50],[55,52],[60,55],[70,58],[80,60],[90,62],[100,65],[110,68],[120,70],[135,71],[150,70],[165,68],[178,66],[178,63],[162,60],[155,55],[148,48],[142,44],[140,39],[137,35],[133,34],[129,33],[126,35],[122,32],[121,28],[117,24],[112,22],[109,19],[108,13],[106,9],[103,6],[100,7],[98,11],[96,16],[93,17],[90,22],[88,21],[85,19],[81,15],[79,9],[77,8],[75,13],[72,18],[69,22],[65,25],[60,25],[56,26],[52,27],[50,29],[48,30],[51,25],[54,24],[58,23],[59,21],[56,18],[53,16],[48,14],[44,12],[42,13],[40,18],[38,22],[35,28],[34,30],[36,36]],
+[[-5,50],[-3,53],[-5,55],[-7,57],[-5,58],[-3,57],[-2,55],[-1,52],[0,51]],
+[[130,31],[132,33],[134,34],[136,34],[138,35],[140,36],[141,38],[141,41],[142,44],[144,44],[143,42],[141,40],[140,37],[139,35],[137,35],[135,34],[133,34],[131,33]],
+[[95,5],[100,0],[104,-3],[106,-6],[102,-4],[98,1]],
+[[109,1],[113,3],[117,6],[119,2],[117,-2],[112,-3],[109,-1]],
+[[106,-6],[110,-7],[114,-8],[114,-9],[108,-8]],
+[[131,-1],[136,-2],[141,-3],[146,-6],[150,-9],[147,-9],[142,-7],[137,-5],[132,-3]],
+[[114,-22],[113,-26],[115,-32],[118,-35],[124,-33],[129,-32],[132,-32],[135,-35],[138,-35],[140,-38],[144,-38],[147,-38],[150,-37],[153,-32],[153,-27],[151,-24],[146,-19],[142,-15],[142,-11],[140,-12],[139,-17],[136,-15],[135,-12],[132,-11],[130,-12],[126,-14],[122,-17],[118,-20]],
+[[167,-45],[170,-43],[172,-41],[174,-39],[176,-38],[174,-37],[172,-40],[169,-44]],
+[[44,-16],[47,-14],[50,-16],[48,-20],[46,-24],[45,-25],[44,-22],[43,-19]]
+];
+function inPoly(lon, lat, poly){
+  let inside = false;
+  for(let i = 0, j = poly.length - 1; i < poly.length; j = i++){
+    const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if(((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function renderMaps(){
+  const el = document.getElementById("adminMaps"); if(!el) return;
+  const bt = document.getElementById("mapBtnToday"), ba = document.getElementById("mapBtnTotal");
+  if(bt) bt.classList.toggle("on", mapMode === "today");
+  if(ba) ba.classList.toggle("on", mapMode === "total");
+  const isMuse = l => /X11; Linux x86_64/.test(l.ua || "");
+  const isBot = l => /bot|crawl|spider|facebookexternalhit|slurp|headless|python-requests|curl\/|wget/i.test(l.ua || "");
+  const dayKey = d => d.toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo", year:"numeric", month:"2-digit", day:"2-digit"});
+  const today = dayKey(new Date());
+  const logs = lastLogs.filter(l=>{
+    if(isMuse(l) || isBot(l)) return false;
+    if(mapMode === "total") return true;
+    const d = new Date(l.ts); return !isNaN(d) && dayKey(d) === today;
+  });
+  const jp = {}, world = {};
+  logs.forEach(l=>{
+    const parts = String(l.region || "").split(", ").filter(Boolean);
+    if(!parts.length) return;
+    const country = parts[parts.length - 1];
+    if(country === "Japan"){
+      const st = (parts[parts.length - 2] || "").toLowerCase().replace(/-(ken|fu|to)$/, "");
+      const pref = ROMAJI_PREF[st];
+      if(pref) jp[pref] = (jp[pref] || 0) + 1;
+      const k = "日本"; world[k] = world[k] || {n:0, geo:[37.5, 138.0], label:"日本"};
+      world[k].n++;
+    } else {
+      const city = parts[0];
+      const geo = CITY_GEO[city] || COUNTRY_GEO[country];
+      if(!geo) return;
+      const k = city + "|" + country;
+      world[k] = world[k] || {n:0, geo, label: city};
+      world[k].n++;
+    }
+  });
+  // 世界地図 (ドットマップ＋マーカー)
+  let dots = "";
+  for(let gx = 0; gx < 90; gx++) for(let gy = 0; gy < 35; gy++){
+    const lon = -180 + gx * 4, lat = 80 - gy * 4;
+    if(LAND_POLYS.some(p => inPoly(lon, lat, p))) dots += '<circle cx="'+(gx * 8 + 4)+'" cy="'+(gy * 8 + 4)+'" r="1.7" fill="#cfe0c8"/>';
+  }
+  const markers = Object.values(world).map(m=>{
+    const x = (m.geo[1] + 180) / 360 * 720, y = (90 - m.geo[0]) / 180 * 280;
+    return '<circle cx="'+x+'" cy="'+y+'" r="11" fill="#e65100" fill-opacity="0.88"/><text x="'+x+'" y="'+(y + 4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">'+m.n+'</text><text x="'+(x + 14)+'" y="'+(y + 4)+'" font-size="10" fill="#555">'+esc(m.label)+'</text>';
+  }).join("");
+  const worldHtml = '<div style="margin-top:8px"><b>世界地図</b><svg viewBox="0 0 720 280" style="width:100%;max-width:720px;background:#f7faf7;border:1px solid #dde5da;border-radius:8px">'+dots+markers+'</svg></div>';
+  // 日本地図 (タイルマップ)
+  const maxJp = Math.max(1, ...Object.values(jp));
+  const tiles = Object.keys(JP_TILES).map(name=>{
+    const n = jp[name] || 0, pos = JP_TILES[name];
+    const bg = n? 'hsl(122,42%,'+(88 - Math.round(40 * n / maxJp))+'%)' : '#f0f0f0';
+    const short = name === "北海道"? name : name.replace(/[県府都]$/, "");
+    return '<div class="jp-tile" style="grid-column:'+(pos[0] + 1)+';grid-row:'+(pos[1] + 1)+';background:'+bg+';color:'+(n? '#1b3a1b' : '#999')+'">'+short+(n? '<b>'+n+'</b>' : '')+'</div>';
+  }).join("");
+  const jpHtml = '<div style="margin-top:10px"><b>日本地図</b><div class="jp-map" style="grid-template-columns:repeat(10,1fr)">'+tiles+'</div></div>';
+  el.innerHTML = worldHtml + jpHtml + '<p class="note">Muse確認用とボット等のアクセスは地図から除いています。'+(mapMode === "today"? "今日（日本時間）" : "直近500件のログ全体")+'のアクセス数です。地点はIPアドレスからの推定で、市区町村レベルでずれることがあります。</p>';
 }
 let lastAdminResponses = [];
 async function adminRenumber(i, input){
@@ -1223,6 +1369,17 @@ const ip=await myIp(); postData({action:"access", ip, ua:navigator.userAgent, de
   <p class="note" style="margin:4px 0 10px">相手のスマホで読み取ってください（公開ページが開きます）</p></div>
   <div class="row" style="margin-top:0"><button class="btn-send" onclick="copyUrl()">URLをコピーする</button></div>
   <div class="row"><button class="btn-cancel" onclick="closeModal('shareModal')">閉じる</button></div>
+</div></div>
+<div class="modal" id="threadModal"><div class="sheet">
+  <h3 id="threadTitle">さんへのコメント</h3>
+  <div id="threadList"></div>
+  <div style="border-top:2px solid #e8f3e6;margin-top:10px;padding-top:10px">
+    <div style="font-weight:700;font-size:14px;margin-bottom:6px">コメントを追記する</div>
+    <input type="text" id="threadName" placeholder="あなたの名前">
+    <textarea id="threadText" placeholder="コメントを入力" style="min-height:70px"></textarea>
+    <p class="note">ほかの人のコメントを消すことはできません。追記したコメントは、あとから編集できます。</p>
+    <div class="row"><button class="btn-cancel" onclick="closeThread()">閉じる</button><button class="btn-send" onclick="submitThread()">追記して送信</button></div>
+  </div>
 </div></div>
 <div class="modal" id="delModal"><div class="sheet">
   <h3>この回答を削除しますか？</h3>
