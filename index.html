@@ -557,7 +557,7 @@ function renderParty(list){
     while(usedChars.has(cidx) && usedChars.size < CHAR_IMGS.length) cidx = (cidx + 1) % CHAR_IMGS.length;
     usedChars.add(cidx);
     const ci = CHAR_IMGS[cidx];
-    let f1 = FOOD_KEYS[h % FOOD_KEYS.length], f2 = FOOD_KEYS[(h >> 3) % FOOD_KEYS.length];
+    let f1 = FOOD_KEYS[h % FOOD_KEYS.length], f2 = FOOD_KEYS[(h >>> 3) % FOOD_KEYS.length];
     if(f2 === f1) f2 = FOOD_KEYS[(h + 3) % FOOD_KEYS.length];
     d.innerHTML = '<div class="label">'+nm+'<span class="mini">'+mini+'</span></div>'
       + '<img class="schar" style="animation-delay:'+(i % 7 * 0.22)+'s" src="'+ci+'" alt="">'
