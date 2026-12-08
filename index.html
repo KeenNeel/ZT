@@ -1029,6 +1029,7 @@ function dupNameEntry(name, excludeId){
   const t = normalizeName(name); if(!t) return null;
   return allData.find(x=> x.id !== excludeId && normalizeName(x.name) === t) || null;
 }
+function myEntry(){ return allData.find(e=>myTokens[e.id]); }
 function recognizedEntry(){
   const own = myEntry(); if(own) return own;
   const nm = localStorage.getItem("zke_my_name");
