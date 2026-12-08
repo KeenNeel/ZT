@@ -57,9 +57,22 @@ details.rev summary{cursor:pointer;color:#0b5394;font-weight:700;font-size:14.5p
  .revbody{min-width:0}
  h2{font-size:18.5px}
 }
+
+#upd-btn{display:block;width:100%;margin:4px 0 2px;padding:14px;font-size:18px;font-weight:700;color:#fff;background:#2e7d32;border:none;border-radius:10px;cursor:pointer}
+#upd-btn:active{background:#256528}
+.upd-note{font-size:13px;color:#6b7a70;margin:2px 0 10px}
+#upd-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+#upd-modal[hidden]{display:none}
+.upd-box{background:#fff;border-radius:14px;padding:22px 18px;max-width:420px;width:100%;text-align:center}
+.upd-title{font-size:20px;font-weight:700;margin:10px 0 6px}
+.upd-spin{width:46px;height:46px;margin:0 auto;border:6px solid #cfe3d2;border-top-color:#2e7d32;border-radius:50%;animation:updspin 1s linear infinite}
+@keyframes updspin{to{transform:rotate(360deg)}}
+#upd-status{color:#2e7d32;font-weight:700}
+#upd-close{margin-top:10px;padding:10px 16px;font-size:15px;border:1px solid #b9c8bc;border-radius:8px;background:#f4f7f4;cursor:pointer}
 </style></head><body>
 <h1>東京 宿泊マップ ― 全関映 大同窓会 東京編</h1>
 <div class="asof"><span class="blink">●</span> この情報は <b>2026年12月9日 07:35 JST</b> 時点の情報です<span class="asof-note">（自動更新：毎日 7時・12時・15時・17時）</span></div>
+<button id="upd-btn" type="button">🔄 今すぐ最新情報に更新する</button><p class="upd-note">幹事用：パスワードを入れて押すと、価格と空きを調べ直してこのページを書き換えます（数分かかります）。</p>
 <p class="sub">2027年3月13日(土)・3月20日(土)／●＝シングル個室ホテル（1名1室・禁煙）／★＝貸し切り・複数人部屋／<span class="airec">赤字太字＝AIおすすめ</span><br>
 情報の更新日時：2026年12月9日 07:35 JST（価格・空室は2026年12月9日に確認）</p>
 <div class="mapwrap">
@@ -102,4 +115,46 @@ details.rev summary{cursor:pointer;color:#0b5394;font-weight:700;font-size:14.5p
 
 <footer>情報の更新日時：2026年12月9日 07:35 JST<br>
 出典：価格［Agoda（予約サイト）／東横INNは公式サイト／参考表は各出典サイト］（2026-12-09確認）。価格・空室は変わります。予約前にリンク先で部屋タイプ・禁煙・キャンセル条件・宿泊税を再確認してください。写真はAgoda掲載写真へのリンクです。</footer>
+
+<div id="upd-modal" hidden>
+ <div class="upd-box">
+  <div class="upd-spin"></div>
+  <p class="upd-title">最新情報に更新中です</p>
+  <p>価格と空きを調べ直して、画面を書き換えています。<br>終わるまでこのままお待ちください（数分かかります）。</p>
+  <p id="upd-status">更新の合図を送りました…</p>
+  <button id="upd-close" type="button">閉じる（更新は裏で続きます）</button>
+ </div>
+</div>
+<script>
+(function(){
+ var NS='keenneel-zt-hotel', KEY='update-request';
+ var btn=document.getElementById('upd-btn');
+ var modal=document.getElementById('upd-modal');
+ var status=document.getElementById('upd-status');
+ var timer=null, started=0;
+ function stamp(){var b=document.querySelector('.asof b');return b?b.textContent.trim():'';}
+ function stop(){if(timer){clearInterval(timer);timer=null;}}
+ document.getElementById('upd-close').addEventListener('click',function(){stop();modal.hidden=true;});
+ btn.addEventListener('click',function(){
+  var pw=window.prompt('パスワードを入力してください');
+  if(pw===null)return;
+  if(pw!=='8888'){window.alert('パスワードが違います');return;}
+  var before=stamp();
+  modal.hidden=false;
+  status.textContent='更新の合図を送りました…';
+  fetch('https://abacus.jasoncameron.dev/hit/'+NS+'/'+KEY,{cache:'no-store'}).catch(function(){});
+  started=Date.now();
+  stop();
+  timer=setInterval(function(){
+   var mins=Math.floor((Date.now()-started)/60000);
+   status.textContent='更新中です…（'+mins+'分経過）';
+   if(Date.now()-started>12*60000){stop();status.textContent='時間がかかっています。少し待ってからページを開き直してください。';return;}
+   fetch('hotel-map.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var m=t.match(/この情報は\s*<b>([^<]+)<\/b>/);
+    if(m&&before&&m[1].trim()!==before){stop();status.textContent='更新が終わりました。画面を切り替えます…';setTimeout(function(){location.replace('hotel-map.html?ts='+Date.now());},800);}
+   }).catch(function(){});
+  },20000);
+ });
+})();
+</script>
 </body></html>
