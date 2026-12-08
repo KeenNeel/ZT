@@ -1151,7 +1151,7 @@ function showGreeting(){
 document.getElementById("modeNote").textContent = DEMO
 ? "※いまはデモ動作です（この端末の中だけに保存）。GASのURLを入れると全員で共有できます。"
 : "※回答は全員で共有され、自動で集計されます。自分の回答は後から編集・削除できます。";
-(async()=>{ fitLines(); await loadAll(); await loadAnnouncement();
+(async()=>{ fitLines(); await loadAnnouncement(); await loadAll();
 const ip=await myIp(); postData({action:"access", ip, ua:navigator.userAgent, device:deviceType()});
   orient = "h"; // 初期表示は常に横 (スマホでも)
   renderAll();
