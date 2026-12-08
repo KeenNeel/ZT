@@ -452,7 +452,8 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <button class="submit" style="margin-top:10px" onclick="sendMailTo()">この人に送信する</button>
 <button class="toolbtn" onclick="document.getElementById('mailToCard').style.display='none'">閉じる</button>
 </div>
-<div class="card"><h3 style="margin-top:0">入力された出欠</h3><div id="adminResponses"></div></div>
+<div class="card"><h3 style="margin-top:0">入力された出欠</h3><p class="note" style="margin:0 0 6px">並び替え：番号を書き換えて「この番号に移動」を押すと、その行だけが移動し、他の行は順番を保ったままずれます。</p><div id="adminResponses"></div></div>
+<div class="card"><h3 style="margin-top:0">アクセス統計（日別・地域別）</h3><div id="adminDaily"></div></div>
 <div class="card"><h3 style="margin-top:0">ログ（アクセス・入力・編集・削除）</h3><div id="adminLogs"></div></div>
 </div>
 <a class="admin-link" href="#" onclick="closeAdmin();return false;">← 公開ページに戻る</a>
@@ -893,7 +894,7 @@ document.getElementById("adminMsgs").innerHTML = (r.messages && r.messages.lengt
 lastAdminResponses = r.responses||[];
 document.getElementById("adminResponses").innerHTML = lastAdminResponses.length? lastAdminResponses.map((e,i)=>
  '<div style="border-bottom:1px solid #eee;padding:7px 0">'
- +'<button class="toolbtn" onclick="adminMove('+i+',-1)">↑</button><button class="toolbtn" onclick="adminMove('+i+',1)">↓</button> '
+ +'<input type="number" value="'+(i+1)+'" min="1" max="'+lastAdminResponses.length+'" style="width:54px;padding:3px 4px" onkeydown="if(event.key===\'Enter\')adminRenumber('+i+',this)"> <button class="toolbtn" onclick="adminRenumber('+i+',this.previousElementSibling)">この番号に移動</button> '
  +'<b>'+esc(e.name)+'</b> <small>['+esc(e.person_id||"ID未設定")+'] '+e.marks.join(" ")+' / 更新'+(e.update_count||0)+'回 / '+(e.updated_at? new Date(e.updated_at).toLocaleString("ja-JP"):"")+'</small><br>'
  +'<small>'+esc(e.comment||"")+'</small>' + (e.has_email? '<br><small>✉ メール登録あり（暗号化のため表示できません）</small>' : '') + '<br>'
  +'<button class="toolbtn" onclick="adminEdit(\''+e.id+'\')">編集</button>'
@@ -906,11 +907,60 @@ document.getElementById("adminResponses").innerHTML = lastAdminResponses.length?
 document.getElementById("adminLogs").innerHTML=(lastLogs.length>100? '<p class="note" style="margin:0 0 6px">最新100件を表示しています（全'+lastLogs.length+'件）</p>' : "")
 +'<div class="log-scroll">'+tableHtml(["日時","種別","名前","IPアドレス","地域","端末","詳細"],
 lastLogs.slice(0,100).map(l=>[l.ts? new Date(l.ts).toLocaleString("ja-JP"):l.ts, l.kind, l.name||"", l.ip||"", l.region||"", l.device||"", l.detail||""]))+'</div>';
+renderDailyStats();
+}
+function renderDailyStats(){
+  const el = document.getElementById("adminDaily"); if(!el) return;
+  const KIND = {access:"閲覧", create:"新規", update:"変更", remove:"削除", delete:"削除", message:"連絡", admin_view:"管理表示", reorder:"並び替え", save_announcement:"案内文保存", bulk_mail:"一斉メール", mail_to:"個別メール"};
+  const COUNTRY_JA = {"Japan":"日本","United States":"アメリカ","United Kingdom":"イギリス","Netherlands":"オランダ","Belarus":"ベラルーシ","France":"フランス","Germany":"ドイツ","Canada":"カナダ","Australia":"オーストラリア","South Korea":"韓国","China":"中国","Taiwan":"台湾","Singapore":"シンガポール","India":"インド","Brazil":"ブラジル"};
+  const regionJa = r => { if(!r) return "地域不明"; const parts = String(r).split(", "); const c = parts[parts.length-1]; if(COUNTRY_JA[c]) parts[parts.length-1] = COUNTRY_JA[c]; return parts.join(", "); };
+  const ipNames = {};
+  lastLogs.forEach(l=>{ if(l.ip && l.name && !/テスト|test/i.test(l.name)){ (ipNames[l.ip] || (ipNames[l.ip] = new Set())).add(l.name); } });
+  const isMuse = l => /X11; Linux x86_64/.test(l.ua || "");
+  const isBot = l => /bot|crawl|spider|facebookexternalhit|slurp|headless|python-requests|curl\/|wget/i.test(l.ua || "");
+  const days = {};
+  lastLogs.forEach(l=>{
+    const d = new Date(l.ts); if(isNaN(d)) return;
+    const key = d.toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo", year:"numeric", month:"2-digit", day:"2-digit"});
+    const day = days[key] || (days[key] = {counts:{}, groups:{}});
+    const kl = KIND[l.kind] || l.kind;
+    day.counts[kl] = (day.counts[kl]||0)+1;
+    const gk = isMuse(l)? "__claude" : (isBot(l)? "__bot" : regionJa(l.region));
+    const g = day.groups[gk] || (day.groups[gk] = {counts:{}, names:new Set(), est:new Set()});
+    g.counts[kl] = (g.counts[kl]||0)+1;
+    if(l.name && !/テスト|test/i.test(l.name)) g.names.add(l.name);
+    else if(l.ip && ipNames[l.ip] && ipNames[l.ip].size===1) g.est.add([...ipNames[l.ip]][0]);
+  });
+  const countStr = c => Object.keys(c).map(k=>k+" "+c[k]).join(" ・ ");
+  const keys = Object.keys(days).sort().reverse();
+  if(!keys.length){ el.innerHTML = '<p class="note">まだデータがありません</p>'; return; }
+  el.innerHTML = keys.map(k=>{
+    const day = days[k];
+    const gkeys = Object.keys(day.groups).sort((a,b)=>{
+      const sum = g => Object.values(g.counts).reduce((x,y)=>x+y,0);
+      return sum(day.groups[b]) - sum(day.groups[a]);
+    });
+    const glines = gkeys.map(gk=>{
+      const g = day.groups[gk];
+      const label = gk==="__claude"? "【Muse確認用】" : gk==="__bot"? "【ボット等】" : gk;
+      const ns = [...g.names].map(n=>esc(n)+"さん").join("、");
+      const es = [...g.est].filter(n=>!g.names.has(n)).map(n=>esc(n)+"さん（推定）").join("、");
+      return '<div style="margin:3px 0 3px 14px"><b>'+esc(label)+'</b> ― '+countStr(g.counts)+((ns||es)? ' <small>['+[ns,es].filter(Boolean).join("、")+']</small>' : '')+'</div>';
+    }).join("");
+    return '<div style="border-bottom:1px solid #eee;padding:8px 0"><b>'+k+'</b> <small>'+countStr(day.counts)+'</small>'+glines+'</div>';
+  }).join("")
+  + '<p class="note">【Muse確認用】は、Muse が動作確認のためにアクセスした記録です（Linux／データセンター経由のアクセスを分類）。【ボット等】は自動巡回プログラムと思われるアクセスです。海外からの名前のないアクセスは、VPNや自動巡回などの可能性があります。名前の（推定）は、同じIPアドレスからの登録・変更をもとにした推定です。直近500件のログから集計しています。</p>';
 }
 let lastAdminResponses = [];
-async function adminMove(i, dir){
-  const j = i + dir; if(j < 0 || j >= lastAdminResponses.length) return;
-  const arr = [...lastAdminResponses]; const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+async function adminRenumber(i, input){
+  const n = lastAdminResponses.length;
+  let p = parseInt(input && input.value, 10);
+  if(isNaN(p)) return;
+  p = Math.max(1, Math.min(n, p));
+  if(p === i + 1) return;
+  const arr = [...lastAdminResponses];
+  const it = arr.splice(i, 1)[0];
+  arr.splice(p - 1, 0, it);
   const r = await postData({action:"reorder", admin_password: adminPass, order: arr.map(e=>e.id)});
   if(r && r.ok === false){ alert("並び替えを保存できませんでした（"+r.error+"）"); return; }
   loadAdminData(); loadAll();
