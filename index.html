@@ -428,8 +428,8 @@ function currentEntry(){
 return { name: document.getElementById("name").value.trim(),
 comment: document.getElementById("comment").value.trim(), marks:[...answers]};
 }
-let orient = "v"; // 既定は縦（不明な場合は縦）。PC幅なら起動時に横へ
-function toggleOrient(){ orient = (orient==="h")? "v":"h"; localStorage.setItem("zke_orient", orient); renderAll(); }
+let orient = "h"; // 既定は常に横 (前回の表示は記憶しない)
+function toggleOrient(){ orient = (orient==="h")? "v":"h"; renderAll(); }
 function cmtHtml(e){
   const img = e.image_thumb? '<img class="thumb" src="'+e.image_thumb+'" onclick="openImage(\''+e.id+'\')" alt="添付画像">' : '';
   const plain = e.comment || "";
@@ -1002,8 +1002,7 @@ document.getElementById("modeNote").textContent = DEMO
 : "※回答は全員で共有され、自動で集計されます。自分の回答は後から編集・削除できます。";
 (async()=>{ fitLines(); await loadAll(); await loadAnnouncement();
 const ip=await myIp(); postData({action:"access", ip, ua:navigator.userAgent, device:deviceType()});
-  const savedOrient = localStorage.getItem("zke_orient");
-  orient = savedOrient || "h"; // 初期表示はスマホでも横
+  orient = "h"; // 初期表示は常に横 (スマホでも)
   renderAll();
   if(!DEMO) setInterval(loadAll, 20000); // 20秒ごとに最新化
 })();
