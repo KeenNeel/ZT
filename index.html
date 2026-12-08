@@ -62,7 +62,10 @@ table.grid th{background:#fafafa;font-weight:700}
 table.grid td.slotname,table.grid th.slotname{text-align:left;min-width:118px;font-weight:700;background:#fcfcfc;font-size:12.5px;line-height:1.5}
 table.grid td.slotname small{display:block;font-weight:400;color:#777}
 table.grid tr.hl-row td{background:#f2fbf5}
-table.grid td.cmt{font-size:11px;text-align:left;max-width:120px;white-space:pre-wrap;vertical-align:top;line-height:1.5}
+table.grid td.cmt img.thumb{float:left;margin:0 6px 3px 0}
+.cmt::after{content:"";display:block;clear:both}
+.cmt-more{color:var(--green-d);font-weight:700;font-size:11px;white-space:nowrap}
+.cmt{font-size:11px;text-align:left;max-width:120px;white-space:pre-wrap;vertical-align:top;line-height:1.5}
 table.grid th.person-h{cursor:pointer;color:#222}
 table.grid th.person-h:hover{text-decoration:underline}
 table.grid th.preview-h{background:#fff3e0;color:#e65100}
@@ -297,6 +300,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
       <input type="file" id="entryImgFile" accept="image/*" style="display:none" onchange="entryImageFile(this)">
       <p class="note" style="margin:3px 0 0">貼り付けでもOK。大きな画像は自動で縮小されます。</p>
     </div>
+    <p id="formError" style="display:none;color:#c0392b;font-weight:700;background:#fdecea;border:1px solid #f0c0bb;border-radius:8px;padding:8px 10px;margin:8px 0"></p>
     <button class="go" id="submitBtn" onclick="submitForm()">出欠を登録する</button>
 <button class="go" id="cancelEditBtn" style="display:none;background:#555" onclick="cancelEdit()">編集をやめる</button>
     <button class="go" id="deleteBtn" style="display:none;background:#c0392b" onclick="removeCurrent()">この回答を削除する</button>
@@ -426,6 +430,20 @@ comment: document.getElementById("comment").value.trim(), marks:[...answers]};
 }
 let orient = "v"; // 既定は縦（不明な場合は縦）。PC幅なら起動時に横へ
 function toggleOrient(){ orient = (orient==="h")? "v":"h"; localStorage.setItem("zke_orient", orient); renderAll(); }
+function cmtHtml(e){
+  const img = e.image_thumb? '<img class="thumb" src="'+e.image_thumb+'" onclick="openImage(\''+e.id+'\')" alt="添付画像">' : '';
+  const plain = e.comment || "";
+  if(plain.length <= 50) return img + esc(plain);
+  return img + '<span class="cmt-short">' + esc(plain.slice(0,50)) + '…</span><span class="cmt-full" style="display:none">' + esc(plain) + '</span> <a href="javascript:void(0)" class="cmt-more" onclick="toggleCmt(this)">全部読む</a>';
+}
+function toggleCmt(a){
+  const td = a.closest("td"); if(!td) return;
+  const sh = td.querySelector(".cmt-short"), fu = td.querySelector(".cmt-full");
+  const open = fu.style.display !== "none";
+  fu.style.display = open? "none" : "";
+  if(sh) sh.style.display = open? "" : "none";
+  a.textContent = open? "全部読む" : "閉じる";
+}
 function renderAll(){
   const btn = document.getElementById("orientBtn"); if(btn) btn.textContent = "表示切替：" + (orient==="h"? "横":"縦");
   const cur = currentEntry();
@@ -455,7 +473,7 @@ function renderAll(){
         + list.map(e=>'<td>'+markImg(e.marks[i],24)+'</td>').join("") + '</tr>';
     });
     h += '<tr><td class="slotname">コメント</td><td colspan="3"></td>'
-      + list.map(e=>'<td class="cmt">'+esc(e.comment||"")+(e.image_thumb? '<img class="thumb" src="'+e.image_thumb+'" onclick="openImage(\''+e.id+'\')" alt="添付画像">':'')+'</td>').join("") + '</tr></table>';
+      + list.map(e=>'<td class="cmt">'+cmtHtml(e)+'</td>').join("") + '</tr></table>';
     t.innerHTML = list.length? h : '<p class="empty">まだ入力がありません</p>';
   } else {
     /* 縦表示：行=回答者、列=日程（スマホ向け） */
@@ -468,7 +486,7 @@ function renderAll(){
     list.forEach(e=>{
       h += '<tr>' + personHead(e).replace('person-h','slotname')
         + e.marks.map(m=>'<td>'+markImg(m,24)+'</td>').join("")
-        + '<td class="cmt">'+esc(e.comment||"")+(e.image_thumb? '<img class="thumb" src="'+e.image_thumb+'" onclick="openImage(\''+e.id+'\')" alt="添付画像">':'')+'</td></tr>';
+        + '<td class="cmt">'+cmtHtml(e)+'</td></tr>';
     });
     h += '</table>';
     t.innerHTML = h;
@@ -531,7 +549,7 @@ function toggleParty(){ const on = document.getElementById("partyToggle").checke
   document.getElementById("partyScene").style.display = on? "block":"none"; }
 let formOpened = false;
 function closeForm(){ if(editing) cancelEdit(); document.getElementById("formCard").style.display = "none"; }
-function openForm(){ const f = document.getElementById("formCard"); if(f) f.style.display = "block";
+function openForm(){ clearFormError(); const f = document.getElementById("formCard"); if(f) f.style.display = "block";
   document.getElementById("poll").scrollIntoView({behavior:"smooth"}); }
 function copyUrl(){ const v = "https://keenneel.github.io/ZT/";
   if(navigator.clipboard) navigator.clipboard.writeText(v); alert("URLをコピーしました"); }
@@ -615,13 +633,15 @@ const dev=/iPhone/.test(ua)?"iPhone":/Android/.test(ua)?"Android":/iPad/.test(ua
 const br=/Edg\//.test(ua)?"Edge":/Chrome/.test(ua)?"Chrome":/Safari/.test(ua)?"Safari":/Firefox/.test(ua)?"Firefox":"ブラウザ";
 return dev+" / "+br;}
 async function myIp(){ try{ const r=await fetch("https://api.ipify.org?format=json"); const j=await r.json(); return j.ip||"";}catch(e){ return "";}}
+function formAlert(msg){ const el = document.getElementById("formError"); if(el){ el.textContent = msg; el.style.display = "block"; el.scrollIntoView({behavior:"smooth", block:"center"}); } }
+function clearFormError(){ const el = document.getElementById("formError"); if(el){ el.style.display = "none"; el.textContent = ""; } }
 async function submitForm(){
 const e=currentEntry(); e.email = (document.getElementById("email").value || "").trim();
 localStorage.setItem("zke_my_name", e.name); if(e.email) localStorage.setItem("zke_my_email", e.email);
-if(!e.name){ alert("お名前を入れてください"); return;}
-if(e.marks.some(m=>!m)){ alert("4つの項目すべてで ○×△ のどれかを押してください"); return;}
+if(!e.name){ formAlert("お名前を入れてください"); return;}
+if(e.marks.some(m=>!m)){ formAlert("4つの項目すべてで ○×△ のどれかを押してください"); return;}
 const dupE = dupNameEntry(e.name, editing? editing.id : null);
-if(dupE){ alert("同じ名前が登録されています。修正する場合は、出欠表のその名前をクリックしてください。"); return; }
+if(dupE){ formAlert("同じ名前が登録されています。修正する場合は、出欠表のその名前をクリックしてください。"); return; }
 suppressWelcome = true;
 const btn=document.getElementById("submitBtn"); btn.disabled=true; btn.textContent="送信中…";
 const ip=await myIp(); const meta={ip, ua:navigator.userAgent, device:deviceType()};
@@ -629,21 +649,21 @@ const ip=await myIp(); const meta={ip, ua:navigator.userAgent, device:deviceType
 try{
 if(editing){
 const r=await postData(Object.assign({action:"update", id:editing.id, version:editing.version, token:myTokens[editing.id]||""}, e, meta, imgPayload, (window._adminEdit? {admin_password: adminPass} : {})));
-if(r && r.ok===false && r.error==="invalid_email"){ alert("メールアドレスの形式が正しくありません。"); }
-    else if(r && r.ok===false && r.error==="duplicate_name"){ alert("同じ名前が登録されています。"); }
-else if(r && r.ok===false && r.error==="conflict"){ alert("他の人が先に更新したため、競合しました。最新の内容を読み直してから編集してください。");}
-else if(r && r.ok===false){ alert("更新できませんでした（"+r.error+"）");}
+if(r && r.ok===false && r.error==="invalid_email"){ formAlert("メールアドレスの形式が正しくありません。"); }
+    else if(r && r.ok===false && r.error==="duplicate_name"){ formAlert("同じ名前が登録されています。"); }
+else if(r && r.ok===false && r.error==="conflict"){ formAlert("他の人が先に更新したため、競合しました。最新の内容を読み直してから編集してください。");}
+else if(r && r.ok===false){ formAlert("更新できませんでした（"+r.error+"）");}
 else { if(r && r.version) editing.version = r.version; showDone(true, e); }
 }else{
 const token=Math.random().toString(36).slice(2)+Date.now().toString(36);
 const r=await postData(Object.assign({action:"create", token}, e, meta, imgPayload));
-if(r && r.ok===false && r.error==="invalid_email"){ alert("メールアドレスの形式が正しくありません。"); }
+if(r && r.ok===false && r.error==="invalid_email"){ formAlert("メールアドレスの形式が正しくありません。"); }
     else if(r && r.ok===false && r.error==="duplicate_name"){
   const ownName = normalizeName(localStorage.getItem("zke_my_name")||"") === normalizeName(e.name);
-  if(ownName) alert("『"+e.name+"』さんはすでに登録されています。\nこの端末では本人確認ができないため、ここから修正はできません。登録した端末でページを開くか、幹事に連絡してください（管理者側で修正できます）。");
-  else alert("同じ名前が登録されています。");
+  if(ownName) formAlert("『"+e.name+"』さんはすでに登録されています。\nこの端末では本人確認ができないため、ここから修正はできません。登録した端末でページを開くか、幹事に連絡してください（管理者側で修正できます）。");
+  else formAlert("同じ名前が登録されています。");
 }
-else if(r && r.ok===false){ alert("登録できませんでした（"+r.error+"）");}
+else if(r && r.ok===false){ formAlert("登録できませんでした（"+r.error+"）");}
 else{ if(r.id){ myTokens[r.id]=token; localStorage.setItem("zke_tokyo_tokens",JSON.stringify(myTokens));
 editing={id:r.id, version:r.version||1};
 document.getElementById("submitBtn").textContent="出欠を更新する";
@@ -652,7 +672,7 @@ showDone(false, e); }
 }
 }finally{ btn.disabled=false; btn.textContent=editing?"出欠を更新する":"出欠を登録する"; setTimeout(loadAll, DEMO?100:1600);}
 }
-function fillForm(e){
+function fillForm(e){ clearFormError();
 editing={id:e.id, version:e.version};
 document.getElementById("name").value=e.name; document.getElementById("comment").value=e.comment||"";
 const emEl = document.getElementById("email"); emEl.value = "";
@@ -673,7 +693,7 @@ function maybePrefillOwn(){
   if(!own || document.getElementById("name").value) return;
   fillForm(own);
 }
-function cancelEdit(){ editing=null; window._adminEdit = false; document.getElementById("submitBtn").textContent="出欠を登録する";
+function cancelEdit(){ clearFormError(); editing=null; window._adminEdit = false; document.getElementById("submitBtn").textContent="出欠を登録する";
 document.getElementById("cancelEditBtn").style.display="none"; document.getElementById("deleteBtn").style.display="none";
 document.getElementById("name").value=""; document.getElementById("comment").value=""; document.getElementById("email").value="";
 answers=[null,null,null,null];
