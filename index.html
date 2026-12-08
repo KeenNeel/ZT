@@ -185,6 +185,10 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 .sum-strip img{width:18px;height:18px;vertical-align:-4px}
 
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;align-items:flex-end;justify-content:center}
+#busyOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+#busyOverlay .busy-box{background:#fff;border-radius:14px;padding:22px 26px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:80vw}
+.busy-spin{width:38px;height:38px;margin:0 auto 10px;border:4px solid #cfe3cc;border-top-color:#2f7d32;border-radius:50%;animation:busySpin .8s linear infinite}
+@keyframes busySpin{to{transform:rotate(360deg)}}
 .modal .sheet{background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:18px 18px 26px;max-height:88vh;overflow:auto}
 @media(min-width:640px){.modal{align-items:center}.modal .sheet{border-radius:16px}}
 .modal h3{margin:2px 0 12px;font-size:16px}
@@ -495,7 +499,7 @@ const SLOTS = [
 const DEMO =!GAS_URL;
 let answers = [null,null,null,null]; // 最初はどれも押されていない
 let allData = []; // サーバー(またはデモ保存)から読んだ全回答
-let allThreads = {}; // 「皆から」コメント: {回答ID: [{cid,name,text,ts}]}
+let allThreads = {}; // 「皆から」コメント: {回答ID: "皆で書く共有テキスト"}
 let editing = null; // {id, version} 編集中
 let myTokens = JSON.parse(localStorage.getItem("zke_tokyo_tokens")||"{}"); // id -> 編集トークン
 
@@ -531,8 +535,8 @@ let orient = "h"; // 既定は常に横 (前回の表示は記憶しない)
 function toggleOrient(){ orient = (orient==="h")? "v":"h"; renderAll(); }
 function cmtHtml(e){
   const img = e.image_thumb? '<img class="thumb" src="'+e.image_thumb+'" onclick="openImage(\''+e.id+'\')" alt="添付画像">' : '';
-  const th = allThreads[e.id] || [];
-  const head = img + '<button class="minna-btn'+(th.length? ' has':'')+'" onclick="openThread(\''+e.id+'\')">皆から'+(th.length? ' ('+th.length+')':'')+'</button>';
+  const th = typeof allThreads[e.id] === "string" && allThreads[e.id].trim() !== "";
+  const head = img + '<button class="minna-btn'+(th? ' has':'')+'" onclick="openThread(\''+e.id+'\')">皆から</button>';
   const plain = e.comment || "";
   if(plain.length <= 50) return head + esc(plain);
   return head + '<span class="cmt-short">' + esc(plain.slice(0,50)) + '…</span><span class="cmt-full" style="display:none">' + esc(plain) + '</span> <a href="javascript:void(0)" class="cmt-more" onclick="toggleCmt(this)">全部読む</a>';
@@ -545,48 +549,22 @@ function toggleCmt(a){
   if(sh) sh.style.display = open? "" : "none";
   a.textContent = open? "全部読む" : "閉じる";
 }
-let threadTarget = null, threadEditing = null;
+let threadTarget = null;
 function openThread(id){
-  threadTarget = id; threadEditing = null;
+  threadTarget = id;
   const e = allData.find(x=>x.id===id);
   document.getElementById("threadTitle").textContent = (e? e.name : "") + " さんへのコメント（皆から）";
-  document.getElementById("threadName").value = localStorage.getItem("zt_thread_name") || "";
-  document.getElementById("threadText").value = "";
-  renderThreadList();
+  document.getElementById("threadText").value = (typeof allThreads[id] === "string")? allThreads[id] : "";
   document.getElementById("threadModal").style.display = "flex";
 }
 function closeThread(){ document.getElementById("threadModal").style.display = "none"; }
-function renderThreadList(){
-  const list = allThreads[threadTarget] || [];
-  const el = document.getElementById("threadList");
-  if(!list.length){ el.innerHTML = '<p class="note">まだコメントはありません。最初のコメントをどうぞ。</p>'; return; }
-  el.innerHTML = list.map(c=>{
-    if(threadEditing === c.cid){
-      return '<div class="thread-item"><input type="text" id="teName" value="'+esc(c.name||"")+'" placeholder="名前" style="width:100%;padding:8px;border:2px solid #cfd4dc;border-radius:10px;font-size:14px;margin-bottom:6px"><textarea id="teText" style="width:100%;min-height:60px;padding:8px;border:2px solid #cfd4dc;border-radius:10px;font-size:14px">'+esc(c.text||"")+'</textarea><div style="margin-top:6px"><button class="toolbtn" onclick="saveThreadEdit(\''+c.cid+'\')">保存する</button> <button class="toolbtn" onclick="cancelThreadEdit()">やめる</button></div></div>';
-    }
-    return '<div class="thread-item"><div class="t-head"><b>'+esc(c.name||"名無し")+'</b> '+(c.ts? esc(new Date(c.ts).toLocaleString("ja-JP")) : "")+' <button class="toolbtn" onclick="editThread(\''+c.cid+'\')">編集</button></div><div class="t-body">'+esc(c.text||"")+'</div></div>';
-  }).join("");
-}
-function editThread(cid){ threadEditing = cid; renderThreadList(); }
-function cancelThreadEdit(){ threadEditing = null; renderThreadList(); }
-async function submitThread(){
-  const name = document.getElementById("threadName").value.trim();
-  const text = document.getElementById("threadText").value.trim();
-  if(!text){ alert("コメントを入力してください"); return; }
-  localStorage.setItem("zt_thread_name", name);
-  const r = await postData({action:"thread_add", entry_id: threadTarget, name, text});
-  if(r && r.ok === false){ alert("送信できませんでした（"+(r.error||"")+"）"); return; }
-  document.getElementById("threadText").value = "";
-  await loadAll(); renderThreadList();
-}
-async function saveThreadEdit(cid){
-  const name = document.getElementById("teName").value.trim();
-  const text = document.getElementById("teText").value.trim();
-  if(!text){ alert("コメントを入力してください"); return; }
-  const r = await postData({action:"thread_edit", cid, name, text});
+async function saveThread(){
+  const text = document.getElementById("threadText").value;
+  const r = await postData({action:"thread_set", entry_id: threadTarget, text});
   if(r && r.ok === false){ alert("保存できませんでした（"+(r.error||"")+"）"); return; }
-  threadEditing = null;
-  await loadAll(); renderThreadList();
+  closeThread();
+  await loadAll();
+  toast("保存しました");
 }
 function renderAll(){
   const btn = document.getElementById("orientBtn"); if(btn) btn.textContent = "表示切替：" + (orient==="h"? "横":"縦");
@@ -763,18 +741,26 @@ function downloadTableCsv(){
 function jsonp(url){ return new Promise((res,rej)=>{ const cb="cb"+Math.random().toString(36).slice(2);
 window[cb]=d=>{ res(d); delete window[cb]; s.remove();};
 const s=document.createElement("script"); s.src=url+(url.includes("?")?"&":"?")+"callback="+cb; s.onerror=rej; document.body.appendChild(s);});}
+let busyCount = 0;
+function busyOn(){ busyCount++; document.getElementById("busyOverlay").style.display = "flex"; }
+function busyOff(){ busyCount = Math.max(0, busyCount-1); if(!busyCount) document.getElementById("busyOverlay").style.display = "none"; }
 async function postData(d){
 if(DEMO) return demoPost(d);
+busyOn();
 if(d.region===undefined && myGeoInfo && myGeoInfo.region) d.region=myGeoInfo.region;
 try{ const r=await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d)});
 return await r.json();}
 catch(e){ fetch(GAS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d)}).catch(()=>{});
 return {ok:true, pending:true};}
+finally{ busyOff(); }
 }
-async function loadAll(){
+async function loadAll(quiet){
+if(!quiet) busyOn();
+try{
 if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]"); allThreads=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}");}
 else{ try{ const d=await jsonp(GAS_URL+"?action=list"); if(d.ok){ allData=d.responses; allThreads=d.threads||{}; }}catch(e){}}
 renderAll(); maybePrefillOwn();
+} finally { if(!quiet) busyOff(); }
 }
 async function loadAnnouncement(){
 let html="";
@@ -806,8 +792,7 @@ all=all.filter(x=>x.id!==d.id); localStorage.setItem(KEY,JSON.stringify(all)); p
 if(d.action==="message"){ const msgs=JSON.parse(localStorage.getItem("zke_tokyo_demo_messages")||"[]");
 msgs.push({time:new Date().toISOString(), name:d.name, message:d.message, ip:d.ip||"", device:d.device||""});
 localStorage.setItem("zke_tokyo_demo_messages",JSON.stringify(msgs)); pushLog("message","len="+String(d.message||"").length); localStorage.setItem("zke_tokyo_demo_logs",JSON.stringify(logs)); return {ok:true};}
-if(d.action==="thread_add"){ const th=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}"); const cid="demo-c"+Date.now()+"-"+Math.floor(Math.random()*1e6); (th[d.entry_id]||(th[d.entry_id]=[])).push({cid,name:d.name||"",text:d.text||"",ts:new Date().toISOString()}); localStorage.setItem("zke_tokyo_demo_threads",JSON.stringify(th)); return {ok:true,cid}; }
-if(d.action==="thread_edit"){ const th=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}"); let found=false; Object.values(th).forEach(list=>list.forEach(c=>{ if(c.cid===d.cid){ c.name=d.name||""; c.text=d.text||""; found=true; } })); localStorage.setItem("zke_tokyo_demo_threads",JSON.stringify(th)); return found? {ok:true} : {ok:false,error:"not_found"}; }
+if(d.action==="thread_set"){ const th=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}"); th[d.entry_id]=d.text||""; localStorage.setItem("zke_tokyo_demo_threads",JSON.stringify(th)); return {ok:true}; }
 if(d.action==="reorder"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {ok:false,error:"bad_admin_password"};
     d.order.forEach((id,i)=>{ const e=all.find(x=>x.id===id); if(e) e.sort_order=i+1; }); all.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)); localStorage.setItem(KEY,JSON.stringify(all)); return {ok:true};}
   if(d.action==="merge"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {ok:false,error:"bad_admin_password"};
@@ -1358,7 +1343,7 @@ document.getElementById("modeNote").textContent = DEMO
 const ip=await myIp(); postData({action:"access", ip, ua:navigator.userAgent, device:deviceType()});
   orient = "h"; // 初期表示は常に横 (スマホでも)
   renderAll();
-  if(!DEMO) setInterval(loadAll, 20000); // 20秒ごとに最新化
+  if(!DEMO) setInterval(()=>loadAll(true), 20000); // 20秒ごとに最新化（裏側更新ではダイアログを出さない）
 })();
 </script>
 <div id="imgModal" onclick="this.style.display='none'"><img id="imgModalImg" alt="添付画像"></div>
@@ -1370,16 +1355,12 @@ const ip=await myIp(); postData({action:"access", ip, ua:navigator.userAgent, de
   <div class="row" style="margin-top:0"><button class="btn-send" onclick="copyUrl()">URLをコピーする</button></div>
   <div class="row"><button class="btn-cancel" onclick="closeModal('shareModal')">閉じる</button></div>
 </div></div>
+<div id="busyOverlay"><div class="busy-box"><div class="busy-spin"></div><div style="font-weight:700;font-size:15px">処理中です</div><div style="font-size:12px;color:#667;margin-top:4px">スプレッドシートと通信しています。<br>終わるまでボタンを押さないでください。</div></div></div>
 <div class="modal" id="threadModal"><div class="sheet">
   <h3 id="threadTitle">さんへのコメント</h3>
-  <div id="threadList"></div>
-  <div style="border-top:2px solid #e8f3e6;margin-top:10px;padding-top:10px">
-    <div style="font-weight:700;font-size:14px;margin-bottom:6px">コメントを追記する</div>
-    <input type="text" id="threadName" placeholder="あなたの名前">
-    <textarea id="threadText" placeholder="コメントを入力" style="min-height:70px"></textarea>
-    <p class="note">ほかの人のコメントを消すことはできません。追記したコメントは、あとから編集できます。</p>
-    <div class="row"><button class="btn-cancel" onclick="closeThread()">閉じる</button><button class="btn-send" onclick="submitThread()">追記して送信</button></div>
-  </div>
+  <p class="note">みんなで1つの文章を書き足していく欄です。いま書かれている内容がそのまま表示されるので、続きに追記したり、直したりして「保存する」を押してください。</p>
+  <textarea id="threadText" placeholder="ここに皆からのコメントを書いてください" style="min-height:180px"></textarea>
+  <div class="row"><button class="btn-cancel" onclick="closeThread()">閉じる</button><button class="btn-send" onclick="saveThread()">保存する</button></div>
 </div></div>
 <div class="modal" id="delModal"><div class="sheet">
   <h3>この回答を削除しますか？</h3>
