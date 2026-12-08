@@ -5,6 +5,7 @@
 <meta property="og:title" content="全関映 大同窓会 東京編 〜君たちがいて、ぼくがいる〜｜出欠確認"><meta property="og:description" content="2027年3月13日(土)・20日(土)開催。全関映OB・関係者の出欠確認ページです。締切：2026年12月20日(日) 23:00"><meta property="og:image" content="https://keenneel.github.io/ZT/poster.jpg"><meta property="og:url" content="https://keenneel.github.io/ZT/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>調整ちゃんZ | 全関映 大同窓会 東京編 ― 出欠確認</title>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="google" content="notranslate">
 <meta name="googlebot" content="noindex, nofollow">
 <style>
 :root{--green:#00a040;--green-d:#00802f;--pink:#e6007e;--ink:#333;--yellow:#f5b700}
@@ -583,7 +584,7 @@ function renderAll(){
   }
   const rc = document.getElementById("respCount"); if(rc) rc.textContent = "回答者 " + allData.length + "名";
   const t = document.getElementById("tally");
-  const personHead = e=>'<th class="person-h'+(e.preview?" preview-h":"")+'" '+(e.preview? '' : 'onclick="startEdit(\''+e.id+'\')" title="クリックで変更・削除"')+'>'+(e.preview? "入力中" : esc(e.name) + (e.saved? '<span class="svtag">入力済</span>' : ""))+'</th>';
+  const personHead = e=>'<th translate="no" class="person-h'+(e.preview?" preview-h":"")+'" '+(e.preview? '' : 'onclick="startEdit(\''+e.id+'\')" title="クリックで変更・削除"')+'>'+(e.preview? "入力中" : esc(e.name) + (e.saved? '<span class="svtag">入力済</span>' : ""))+'</th>';
   if(orient === "h"){
     /* 横表示：行=日程、列=回答者（本家形式） */
     let h = '<table class="grid"><tr><th class="slotname">日程</th>'
@@ -715,7 +716,7 @@ function renderParty(list){
     const nm = esc((e.name||"入力中").slice(0,6));
     const mini = e.marks.map(m=>{ const mm = MARKS.find(x=>x.sym===m); return mm? '<img src="'+mm.img+'" alt="'+m+'">' : '<span style="width:11px;display:inline-block;color:#bbb">―</span>'; }).join("");
     const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
-    d.innerHTML = '<div class="label">'+nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used);
+    d.innerHTML = '<div class="label" translate="no">'+nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used);
     if(!e.preview){ d.classList.add("own"); d.onclick = ()=>startEdit(e.id); }
     d.title = (e.name||"") + "：" + e.marks.map((m,j)=>SLOTS[j].short+" "+(m||"―")).join(" / ");
     cast.appendChild(d);
