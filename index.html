@@ -707,6 +707,7 @@ window[cb]=d=>{ res(d); delete window[cb]; s.remove();};
 const s=document.createElement("script"); s.src=url+(url.includes("?")?"&":"?")+"callback="+cb; s.onerror=rej; document.body.appendChild(s);});}
 async function postData(d){
 if(DEMO) return demoPost(d);
+if(d.region===undefined && myGeoInfo && myGeoInfo.region) d.region=myGeoInfo.region;
 try{ const r=await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d)});
 return await r.json();}
 catch(e){ fetch(GAS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d)}).catch(()=>{});
@@ -772,7 +773,11 @@ function deviceType(){ const ua=navigator.userAgent;
 const dev=/iPhone/.test(ua)?"iPhone":/Android/.test(ua)?"Android":/iPad/.test(ua)?"iPad":/Windows/.test(ua)?"Windows PC":/Macintosh/.test(ua)?"Mac":"その他";
 const br=/Edg\//.test(ua)?"Edge":/Chrome/.test(ua)?"Chrome":/Safari/.test(ua)?"Safari":/Firefox/.test(ua)?"Firefox":"ブラウザ";
 return dev+" / "+br;}
-async function myIp(){ try{ const r=await fetch("https://api.ipify.org?format=json"); const j=await r.json(); return j.ip||"";}catch(e){ return "";}}
+let myGeoInfo=null;
+async function myIp(){ if(myGeoInfo) return myGeoInfo.ip;
+try{ const r=await fetch("https://ipwho.is/"); const j=await r.json();
+if(j && j.ip){ const parts=[j.city,j.region,j.country].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i); myGeoInfo={ip:j.ip, region:parts.join(", ")}; return myGeoInfo.ip; } }catch(e){}
+try{ const r=await fetch("https://api.ipify.org?format=json"); const j=await r.json(); myGeoInfo={ip:j.ip||"", region:""}; return myGeoInfo.ip; }catch(e){ myGeoInfo={ip:"", region:""}; return ""; } }
 function formAlert(msg){ const el = document.getElementById("formError"); if(el){ el.textContent = msg; el.style.display = "block"; el.scrollIntoView({behavior:"smooth", block:"center"}); } }
 function clearFormError(){ const el = document.getElementById("formError"); if(el){ el.style.display = "none"; el.textContent = ""; } }
 async function submitForm(){
@@ -898,8 +903,8 @@ document.getElementById("adminResponses").innerHTML = lastAdminResponses.length?
  +'</div>').join("")
  : '<p class="note">データがありません</p>';
 document.getElementById("adminLogs").innerHTML=(lastLogs.length>100? '<p class="note" style="margin:0 0 6px">最新100件を表示しています（全'+lastLogs.length+'件）</p>' : "")
-+'<div class="log-scroll">'+tableHtml(["日時","種別","名前","IPアドレス","端末","詳細"],
-lastLogs.slice(0,100).map(l=>[l.ts? new Date(l.ts).toLocaleString("ja-JP"):l.ts, l.kind, l.name||"", l.ip||"", l.device||"", l.detail||""]))+'</div>';
++'<div class="log-scroll">'+tableHtml(["日時","種別","名前","IPアドレス","地域","端末","詳細"],
+lastLogs.slice(0,100).map(l=>[l.ts? new Date(l.ts).toLocaleString("ja-JP"):l.ts, l.kind, l.name||"", l.ip||"", l.region||"", l.device||"", l.detail||""]))+'</div>';
 }
 let lastAdminResponses = [];
 async function adminMove(i, dir){
@@ -987,7 +992,7 @@ return '<table><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr>'
 + rows.map(r=>'<tr>'+r.map(c=>'<td title="'+esc(c)+'">'+esc(c)+'</td>').join("")+'</tr>').join("")+'</table>';
 }
 function downloadLogsCsv(){
-const csv="\ufeff日時,種別,名前,IP,UA,端末,詳細\n"+lastLogs.map(l=>[l.ts,l.kind,l.name,l.ip,l.ua,l.device,l.detail].map(v=>'"'+String(v||"").replace(/"/g,'""')+'"').join(",")).join("\n");
+const csv="\ufeff日時,種別,名前,IP,地域,UA,端末,詳細\n"+lastLogs.map(l=>[l.ts,l.kind,l.name,l.ip,l.region,l.ua,l.device,l.detail].map(v=>'"'+String(v||"").replace(/"/g,'""')+'"').join(",")).join("\n");
 const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="zke_tokyo_logs.csv"; a.click();
 }
 /* 案内文エディタ */
