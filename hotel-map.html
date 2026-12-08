@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山手線起点 簡易マップ｜1万円前後ホテル 2027/3/13・3/20</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:#f6f7f4;color:#1d2a22;line-height:1.6}
+  header{background:#137547;color:#fff;padding:20px 16px 14px}
+  header h1{margin:0 0 4px;font-size:22px;line-height:1.35}
+  header p{margin:0;opacity:.92;font-size:13px}
+  .wrap{max-width:980px;margin:0 auto;padding:16px}
+  .note{background:#fff8e1;border:1px solid #e6cf7a;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+  .mapbox{background:#fff;border:1px solid #d9e2db;border-radius:14px;padding:10px;overflow-x:auto}
+  svg{min-width:860px;width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:10px 2px 0}
+  .legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+  .l-main::before{background:#d32f2f}.l-both::before{background:#137547}.l-one::before{background:#ef8f00}
+  h2{font-size:18px;margin:26px 0 8px;border-left:5px solid #137547;padding-left:9px}
+  .sub{font-size:13px;color:#555;margin:0 0 10px}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+  th,td{border:1px solid #d9e2db;padding:8px 9px;vertical-align:top;text-align:left}
+  th{background:#eaf4ec}
+  td.price{white-space:nowrap;font-weight:700}
+  .star{color:#d32f2f;font-weight:700}
+  .warn{font-size:12px;color:#777}
+  a{color:#0b5cad}
+  footer{font-size:12px;color:#666;padding:18px 0 30px}
+  @media(max-width:640px){header h1{font-size:19px} table{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>東京 1万円前後ホテル 簡易マップ（山手線起点）</h1>
+  <p>2027年3月13日(土)・3月20日(土)／1名1室・個室・禁煙・1泊税込／ドミトリー・カプセルは除く／エースイン板橋と同クラス（〜¥10,000前後）をプロット</p>
+</header>
+<div class="wrap">
+  <div class="note">★が基準の<b>エースイン板橋 ¥8,026／両日</b>です。価格は 2026-12-08 時点・Agoda表示（税込総額）。「―」はその日の検索で1万円以下の個室表示がなかったものです。浅草・南千住の格安宿（福田屋など）は個室ですが共用設備が多い簡易宿タイプで、通常のビジネスホテルとは別クラスです。</div>
+
+  <div class="mapbox">
+  <svg viewBox="0 0 900 640" role="img" aria-label="山手線簡易マップとホテル料金プロット">
+    <!-- Yamanote loop -->
+    <rect x="250" y="70" width="400" height="470" rx="170" fill="none" stroke="#80c241" stroke-width="10"/>
+    <!-- stations -->
+    <g font-size="13" fill="#1d2a22">
+      <!-- top -->
+      <circle cx="380" cy="70" r="6" fill="#fff" stroke="#333"/><text x="330" y="55">池袋</text>
+      <circle cx="470" cy="70" r="5" fill="#fff" stroke="#333"/><text x="455" y="55">大塚・巣鴨</text>
+      <circle cx="560" cy="70" r="5" fill="#fff" stroke="#333"/><text x="545" y="55">田端</text>
+      <circle cx="630" cy="105" r="6" fill="#fff" stroke="#333"/><text x="640" y="100">日暮里</text>
+      <!-- right -->
+      <circle cx="650" cy="190" r="6" fill="#fff" stroke="#333"/><text x="660" y="195">上野</text>
+      <circle cx="650" cy="275" r="6" fill="#fff" stroke="#333"/><text x="660" y="280">秋葉原</text>
+      <circle cx="650" cy="345" r="6" fill="#fff" stroke="#333"/><text x="660" y="350">神田</text>
+      <circle cx="650" cy="420" r="7" fill="#fff" stroke="#137547" stroke-width="3"/><text x="660" y="425" font-weight="700">東京</text>
+      <circle cx="620" cy="500" r="5" fill="#fff" stroke="#333"/><text x="630" y="505">新橋</text>
+      <!-- bottom -->
+      <circle cx="520" cy="540" r="6" fill="#fff" stroke="#333"/><text x="495" y="565">品川</text>
+      <circle cx="400" cy="540" r="5" fill="#fff" stroke="#333"/><text x="370" y="565">大崎・五反田</text>
+      <!-- left -->
+      <circle cx="265" cy="470" r="5" fill="#fff" stroke="#333"/><text x="175" y="475">渋谷</text>
+      <circle cx="250" cy="360" r="6" fill="#fff" stroke="#333"/><text x="165" y="365">新宿</text>
+      <circle cx="250" cy="270" r="6" fill="#fff" stroke="#333"/><text x="140" y="275">高田馬場</text>
+      <circle cx="275" cy="160" r="5" fill="#fff" stroke="#333"/><text x="180" y="165">目白</text>
+    </g>
+    <text x="450" y="305" text-anchor="middle" font-size="20" font-weight="700" fill="#137547">JR山手線</text>
+    <text x="450" y="330" text-anchor="middle" font-size="12" fill="#666">簡易図（位置は目安）</text>
+
+    <!-- Hotel plots -->
+    <g font-size="12.5">
+      <!-- Itabashi: north of Ikebukuro -->
+      <circle cx="345" cy="38" r="9" fill="#d32f2f" stroke="#fff" stroke-width="2"/>
+      <text x="120" y="28" font-weight="700">★板橋（池袋から埼京線1〜2駅）</text>
+      <text x="120" y="46">エースイン板橋　3/13 ¥8,026｜3/20 ¥8,026</text>
+      <text x="120" y="63">AN HOTEL　　　 3/13 ―　　｜3/20 ¥8,700</text>
+      <line x1="300" y1="55" x2="340" y2="42" stroke="#d32f2f"/>
+
+      <!-- Ikebukuro -->
+      <circle cx="380" cy="95" r="8" fill="#ef8f00" stroke="#fff" stroke-width="2"/>
+      <text x="95" y="105" font-weight="700">池袋</text>
+      <text x="95" y="122">サクラホテル池袋　3/13 ¥5,967｜3/20 ―</text>
+      <text x="95" y="139">ビジネスホテル韓国館 3/13 ¥9,499｜3/20 ―</text>
+
+      <!-- Shinjuku -->
+      <circle cx="225" cy="360" r="8" fill="#137547" stroke="#fff" stroke-width="2"/>
+      <text x="30" y="345" font-weight="700">新宿周辺</text>
+      <text x="30" y="362">Hotel&amp;Co. Sagami</text>
+      <text x="30" y="379">3/13 ¥8,026｜3/20 ¥8,026</text>
+
+      <!-- Shinagawa -->
+      <circle cx="520" cy="505" r="8" fill="#ef8f00" stroke="#fff" stroke-width="2"/>
+      <text x="430" y="485" font-weight="700">品川周辺</text>
+      <text x="430" y="502"></text>
+      <text x="555" y="485">ニューハッピースマイル</text>
+      <text x="555" y="502">3/13 ¥9,333｜3/20 ―</text>
+
+      <!-- Kanda -->
+      <circle cx="625" cy="345" r="8" fill="#ef8f00" stroke="#fff" stroke-width="2"/>
+      <text x="690" y="330" font-weight="700">神田</text>
+      <text x="690" y="347">EstLiLas KANDA Annex</text>
+      <text x="690" y="364">3/13 ¥8,910｜3/20 ―</text>
+
+      <!-- Jimbocho -->
+      <circle cx="610" cy="300" r="7" fill="#137547" stroke="#fff" stroke-width="2"/>
+      <text x="690" y="285" font-weight="700">神保町</text>
+      <text x="690" y="302">サクラホテル神保町</text>
+      <text x="690" y="319">3/13 ¥7,046｜3/20 ¥7,046</text>
+
+      <!-- Asakusabashi -->
+      <circle cx="665" cy="245" r="8" fill="#ef8f00" stroke="#fff" stroke-width="2"/>
+      <text x="690" y="230" font-weight="700">浅草橋</text>
+      <text x="690" y="247">ゲストハウス 簡</text>
+      <text x="690" y="264">3/13 ―｜3/20 ¥9,009（ツイン禁煙）</text>
+
+      <!-- Asakusa / Minami-Senju -->
+      <circle cx="685" cy="150" r="8" fill="#137547" stroke="#fff" stroke-width="2"/>
+      <text x="700" y="120" font-weight="700">浅草・南千住／三ノ輪</text>
+      <text x="700" y="137">福田屋 3/13 ¥3,800｜―</text>
+      <text x="700" y="154">楽陽　 3/13 ¥4,186｜3/20 ¥4,186</text>
+      <text x="700" y="171">パレスジャパン 3/13 ¥4,832｜―</text>
+      <text x="700" y="188">寿陽　 3/13 ¥7,000｜―</text>
+    </g>
+  </svg>
+  <div class="legend">
+    <span class="l-main">★基準ホテル</span>
+    <span class="l-both">両日とも1万円以下あり</span>
+    <span class="l-one">片日だけ1万円以下あり</span>
+  </div>
+  </div>
+
+  <h2>詳細リスト（ホテルサイトへのリンク）</h2>
+  <p class="sub">リンクはAgodaの当該日程の検索結果ページです。開いた先で部屋タイプ（禁煙・個室）と最終金額を必ず再確認してください。</p>
+  <table>
+    <tr><th>エリア／最寄り</th><th>ホテル</th><th>3/13(土)</th><th>3/20(土)</th><th>備考</th></tr>
+    <tr>
+      <td>板橋／板橋・下板橋</td>
+      <td><span class="star">★</span> <a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=86375853&currency=JPY">エースイン板橋</a> ／ <a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=86375853&currency=JPY">3/20はこちら</a></td>
+      <td class="price">¥8,026</td><td class="price">¥8,026</td>
+      <td>シングルB 禁煙。両日同額で一番安定。</td>
+    </tr>
+    <tr>
+      <td>板橋</td>
+      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=33966651&currency=JPY">AN HOTEL</a></td>
+      <td class="price">―</td><td class="price">¥8,700</td>
+      <td>シングルルーム。</td>
+    </tr>
+    <tr>
+      <td>池袋</td>
+      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=65811&currency=JPY">サクラホテル池袋</a></td>
+      <td class="price">¥5,967</td><td class="price">―</td>
+      <td>個室。部屋タイプ詳細はリンク先で確認。</td>
+    </tr>
+    <tr>
+      <td>池袋</td>
+      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=36849600&currency=JPY">ビジネスホテル韓国館</a></td>
+      <td class="price">¥9,499</td><td class="price">―</td>
+      <td>シングルルーム。</td>
+    </tr>
+    <tr>
+      <td>新宿周辺</td>
+      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=23185251&currency=JPY">Hotel&amp;Co. Sagami</a> ／ <a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=23185251&currency=JPY">3/20はこちら</a></td>
+      <td class="price">¥8,026</td><td class="price">¥8,026</td>
+      <td>ダブル／ツイン個室。アパートメント型。</td>
+    </tr>
+    <tr>
+      <td>神保町（神田隣接）</td>
+      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=276879&currency=JPY">サクラホテル神保町</a> ／ <a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=276879&currency=JPY">3/20はこちら</a></td>
+      <td class="price">¥7,046</td><td class="price">¥7,046</td>
+      <td>朝食付き表示あり。部屋タイプはリンク先で確認。</td>
+    </tr>
+    <tr>
+      <td>神田</td>
+      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=85205931&currency=JPY">HOSTEL EstLiLas KANDA アネックス</a></td>
+      <td class="price">¥8,910</td><td class="price">―</td>
+      <td>シングルルーム。ホステル系個室、禁煙はリンク先で確認。</td>
+    </tr>
+    <tr>
+      <td>浅草橋（秋葉原隣接）</td>
+      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=1270947&currency=JPY">ゲストハウス 簡</a></td>
+      <td class="price">―</td><td class="price">¥9,009</td>
+      <td>ツイン禁煙・専用バス付の個室。</td>
+    </tr>
+    <tr>
+      <td>品川周辺</td>
+      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=91943576&currency=JPY">ニューハッピースマイル セルフチェックイン</a></td>
+      <td class="price">¥9,333</td><td class="price">―</td>
+      <td>ダブル個室。セルフチェックイン型。</td>
+    </tr>
+    <tr>
+      <td>浅草・南千住</td>
+      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=281136&currency=JPY">ビジネスホテル福田屋</a></td>
+      <td class="price">¥3,800</td><td class="price">―</td>
+      <td>シングル禁煙。<span class="warn">簡易宿タイプ</span></td>
+    </tr>
+    <tr>
+      <td>浅草・南千住</td>
+      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=95950677&currency=JPY">福田屋新館 楽陽</a> ／ <a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=95950677&currency=JPY">3/20はこちら</a></td>
+      <td class="price">¥4,186</td><td class="price">¥4,186</td>
+      <td>3/13は和室・共用バス、3/20はシングル禁煙表示。<span class="warn">簡易宿タイプ</span></td>
+    </tr>
+    <tr>
+      <td>浅草・三ノ輪</td>
+      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=281785&currency=JPY">パレスジャパン</a></td>
+      <td class="price">¥4,832</td><td class="price">―</td>
+      <td>ツイン禁煙。<span class="warn">簡易宿タイプ</span></td>
+    </tr>
+    <tr>
+      <td>浅草・南千住</td>
+      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=3069692&currency=JPY">ホテル寿陽</a></td>
+      <td class="price">¥7,000</td><td class="price">―</td>
+      <td>和室1人部屋・共用バス。<span class="warn">簡易宿タイプ</span></td>
+    </tr>
+  </table>
+
+  <footer>
+    出典：Agoda検索（2026-12-08確認、2027/3/13-14・3/20-21、1名1室）。価格は変動します。高田馬場・五反田・神田・秋葉原・上野の駅前ビジネスホテルは同日程で ¥16,490〜 が下限だったため、この図には入れていません。
+  </footer>
+</div>
+</body>
+</html>
