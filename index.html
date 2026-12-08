@@ -60,6 +60,7 @@ table.grid{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 table.grid th,table.grid td{border:1px solid #ddd;padding:7px 6px;text-align:center;min-width:52px}
 table.grid th{background:#fafafa;font-weight:700}
 table.grid td.slotname,table.grid th.slotname{text-align:left;min-width:118px;font-weight:700;background:#fcfcfc;font-size:12.5px;line-height:1.5}
+table.grid th.slotname,table.grid td.slotname{position:sticky;left:0;z-index:3}
 table.grid td.slotname small{display:block;font-weight:400;color:#777}
 table.grid tr.hl-row td{background:#f2fbf5}
 table.grid td.cmt img.thumb{float:left;margin:0 6px 3px 0}
@@ -570,7 +571,7 @@ function renderAll(){
     h += '<table class="grid"><tr><th class="slotname">名前</th>' + SLOTS.map(s=>'<th>'+s.short+'</th>').join("") + '<th>コメント</th></tr>';
     if(!list.length) h += '<tr><td colspan="6" class="empty">まだ入力がありません</td></tr>';
     list.forEach(e=>{
-      h += '<tr>' + personHead(e).replace('person-h','slotname')
+      h += '<tr>' + personHead(e).replace('person-h','slotname person-h')
         + e.marks.map(m=>'<td>'+markImg(m,24)+'</td>').join("")
         + '<td class="cmt">'+cmtHtml(e)+'</td></tr>';
     });
