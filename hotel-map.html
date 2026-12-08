@@ -3,257 +3,269 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>山手線起点 簡易マップ｜1万円前後ホテル 2027/3/13・3/20</title>
+<title>山手線起点 簡易マップ｜シングル個室 MAX¥15,000 2027/3/13・3/20</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:#f6f7f4;color:#1d2a22;line-height:1.6}
-  header{background:#137547;color:#fff;padding:20px 16px 14px}
-  header h1{margin:0 0 4px;font-size:22px;line-height:1.35}
-  header p{margin:0;opacity:.92;font-size:13px}
-  .wrap{max-width:980px;margin:0 auto;padding:16px}
-  .note{background:#fff8e1;border:1px solid #e6cf7a;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
-  .mapbox{background:#fff;border:1px solid #d9e2db;border-radius:14px;padding:10px;overflow-x:auto}
-  svg{min-width:860px;width:100%;height:auto;display:block}
-  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:10px 2px 0}
-  .legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;background:#f6f7f4;color:#1d2a22;line-height:1.65;font-size:19px}
+  header{background:#137547;color:#fff;padding:22px 16px 16px}
+  header h1{margin:0 0 6px;font-size:26px;line-height:1.4}
+  header p{margin:0;opacity:.95;font-size:16px}
+  .wrap{max-width:1080px;margin:0 auto;padding:16px}
+  .note{background:#fff8e1;border:1px solid #e6cf7a;border-radius:10px;padding:12px 16px;font-size:16px;margin-bottom:14px}
+  .mapbox{background:#fff;border:1px solid #d9e2db;border-radius:14px;padding:12px;overflow-x:auto}
+  svg{min-width:880px;width:100%;height:auto;display:block}
+  svg a{text-decoration:underline;fill:#0b5cad;cursor:pointer}
+  svg a:hover text{fill:#d32f2f}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;margin:10px 2px 0}
+  .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
   .l-main::before{background:#d32f2f}.l-both::before{background:#137547}.l-one::before{background:#ef8f00}
-  h2{font-size:18px;margin:26px 0 8px;border-left:5px solid #137547;padding-left:9px}
-  .sub{font-size:13px;color:#555;margin:0 0 10px}
-  table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
-  th,td{border:1px solid #d9e2db;padding:8px 9px;vertical-align:top;text-align:left}
-  th{background:#eaf4ec}
+  h2{font-size:22px;margin:28px 0 8px;border-left:6px solid #137547;padding-left:10px}
+  .sub{font-size:16px;color:#555;margin:0 0 12px}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:17px}
+  th,td{border:1px solid #cfd8d1;padding:10px;vertical-align:top;text-align:left}
+  th{background:#eaf4ec;font-size:16px}
+  tr{scroll-margin-top:20px}
+  tr:target{background:#ffdab9 !important}
   td.price{white-space:nowrap;font-weight:700}
-  .star{color:#d32f2f;font-weight:700}
-  .warn{font-size:12px;color:#777}
+  td.price a.book{color:#0b5cad;font-size:19px}
+  td.price a.off{color:#137547;font-size:14px;font-weight:500}
+  .star{color:#d32f2f}
+  .warn{font-size:14px;color:#777}
   a{color:#0b5cad}
-  footer{font-size:12px;color:#666;padding:18px 0 30px}
-  @media(max-width:640px){header h1{font-size:19px} table{font-size:13px}}
+  footer{font-size:14px;color:#666;padding:20px 0 34px}
+  @media(max-width:640px){body{font-size:17px}header h1{font-size:22px}table{font-size:15px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>東京 1万円前後ホテル 簡易マップ（山手線起点）</h1>
-  <p>2027年3月13日(土)・3月20日(土)／1名1室・個室・禁煙・1泊税込／ドミトリー・カプセルは除く／エースイン板橋と同クラス（〜¥10,000前後）をプロット</p>
+  <h1>東京 シングル個室ホテル 簡易マップ（山手線起点）</h1>
+  <p>2027年3月13日(土)・3月20日(土)／1名1室・シングル個室・禁煙／MAX ¥15,000／ドミトリー・カプセル・ツイン・ダブル・和室共用タイプは除外</p>
 </header>
 <div class="wrap">
-  <div class="note">★が基準の<b>エースイン板橋 ¥8,026／両日</b>です。価格は 2026-12-08 時点・Agoda表示（税込総額）。「―」はその日の検索で1万円以下の個室表示がなかったものです。浅草・南千住の格安宿（福田屋など）は個室ですが共用設備が多い簡易宿タイプで、通常のビジネスホテルとは別クラスです。</div>
+  <div class="note">★基準は <b>エースイン板橋 ¥8,026／両日</b>。マップ上のホテル名をクリックすると、下の詳細リストの該当行へ飛び、行が肌色に変わります。ホテル名のリンクは公式ページ、料金のリンクは［予約サイト］＝Agoda、［公式］＝公式予約ページに分けています。所要時間は乗換え＋徒歩を含む目安です。価格は2026-12-08時点・税込総額（東横INNは宿泊税別）。</div>
 
   <div class="mapbox">
-  <svg viewBox="0 0 900 640" role="img" aria-label="山手線簡易マップとホテル料金プロット">
-    <!-- Yamanote loop -->
+  <svg viewBox="0 0 900 660" role="img" aria-label="山手線簡易マップとホテル料金プロット">
     <rect x="250" y="70" width="400" height="470" rx="170" fill="none" stroke="#80c241" stroke-width="10"/>
-    <!-- stations -->
-    <g font-size="13" fill="#1d2a22">
-      <!-- top -->
-      <circle cx="380" cy="70" r="6" fill="#fff" stroke="#333"/><text x="330" y="55">池袋</text>
-      <circle cx="470" cy="70" r="5" fill="#fff" stroke="#333"/><text x="455" y="55">大塚・巣鴨</text>
-      <circle cx="560" cy="70" r="5" fill="#fff" stroke="#333"/><text x="545" y="55">田端</text>
-      <circle cx="630" cy="105" r="6" fill="#fff" stroke="#333"/><text x="640" y="100">日暮里</text>
-      <!-- right -->
-      <circle cx="650" cy="190" r="6" fill="#fff" stroke="#333"/><text x="660" y="195">上野</text>
-      <circle cx="650" cy="275" r="6" fill="#fff" stroke="#333"/><text x="660" y="280">秋葉原</text>
-      <circle cx="650" cy="345" r="6" fill="#fff" stroke="#333"/><text x="660" y="350">神田</text>
-      <circle cx="650" cy="420" r="7" fill="#fff" stroke="#137547" stroke-width="3"/><text x="660" y="425" font-weight="700">東京</text>
-      <circle cx="620" cy="500" r="5" fill="#fff" stroke="#333"/><text x="630" y="505">新橋</text>
-      <!-- bottom -->
-      <circle cx="520" cy="540" r="6" fill="#fff" stroke="#333"/><text x="495" y="565">品川</text>
-      <circle cx="400" cy="540" r="5" fill="#fff" stroke="#333"/><text x="370" y="565">大崎・五反田</text>
-      <!-- left -->
-      <circle cx="265" cy="470" r="5" fill="#fff" stroke="#333"/><text x="175" y="475">渋谷</text>
-      <circle cx="250" cy="360" r="6" fill="#fff" stroke="#333"/><text x="165" y="365">新宿</text>
-      <circle cx="250" cy="270" r="6" fill="#fff" stroke="#333"/><text x="140" y="275">高田馬場</text>
-      <circle cx="275" cy="160" r="5" fill="#fff" stroke="#333"/><text x="180" y="165">目白</text>
+    <g font-size="15" fill="#1d2a22">
+      <circle cx="380" cy="70" r="6" fill="#fff" stroke="#333"/><text x="325" y="52">池袋</text>
+      <circle cx="470" cy="70" r="5" fill="#fff" stroke="#333"/><text x="450" y="52">大塚・巣鴨</text>
+      <circle cx="560" cy="70" r="5" fill="#fff" stroke="#333"/><text x="545" y="52">田端</text>
+      <circle cx="630" cy="105" r="6" fill="#fff" stroke="#333"/><text x="642" y="100">日暮里</text>
+      <circle cx="650" cy="190" r="6" fill="#fff" stroke="#333"/><text x="662" y="195">上野</text>
+      <circle cx="650" cy="275" r="6" fill="#fff" stroke="#333"/><text x="662" y="280">秋葉原</text>
+      <circle cx="650" cy="345" r="6" fill="#fff" stroke="#333"/><text x="662" y="350">神田</text>
+      <circle cx="650" cy="420" r="7" fill="#fff" stroke="#137547" stroke-width="3"/><text x="662" y="425" font-weight="700">東京</text>
+      <circle cx="620" cy="500" r="5" fill="#fff" stroke="#333"/><text x="632" y="505">新橋</text>
+      <circle cx="520" cy="540" r="6" fill="#fff" stroke="#333"/><text x="492" y="568">品川</text>
+      <circle cx="400" cy="540" r="5" fill="#fff" stroke="#333"/><text x="355" y="568">大崎・五反田</text>
+      <circle cx="265" cy="470" r="5" fill="#fff" stroke="#333"/><text x="185" y="475">渋谷</text>
+      <circle cx="250" cy="360" r="6" fill="#fff" stroke="#333"/><text x="168" y="365">新宿</text>
+      <circle cx="250" cy="270" r="6" fill="#fff" stroke="#333"/><text x="132" y="275">高田馬場</text>
+      <circle cx="275" cy="160" r="5" fill="#fff" stroke="#333"/><text x="182" y="165">目白</text>
     </g>
-    <text x="450" y="305" text-anchor="middle" font-size="20" font-weight="700" fill="#137547">JR山手線</text>
-    <text x="450" y="330" text-anchor="middle" font-size="12" fill="#666">簡易図（位置は目安）</text>
+    <text x="450" y="300" text-anchor="middle" font-size="22" font-weight="700" fill="#137547">JR山手線</text>
+    <text x="450" y="328" text-anchor="middle" font-size="14" fill="#666">簡易図（位置は目安）／ホテル名クリックで詳細へ</text>
 
-    <!-- Hotel plots -->
-    <g font-size="12.5">
-      <!-- Itabashi: north of Ikebukuro -->
-      <circle cx="345" cy="38" r="9" fill="#d32f2f" stroke="#fff" stroke-width="2"/>
-      <text x="120" y="28" font-weight="700">★板橋（池袋から埼京線1〜2駅）</text>
-      <text x="120" y="46">エースイン板橋　3/13 ¥8,026｜3/20 ¥8,026</text>
-      <text x="120" y="63">AN HOTEL　　　 3/13 ―　　｜3/20 ¥8,700</text>
-      <line x1="300" y1="55" x2="340" y2="42" stroke="#d32f2f"/>
+    <g font-size="15">
+      <circle cx="345" cy="36" r="9" fill="#d32f2f" stroke="#fff" stroke-width="2"/>
+      <a href="#ace"><text x="105" y="24" font-weight="700">★エースイン板橋（中板橋）</text></a>
+      <text x="105" y="45">3/13 ¥8,026｜3/20 ¥8,026</text>
+      <a href="#an"><text x="105" y="66">AN HOTEL（新板橋） 3/20 ¥8,700</text></a>
 
-      <!-- Ikebukuro -->
-      <circle cx="380" cy="95" r="8" fill="#ef8f00" stroke="#fff" stroke-width="2"/>
-      <text x="95" y="105" font-weight="700">池袋</text>
-      <text x="95" y="122">サクラホテル池袋　3/13 ¥5,967｜3/20 ―</text>
-      <text x="95" y="139">ビジネスホテル韓国館 3/13 ¥9,499｜3/20 ―</text>
+      <circle cx="380" cy="98" r="8" fill="#ef8f00" stroke="#fff" stroke-width="2"/>
+      <a href="#sakura-ikebukuro"><text x="60" y="102" font-weight="700">サクラホテル池袋</text></a>
+      <text x="60" y="123">3/13 ¥5,967</text>
+      <a href="#kankokukan"><text x="60" y="144">ビジネスホテル韓国館 3/13 ¥9,499</text></a>
 
-      <!-- Shinjuku -->
-      <circle cx="225" cy="360" r="8" fill="#137547" stroke="#fff" stroke-width="2"/>
-      <text x="30" y="345" font-weight="700">新宿周辺</text>
-      <text x="30" y="362">Hotel&amp;Co. Sagami</text>
-      <text x="30" y="379">3/13 ¥8,026｜3/20 ¥8,026</text>
+      <circle cx="610" cy="298" r="7" fill="#137547" stroke="#fff" stroke-width="2"/>
+      <a href="#sakura-jimbocho"><text x="672" y="282" font-weight="700">サクラホテル神保町</text></a>
+      <text x="672" y="303">3/13 ¥7,046｜3/20 ¥7,046</text>
 
-      <!-- Shinagawa -->
-      <circle cx="520" cy="505" r="8" fill="#ef8f00" stroke="#fff" stroke-width="2"/>
-      <text x="430" y="485" font-weight="700">品川周辺</text>
-      <text x="430" y="502"></text>
-      <text x="555" y="485">ニューハッピースマイル</text>
-      <text x="555" y="502">3/13 ¥9,333｜3/20 ―</text>
+      <circle cx="622" cy="345" r="7" fill="#ef8f00" stroke="#fff" stroke-width="2"/>
+      <a href="#estlilas"><text x="672" y="338">EstLiLas KANDA Annex</text></a>
+      <text x="672" y="359">3/13 ¥8,910</text>
+      <a href="#toyoko-kanda"><text x="672" y="380">東横INN神田秋葉原</text></a>
+      <text x="672" y="401">両日 空室なし</text>
 
-      <!-- Kanda -->
-      <circle cx="625" cy="345" r="8" fill="#ef8f00" stroke="#fff" stroke-width="2"/>
-      <text x="690" y="330" font-weight="700">神田</text>
-      <text x="690" y="347">EstLiLas KANDA Annex</text>
-      <text x="690" y="364">3/13 ¥8,910｜3/20 ―</text>
+      <circle cx="668" cy="150" r="8" fill="#137547" stroke="#fff" stroke-width="2"/>
+      <a href="#fukudaya"><text x="688" y="118" font-weight="700">福田屋（南千住）</text></a>
+      <text x="688" y="139">3/13 ¥3,800</text>
+      <a href="#rakuyo"><text x="688" y="160">楽陽 3/20 ¥4,186</text></a>
+      <a href="#toyoko-kuramae"><text x="688" y="181">東横INN浅草蔵前1・2</text></a>
+      <text x="688" y="202">両日 空室なし</text>
 
-      <!-- Jimbocho -->
-      <circle cx="610" cy="300" r="7" fill="#137547" stroke="#fff" stroke-width="2"/>
-      <text x="690" y="285" font-weight="700">神保町</text>
-      <text x="690" y="302">サクラホテル神保町</text>
-      <text x="690" y="319">3/13 ¥7,046｜3/20 ¥7,046</text>
+      <circle cx="628" cy="168" r="7" fill="#ef8f00" stroke="#fff" stroke-width="2"/>
+      <a href="#sakura-nippori"><text x="470" y="150">サクラホテル日暮里</text></a>
+      <text x="470" y="171">3/20 ¥14,253</text>
 
-      <!-- Asakusabashi -->
-      <circle cx="665" cy="245" r="8" fill="#ef8f00" stroke="#fff" stroke-width="2"/>
-      <text x="690" y="230" font-weight="700">浅草橋</text>
-      <text x="690" y="247">ゲストハウス 簡</text>
-      <text x="690" y="264">3/13 ―｜3/20 ¥9,009（ツイン禁煙）</text>
-
-      <!-- Asakusa / Minami-Senju -->
-      <circle cx="685" cy="150" r="8" fill="#137547" stroke="#fff" stroke-width="2"/>
-      <text x="700" y="120" font-weight="700">浅草・南千住／三ノ輪</text>
-      <text x="700" y="137">福田屋 3/13 ¥3,800｜―</text>
-      <text x="700" y="154">楽陽　 3/13 ¥4,186｜3/20 ¥4,186</text>
-      <text x="700" y="171">パレスジャパン 3/13 ¥4,832｜―</text>
-      <text x="700" y="188">寿陽　 3/13 ¥7,000｜―</text>
+      <circle cx="650" cy="222" r="7" fill="#ef8f00" stroke="#fff" stroke-width="2"/>
+      <a href="#comfact"><text x="672" y="222">ホテルコンファクト</text></a>
+      <text x="672" y="243">3/13 ¥12,768</text>
+      <a href="#ueno-terminal"><text x="672" y="264">上野ターミナルホテル 3/20 ¥14,850</text></a>
     </g>
-  
-      <circle cx="625" cy="375" r="7" fill="#999" stroke="#fff" stroke-width="2"/>
-      <text x="455" y="600" font-weight="700">東横INN：神田秋葉原／浅草蔵前1／浅草蔵前2 ともに 3/13・3/20 禁煙は空室なし（公式確認 2026-12-08）</text>
+    <text x="450" y="625" text-anchor="middle" font-size="14" fill="#666">東横INN 3軒は公式確認（2026-12-08）で両日とも禁煙・空室なし</text>
   </svg>
   <div class="legend">
-    <span class="l-main">★基準ホテル</span>
-    <span class="l-both">両日とも1万円以下あり</span>
-    <span class="l-one">片日だけ1万円以下あり</span>
+    <span class="l-main">★基準ホテル</span><span class="l-both">両日とも¥15,000以下あり</span><span class="l-one">片日だけあり</span>
   </div>
   </div>
 
-  <h2>詳細リスト（ホテルサイトへのリンク）</h2>
-  <p class="sub">リンクはAgodaの当該日程の検索結果ページです。開いた先で部屋タイプ（禁煙・個室）と最終金額を必ず再確認してください。</p>
+  <h2>詳細リスト</h2>
+  <p class="sub">ホテル名＝公式ページへのリンク／料金＝日程別。［予約サイト］はAgoda、［公式］は公式予約ページです。開いた先で禁煙・シングル個室と最終金額を再確認してください。</p>
   <table>
-    <tr><th>エリア／最寄り</th><th>ホテル</th><th>3/13(土)</th><th>3/20(土)</th><th>キャンセルポリシー</th><th>口コミ評価<br>(10点満点)</th><th>備考</th></tr>
-    <tr>
-      <td>板橋／板橋・下板橋</td>
-      <td><span class="star">★</span> <a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=86375853&currency=JPY">エースイン板橋</a> ／ <a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=86375853&currency=JPY">3/20はこちら</a></td>
-      <td class="price">¥8,026</td><td class="price">¥8,026</td>
-      <td>無料キャンセル可<br>3/13泊：3/10まで<br>3/20泊：3/17まで</td><td class="price">6.7（155件）</td>
-      <td>シングルB 禁煙。両日同額で一番安定。</td>
-    </tr>
-    <tr>
-      <td>板橋</td>
-      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=33966651&currency=JPY">AN HOTEL</a></td>
-      <td class="price">―</td><td class="price">¥8,700</td>
-      <td>条件付き<br>要確認</td><td class="price">5.6（655件）</td>
-      <td>シングルルーム。</td>
-    </tr>
-    <tr>
-      <td>池袋</td>
-      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=65811&currency=JPY">サクラホテル池袋</a></td>
-      <td class="price">¥5,967</td><td class="price">―</td>
-      <td>無料キャンセル可<br>3/10まで</td><td class="price">8.0（8,688件）</td>
-      <td>個室。部屋タイプ詳細はリンク先で確認。</td>
-    </tr>
-    <tr>
-      <td>池袋</td>
-      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=36849600&currency=JPY">ビジネスホテル韓国館</a></td>
-      <td class="price">¥9,499</td><td class="price">―</td>
-      <td>キャンセル不可<br>（返金不可）</td><td class="price">7.7（1,745件）</td>
-      <td>シングルルーム。</td>
-    </tr>
-    <tr>
-      <td>新宿周辺</td>
-      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=23185251&currency=JPY">Hotel&amp;Co. Sagami</a> ／ <a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=23185251&currency=JPY">3/20はこちら</a></td>
-      <td class="price">¥8,026</td><td class="price">¥8,026</td>
-      <td>キャンセル不可<br>（返金不可）</td><td class="price">5.9（503件）</td>
-      <td>ダブル／ツイン個室。アパートメント型。</td>
-    </tr>
-    <tr>
-      <td>神保町（神田隣接）</td>
-      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=276879&currency=JPY">サクラホテル神保町</a> ／ <a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=276879&currency=JPY">3/20はこちら</a></td>
-      <td class="price">¥7,046</td><td class="price">¥7,046</td>
-      <td>キャンセル不可<br>（返金不可）</td><td class="price">8.3（2,597件）</td>
-      <td>朝食付き表示あり。部屋タイプはリンク先で確認。</td>
-    </tr>
-    <tr>
-      <td>神田</td>
-      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=85205931&currency=JPY">HOSTEL EstLiLas KANDA アネックス</a></td>
-      <td class="price">¥8,910</td><td class="price">―</td>
-      <td>条件付き<br>要確認</td><td class="price">6.3（42件）</td>
-      <td>シングルルーム。ホステル系個室、禁煙はリンク先で確認。</td>
-    </tr>
-    <tr>
-      <td>浅草橋（秋葉原隣接）</td>
-      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=1270947&currency=JPY">ゲストハウス 簡</a></td>
-      <td class="price">―</td><td class="price">¥9,009</td>
-      <td>無料キャンセル可<br>3/17まで</td><td class="price">8.3（2,244件）</td>
-      <td>ツイン禁煙・専用バス付の個室。</td>
-    </tr>
-    <tr>
-      <td>品川周辺</td>
-      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=91943576&currency=JPY">ニューハッピースマイル セルフチェックイン</a></td>
-      <td class="price">¥9,333</td><td class="price">―</td>
-      <td>無料キャンセル可<br>2/27まで</td><td class="price">8.1（94件）</td>
-      <td>ダブル個室。セルフチェックイン型。</td>
-    </tr>
-    <tr>
-      <td>浅草・南千住</td>
-      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=281136&currency=JPY">ビジネスホテル福田屋</a></td>
-      <td class="price">¥3,800</td><td class="price">―</td>
-      <td>無料キャンセル可<br>期限はリンク先で確認</td><td class="price">7.6（2,835件）</td>
-      <td>シングル禁煙。<span class="warn">簡易宿タイプ</span></td>
-    </tr>
-    <tr>
-      <td>浅草・南千住</td>
-      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=95950677&currency=JPY">福田屋新館 楽陽</a> ／ <a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=95950677&currency=JPY">3/20はこちら</a></td>
-      <td class="price">¥4,186</td><td class="price">¥4,186</td>
-      <td>無料キャンセル可<br>3/13泊：3/12まで<br>3/20泊：3/19まで</td><td class="price">8.6（176件）</td>
-      <td>3/13は和室・共用バス、3/20はシングル禁煙表示。<span class="warn">簡易宿タイプ</span></td>
-    </tr>
-    <tr>
-      <td>浅草・三ノ輪</td>
-      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=281785&currency=JPY">パレスジャパン</a></td>
-      <td class="price">¥4,832</td><td class="price">―</td>
-      <td>無料キャンセル可<br>3/10まで</td><td class="price">8.5（5,080件）</td>
-      <td>ツイン禁煙。<span class="warn">簡易宿タイプ</span></td>
-    </tr>
-    <tr>
-      <td>浅草・南千住</td>
-      <td><a href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=3069692&currency=JPY">ホテル寿陽</a></td>
-      <td class="price">¥7,000</td><td class="price">―</td>
-      <td>無料キャンセル可<br>3/10まで</td><td class="price">8.2（3,336件）</td>
-      <td>和室1人部屋・共用バス。<span class="warn">簡易宿タイプ</span></td>
+    <tr><th>ホテル（公式）</th><th>最寄り</th><th>3/13(土)</th><th>3/20(土)</th><th>キャンセル</th><th>口コミ<br>(10点満点)</th><th>新宿から</th><th>高田馬場から</th></tr>
+
+    <tr id="ace">
+      <td><span class="star">★</span> <a href="https://ace-inn.jp/itabashi" target="_blank" rel="noopener">エースイン板橋</a></td>
+      <td>中板橋駅 徒歩2分</td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=86375853&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥8,026</a><br><a class="off" href="https://ace-inn.jp/itabashi/room" target="_blank" rel="noopener">[公式] 料金は予約サイト参照と案内</a></td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=86375853&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥8,026</a></td>
+      <td>無料キャンセル可<br>3/13泊 3/10まで<br>3/20泊 3/17まで</td>
+      <td class="price">6.7<br>(155件)</td>
+      <td>JR埼京線→池袋乗換え→東武東上線・中板橋<br><b>約28分</b></td>
+      <td>山手線→池袋乗換え→東武東上線・中板橋<br><b>約24分</b></td>
     </tr>
 
-    <tr>
-      <td>神田・秋葉原</td>
-      <td><a href="https://www.toyoko-inn.com/search/result/room_plan/?hotel=00206&start=2027-03-13&end=2027-03-14&room=1&people=1&smoking=noSmoking&tab=roomType&sort=recommend">東横INN神田秋葉原（公式）</a> ／ <a href="https://www.toyoko-inn.com/search/result/room_plan/?hotel=00206&start=2027-03-20&end=2027-03-21&room=1&people=1&smoking=noSmoking&tab=roomType&sort=recommend">3/20はこちら</a></td>
-      <td class="price">空室なし</td><td class="price">空室なし</td>
-      <td>公式では表示なし<br>（空室なしのため）</td><td class="price">8.3</td>
-      <td>公式サイトで確認（2026-12-08）。全室タイプ空室なし。料金は表示されず。</td>
+    <tr id="an">
+      <td><a href="https://an-hotel-itabashi.com/" target="_blank" rel="noopener">AN HOTEL</a></td>
+      <td>新板橋駅 徒歩1分／JR板橋駅 徒歩5分</td>
+      <td class="price">―</td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=33966651&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥8,700</a><br><a class="off" href="https://an-hotel-itabashi.com/" target="_blank" rel="noopener">[公式] 電話予約 ¥8,000〜と案内</a></td>
+      <td>条件付き<br>要確認</td>
+      <td class="price">5.6<br>(655件)</td>
+      <td>JR埼京線・板橋下車 徒歩5分（乗換えなし）<br><b>約18分</b></td>
+      <td>山手線→池袋乗換え→JR埼京線・板橋<br><b>約22分</b></td>
     </tr>
-    <tr>
-      <td>浅草蔵前</td>
-      <td><a href="https://www.toyoko-inn.com/search/result/room_plan/?hotel=00015&start=2027-03-13&end=2027-03-14&room=1&people=1&smoking=noSmoking&tab=roomType&sort=recommend">東横INN浅草蔵前1（公式）</a> ／ <a href="https://www.toyoko-inn.com/search/result/room_plan/?hotel=00015&start=2027-03-20&end=2027-03-21&room=1&people=1&smoking=noSmoking&tab=roomType&sort=recommend">3/20はこちら</a></td>
-      <td class="price">空室なし</td><td class="price">空室なし</td>
-      <td>公式では表示なし<br>（空室なしのため）</td><td class="price">―</td>
-      <td>2027/3/1リニューアルオープン、予約受付開始済み。それでも両日とも禁煙は空室なし。</td>
+
+    <tr id="sakura-ikebukuro">
+      <td><a href="https://ja.sakura-hotel.co.jp/ikebukuro/" target="_blank" rel="noopener">サクラホテル池袋</a></td>
+      <td>池袋駅 徒歩6分</td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=65811&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥5,967</a><br><a class="off" href="https://ja.sakura-hotel.co.jp/ikebukuro/" target="_blank" rel="noopener">[公式] シングル 1泊¥7,000〜</a></td>
+      <td class="price">―</td>
+      <td>無料キャンセル可<br>3/10まで</td>
+      <td class="price">8.0<br>(8,688件)</td>
+      <td>JR山手線・池袋下車 徒歩6分（乗換えなし）<br><b>約15分</b></td>
+      <td>山手線・池袋下車 徒歩6分（乗換えなし）<br><b>約13分</b></td>
     </tr>
-    <tr>
-      <td>浅草蔵前</td>
-      <td><a href="https://www.toyoko-inn.com/search/result/room_plan/?hotel=00326&start=2027-03-13&end=2027-03-14&room=1&people=1&smoking=noSmoking&tab=roomType&sort=recommend">東横INN浅草蔵前2（公式）</a> ／ <a href="https://www.toyoko-inn.com/search/result/room_plan/?hotel=00326&start=2027-03-20&end=2027-03-21&room=1&people=1&smoking=noSmoking&tab=roomType&sort=recommend">3/20はこちら</a></td>
-      <td class="price">空室なし</td><td class="price">空室なし</td>
-      <td>公式では表示なし<br>（空室なしのため）</td><td class="price">8.1</td>
-      <td>参考：平日3/15は禁煙シングル ¥9,300（税込・宿泊税別）と公式表示。土曜両日は空室なし。</td>
+
+    <tr id="kankokukan">
+      <td><a href="https://travel.rakuten.co.jp/HOTEL/188169/188169.html" target="_blank" rel="noopener">ビジネスホテル韓国館</a><br><span class="warn">※公式サイト確認できず楽天ページ</span></td>
+      <td>池袋駅 徒歩約10分</td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=36849600&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥9,499</a></td>
+      <td class="price">―</td>
+      <td>キャンセル不可</td>
+      <td class="price">7.7<br>(1,745件)</td>
+      <td>JR山手線・池袋下車 徒歩10分<br><b>約19分</b></td>
+      <td>山手線・池袋下車 徒歩10分<br><b>約17分</b></td>
+    </tr>
+
+    <tr id="sakura-jimbocho">
+      <td><a href="https://ja.sakura-hotel.co.jp/jimbocho/" target="_blank" rel="noopener">サクラホテル神保町</a></td>
+      <td>神保町駅 徒歩2分</td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=276879&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥7,046</a><br><a class="off" href="https://ja.sakura-hotel.co.jp/jimbocho/" target="_blank" rel="noopener">[公式] エコノミーシングル ¥5,000〜</a></td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=276879&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥7,046</a></td>
+      <td>キャンセル不可</td>
+      <td class="price">8.3<br>(2,597件)</td>
+      <td>都営新宿線・神保町下車 徒歩2分（乗換えなし）<br><b>約13分</b></td>
+      <td>東西線→九段下乗換え→都営線・神保町<br><b>約20分</b></td>
+    </tr>
+
+    <tr id="estlilas">
+      <td><a href="https://www.hostel-estlilas.com/" target="_blank" rel="noopener">HOSTEL EstLiLas KANDA アネックス</a></td>
+      <td>小伝馬町駅 徒歩3分／神田駅 徒歩8分</td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=85205931&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥8,910</a><br><a class="off" href="https://www.hostel-estlilas.com/booknow" target="_blank" rel="noopener">[公式] シングル個室 ¥11,000〜 ※公式はAgoda予約に注意喚起あり</a></td>
+      <td class="price">―</td>
+      <td>条件付き<br>要確認</td>
+      <td class="price">6.3<br>(42件)</td>
+      <td>JR総武線快速→馬喰町乗換え→都営新宿線・岩本町 徒歩7分<br><b>約32分</b></td>
+      <td>山手線→秋葉原乗換え→日比谷線・小伝馬町 徒歩3分<br><b>約25分</b></td>
+    </tr>
+
+    <tr id="fukudaya">
+      <td><a href="https://www.jalan.net/yad325340/plan/" target="_blank" rel="noopener">ビジネスホテル福田屋</a><br><span class="warn">※公式サイト確認できずじゃらんページ</span></td>
+      <td>南千住駅 徒歩13分</td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=281136&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥3,800</a></td>
+      <td class="price">―</td>
+      <td>無料キャンセル可<br>期限はリンク先で確認</td>
+      <td class="price">7.6<br>(2,835件)</td>
+      <td>山手線→日暮里乗換え→JR常磐線・南千住 徒歩13分<br><b>約45分</b></td>
+      <td>山手線→日暮里乗換え→JR常磐線・南千住 徒歩13分<br><b>約43分</b></td>
+    </tr>
+
+    <tr id="rakuyo">
+      <td>福田屋新館 楽陽<br><span class="warn">※公式サイト確認できず</span></td>
+      <td>南千住駅 徒歩約10分</td>
+      <td class="price">―<br><span class="warn">3/13は和室・共用バスのため除外</span></td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=95950677&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥4,186</a></td>
+      <td>無料キャンセル可<br>3/19まで</td>
+      <td class="price">8.6<br>(176件)</td>
+      <td>山手線→日暮里乗換え→JR常磐線・南千住<br><b>約42分</b></td>
+      <td>山手線→日暮里乗換え→JR常磐線・南千住<br><b>約40分</b></td>
+    </tr>
+
+    <tr id="sakura-nippori">
+      <td><a href="https://ja.sakura-hotel.co.jp/hotel_list/" target="_blank" rel="noopener">サクラホテル日暮里</a></td>
+      <td>日暮里駅 徒歩8分／千駄木駅 徒歩3分</td>
+      <td class="price">―<br><span class="warn">シングル確認できず除外</span></td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=2178288&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥14,253</a><br><span class="warn">洋室シングル利用・バス共用</span></td>
+      <td>キャンセル不可</td>
+      <td class="price">8.5<br>(4,820件)</td>
+      <td>山手線・日暮里下車 徒歩8分（乗換えなし）<br><b>約30分</b></td>
+      <td>山手線・日暮里下車 徒歩8分（乗換えなし）<br><b>約25分</b></td>
+    </tr>
+
+    <tr id="comfact">
+      <td><a href="https://www.jalan.net/yad360712/" target="_blank" rel="noopener">ホテルコンファクト</a><br><span class="warn">※施設ページ（じゃらん）／2025年5月 全室禁煙</span></td>
+      <td>入谷駅 徒歩5分／上野駅 徒歩8分</td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-13&checkout=2027-03-14&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=5931177&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥12,768</a></td>
+      <td class="price">―<br><span class="warn">3/20は¥17,056で上限超え</span></td>
+      <td>キャンセル不可</td>
+      <td class="price">7.1<br>(6,326件)</td>
+      <td>山手線・上野下車 徒歩8分（乗換えなし）<br><b>約33分</b></td>
+      <td>山手線・上野下車 徒歩8分（乗換えなし）<br><b>約28分</b></td>
+    </tr>
+
+    <tr id="ueno-terminal">
+      <td><a href="http://www.uth.co.jp/" target="_blank" rel="noopener">上野ターミナルホテル</a></td>
+      <td>上野駅 徒歩3分</td>
+      <td class="price">―<br><span class="warn">禁煙シングル確認できず除外</span></td>
+      <td class="price"><a class="book" href="https://www.agoda.com/ja-jp/partners/partnersearch.aspx?site_id=1977059&checkin=2027-03-20&checkout=2027-03-21&NumberOfAdults=1&NumberOfChildren=0&NumberOfRooms=1&childages=&hid=172333&currency=JPY" target="_blank" rel="noopener">[予約サイト] ¥14,850</a><br><a class="off" href="http://www.uth.co.jp/" target="_blank" rel="noopener">[公式] 最安値保障と案内</a></td>
+      <td>無料キャンセル可<br>3/19まで</td>
+      <td class="price">7.6<br>(2,221件)</td>
+      <td>山手線・上野下車 徒歩3分（乗換えなし）<br><b>約28分</b></td>
+      <td>山手線・上野下車 徒歩3分（乗換えなし）<br><b>約23分</b></td>
+    </tr>
+
+    <tr id="toyoko-kanda">
+      <td><a href="https://www.toyoko-inn.com/search/detail/00206" target="_blank" rel="noopener">東横INN神田秋葉原</a></td>
+      <td>浅草橋駅 徒歩5分</td>
+      <td class="price"><a class="off" href="https://www.toyoko-inn.com/search/result/room_plan/?hotel=00206&start=2027-03-13&end=2027-03-14&room=1&people=1&smoking=noSmoking&tab=roomType&sort=recommend" target="_blank" rel="noopener">[公式] 空室なし</a></td>
+      <td class="price"><a class="off" href="https://www.toyoko-inn.com/search/result/room_plan/?hotel=00206&start=2027-03-20&end=2027-03-21&room=1&people=1&smoking=noSmoking&tab=roomType&sort=recommend" target="_blank" rel="noopener">[公式] 空室なし</a></td>
+      <td>表示なし<br>（空室なしのため）</td>
+      <td class="price">8.3</td>
+      <td>JR総武線・浅草橋下車 徒歩5分（乗換えなし）<br><b>約23分</b></td>
+      <td>山手線→秋葉原乗換え→JR総武線・浅草橋<br><b>約20分</b></td>
+    </tr>
+
+    <tr id="toyoko-kuramae">
+      <td><a href="https://www.toyoko-inn.com/search/detail/00015" target="_blank" rel="noopener">東横INN浅草蔵前1</a>／<a href="https://www.toyoko-inn.com/search/detail/00326" target="_blank" rel="noopener">浅草蔵前2</a></td>
+      <td>蔵前駅 徒歩約3分</td>
+      <td class="price"><a class="off" href="https://www.toyoko-inn.com/search/result/room_plan/?hotel=00015&start=2027-03-13&end=2027-03-14&room=1&people=1&smoking=noSmoking&tab=roomType&sort=recommend" target="_blank" rel="noopener">[公式] 1：空室なし</a><br><a class="off" href="https://www.toyoko-inn.com/search/result/room_plan/?hotel=00326&start=2027-03-13&end=2027-03-14&room=1&people=1&smoking=noSmoking&tab=roomType&sort=recommend" target="_blank" rel="noopener">[公式] 2：空室なし</a></td>
+      <td class="price"><a class="off" href="https://www.toyoko-inn.com/search/result/room_plan/?hotel=00015&start=2027-03-20&end=2027-03-21&room=1&people=1&smoking=noSmoking&tab=roomType&sort=recommend" target="_blank" rel="noopener">[公式] 1：空室なし</a><br><a class="off" href="https://www.toyoko-inn.com/search/result/room_plan/?hotel=00326&start=2027-03-20&end=2027-03-21&room=1&people=1&smoking=noSmoking&tab=roomType&sort=recommend" target="_blank" rel="noopener">[公式] 2：空室なし</a></td>
+      <td>表示なし<br>（空室なしのため）</td>
+      <td class="price">1：―<br>2：8.1</td>
+      <td>都営新宿線→岩本町乗換え→都営浅草線・蔵前<br><b>約25分</b><br><span class="warn">参考：蔵前2 平日3/15 禁煙シングル ¥9,300（公式・宿泊税別）</span></td>
+      <td>山手線→秋葉原乗換え→都営浅草線方面・蔵前<br><b>約28分</b></td>
     </tr>
   </table>
 
-  <footer>
-    出典：Agoda検索（2026-12-08確認、2027/3/13-14・3/20-21、1名1室）。価格は変動します。高田馬場・五反田・神田・秋葉原・上野の駅前ビジネスホテルは同日程で ¥16,490〜 が下限だったため、この図には入れていません。
-  </footer>
+  <p class="sub" style="margin-top:14px">除外したもの：ツイン／ダブル（Hotel&amp;Co. Sagami、ゲストハウス簡、ニューハッピースマイル、パレスジャパン、楽途ホテル神田秋葉原）、和室・共用タイプ（ホテル寿陽、楽陽の3/13）、ドミトリー／カプセル全般、民泊系ハウス（下落合の新築木造ハウス）。</p>
+
+  <footer>出典：Agoda検索および東横INN公式サイト（2026-12-08確認、2027/3/13-14・3/20-21、1名1室）。所要時間は乗換え・徒歩を含む目安で、ダイヤにより変わります。価格は変動します。</footer>
 </div>
 </body>
 </html>
