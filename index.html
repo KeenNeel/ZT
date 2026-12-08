@@ -185,6 +185,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 .msg-btn{background:#fff;border:2px solid #1877f2;color:#1877f2;border-radius:6px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;margin-left:8px}
 #quickDock{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:30px 2px 14px;padding-top:10px;border-top:1px solid #e3e8e3;font-size:11px;font-weight:400;color:#93a193}
 #quickDock .msg-btn{margin-left:0;border:1px solid #ccd6cc;color:#84937f;background:#fff;font-size:11px;font-weight:400;padding:5px 9px;border-radius:20px}
+#quickDock .kanji-btn{background:#fff;border:1px solid #ccd6cc;color:#84937f;font-size:11px;font-weight:400;padding:5px 9px;border-radius:20px}
 </style>
 </head>
 <body>
@@ -198,7 +199,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
   <a class="go-link" href="#poll" onclick="openForm()">▼ 出欠表の入力はこちら</a>
   <h1 class="event-title">全関映　大同窓会　東京編</h1>
   <div class="meta-row"><span>👥 <span id="respCount">回答者 0名</span></span>
-    <span><button class="kanji-btn" onclick="openAdmin()">幹事メニュー</button></span></div>
+    <span><button class="msg-btn" onclick="openMsg()">💌 幹事にメッセージを送る</button></span></div>
   <div class="deadline">回答締切：2026/12/20(日) 23:00</div>
   <div class="greeting" id="greeting"></div>
 <div class="poster-wrap">
@@ -1029,6 +1030,6 @@ const ip=await myIp(); postData({action:"access", ip, ua:navigator.userAgent, de
   </div>
   <p class="note" id="msgNote"></p>
 </div></div>
-<div id="quickDock"><span>イラスト表示 <label class="switch"><input type="checkbox" id="partyToggle" checked onchange="toggleParty()"><i></i></label></span><button class="msg-btn" onclick="openMsg()">💌 幹事にメッセージを送る</button></div>
+<div id="quickDock"><span>イラスト表示 <label class="switch"><input type="checkbox" id="partyToggle" checked onchange="toggleParty()"><i></i></label></span><button class="kanji-btn" onclick="openAdmin()">幹事メニュー</button></div>
 </body>
 </html>
