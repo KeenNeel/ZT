@@ -693,7 +693,7 @@ async function doRemove(){ const e = pendingRemove; closeDelModal(); if(!e) retu
   answers=[null,null,null,null];
   document.querySelectorAll(".seg").forEach(seg=>seg.querySelectorAll("button").forEach(x=>x.classList.remove("on")));
   entryImage = null; entryImageRemoved = false; showAttachPreview(null); }
- toast("削除しました"); setTimeout(loadAll, DEMO? 100 : 1600); }
+ allData = allData.filter(x=>x.id !== e.id); renderAll(); toast("削除しました"); setTimeout(loadAll, DEMO? 100 : 1600); }
 function removeCurrent(){ if(!editing) return; removeEntry(editing.id); }
 
 
