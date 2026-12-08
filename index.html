@@ -69,7 +69,6 @@ table.grid td.cmt img.thumb{float:left;margin:0 6px 3px 0}
 .cmt-more{color:var(--green-d);font-weight:700;font-size:11px;white-space:nowrap}
 .cmt{font-size:11px;text-align:left;max-width:120px;white-space:pre-wrap;vertical-align:top;line-height:1.5}
 .minna-btn{font-size:10px;padding:1px 8px;margin:0 2px 2px 0;border-radius:9px;border:1px solid #a5c4a0;background:#f2f7f0;color:#33691e;cursor:pointer;vertical-align:2px}
-.minna-note{font-size:10px;color:#8a8f98;vertical-align:2px}
 .map-wrap{position:relative}
 .wm-pt{cursor:pointer}
 .wm-pt:hover circle{stroke:#333;stroke-width:2}
@@ -542,7 +541,7 @@ function toggleOrient(){ orient = (orient==="h")? "v":"h"; renderAll(); }
 function cmtHtml(e){
   const img = e.image_thumb? '<img class="thumb" src="'+e.image_thumb+'" onclick="openImage(\''+e.id+'\')" alt="添付画像">' : '';
   const th = typeof allThreads[e.id] === "string" && allThreads[e.id].trim() !== "";
-  const head = img + '<button class="minna-btn'+(th? ' has':'')+'" onclick="openThread(\''+e.id+'\')">この方にコメント</button><span class="minna-note">（新田は必ず反応します）</span>';
+  const head = img + '<button class="minna-btn'+(th? ' has':'')+'" onclick="openThread(\''+e.id+'\')">この方にコメント</button>';
   const plain = e.comment || "";
   if(plain.length <= 50) return head + esc(plain);
   return head + '<span class="cmt-short">' + esc(plain.slice(0,50)) + '…</span><span class="cmt-full" style="display:none">' + esc(plain) + '</span> <a href="javascript:void(0)" class="cmt-more" onclick="toggleCmt(this)">全部読む</a>';
