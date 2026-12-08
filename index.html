@@ -414,7 +414,7 @@ function renderAll(){
   }
   const rc = document.getElementById("respCount"); if(rc) rc.textContent = "回答者 " + allData.length + "名";
   const t = document.getElementById("tally");
-  const personHead = e=>'<th class="person-h'+(e.preview?" preview-h":"")+'" '+(myTokens[e.id]? 'onclick="startEdit(\''+e.id+'\')" title="クリックで変更"':'')+'>'+(e.preview? "入力中" : esc(e.name) + (e.saved? '<span class="svtag">入力済</span>' : ""))+'</th>';
+  const personHead = e=>'<th class="person-h'+(e.preview?" preview-h":"")+'" '+(e.preview? '' : 'onclick="startEdit(\''+e.id+'\')" title="クリックで変更・削除"')+'>'+(e.preview? "入力中" : esc(e.name) + (e.saved? '<span class="svtag">入力済</span>' : ""))+'</th>';
   if(orient === "h"){
     /* 横表示：行=日程、列=回答者（本家形式） */
     let h = '<table class="grid"><tr><th class="slotname">日程</th>'
@@ -493,7 +493,7 @@ function renderParty(list){
     const nm = esc((e.name||"入力中").slice(0,6));
     const mini = e.marks.map(m=>{ const mm = MARKS.find(x=>x.sym===m); return mm? '<img src="'+mm.img+'" alt="'+m+'">' : '<span style="width:11px;display:inline-block;color:#bbb">―</span>'; }).join("");
     d.innerHTML = '<div class="label">'+nm+'<span class="mini">'+mini+'</span></div>' + avatarSVG(e, i);
-    if(!e.preview && myTokens[e.id]){ d.classList.add("own"); d.onclick = ()=>startEdit(e.id); }
+    if(!e.preview){ d.classList.add("own"); d.onclick = ()=>startEdit(e.id); }
     d.title = (e.name||"") + "：" + e.marks.map((m,j)=>SLOTS[j].short+" "+(m||"―")).join(" / ");
     cast.appendChild(d);
   });
@@ -502,11 +502,6 @@ function toggleParty(){ const on = document.getElementById("partyToggle").checke
   document.getElementById("partyScene").style.display = on? "block":"none"; }
 let formOpened = false;
 function openForm(){ const f = document.getElementById("formCard"); if(f) f.style.display = "block";
-  const own = myEntry();
-  if(own && !editing){ startEdit(own.id); return; } // 登録済みなら常に編集モード (削除ボタンも出る)
-  if(!editing){ const rec = recognizedEntry();
-    if(rec){ document.getElementById("name").value = rec.name;
-      document.getElementById("modeNote").textContent = "※同じ名前が登録されています。修正は登録した端末から行ってください（この端末では本人確認ができないため、新規登録はできません）。幹事に連絡すれば管理者側で直せます。"; } }
   document.getElementById("poll").scrollIntoView({behavior:"smooth"}); }
 function copyUrl(){ const v = "https://keenneel.github.io/ZT/";
   if(navigator.clipboard) navigator.clipboard.writeText(v); alert("URLをコピーしました"); }
@@ -532,7 +527,7 @@ return {ok:true, pending:true};}
 async function loadAll(){
 if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]");}
 else{ try{ const d=await jsonp(GAS_URL+"?action=list"); if(d.ok) allData=d.responses;}catch(e){}}
-renderAll(); maybePrefillOwn(); maybeShowWelcome();
+renderAll();
 }
 async function loadAnnouncement(){
 let html="";
@@ -592,17 +587,11 @@ return dev+" / "+br;}
 async function myIp(){ try{ const r=await fetch("https://api.ipify.org?format=json"); const j=await r.json(); return j.ip||"";}catch(e){ return "";}}
 async function submitForm(){
 const e=currentEntry(); e.email = (document.getElementById("email").value || "").trim();
-if(!editing){ const own = (typeof myEntry==="function")? myEntry(): null; if(own) editing = {id: own.id, version: own.version}; }
 localStorage.setItem("zke_my_name", e.name); if(e.email) localStorage.setItem("zke_my_email", e.email);
 if(!e.name){ alert("お名前を入れてください"); return;}
 if(e.marks.some(m=>!m)){ alert("4つの項目すべてで ○×△ のどれかを押してください"); return;}
 const dupE = dupNameEntry(e.name, editing? editing.id : null);
-if(dupE){
-  const ownName = normalizeName(localStorage.getItem("zke_my_name")||"") === normalizeName(e.name);
-  if(!editing && ownName){ alert("『"+e.name+"』さんはすでに登録されています。\nこの端末では本人確認ができないため、ここから修正はできません。登録した端末でページを開くか、幹事に連絡してください（管理者側で修正できます）。"); }
-  else alert("同じ名前が登録されています。");
-  return;
-}
+if(dupE){ alert("同じ名前が登録されています。修正する場合は、出欠表のその名前をクリックしてください。"); return; }
 suppressWelcome = true;
 const btn=document.getElementById("submitBtn"); btn.disabled=true; btn.textContent="送信中…";
 const ip=await myIp(); const meta={ip, ua:navigator.userAgent, device:deviceType()};
@@ -636,7 +625,8 @@ showDone(false, e); }
 function fillForm(e){
 editing={id:e.id, version:e.version};
 document.getElementById("name").value=e.name; document.getElementById("comment").value=e.comment||"";
-document.getElementById("email").value = myTokens[e.id]? (localStorage.getItem("zke_my_email")||"") : "";
+const emEl = document.getElementById("email"); emEl.value = "";
+emEl.placeholder = e.has_email? "登録済みです（表示されません。変更する場合のみ入力）" : "メールアドレス（任意）";
 answers=[...e.marks];
 document.querySelectorAll("#slots .seg").forEach((seg,i)=>seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x.dataset.sym===answers[i])));
 document.getElementById("submitBtn").textContent="出欠を更新する";
@@ -850,11 +840,10 @@ function recognizedEntry(){
   return null;
 }
 function updateCtaLabels(){
-  const rec = recognizedEntry();
   const cb = document.getElementById("circleBtn");
-  if(cb) cb.innerHTML = rec? "出欠を<br>修正する" : "出欠を<br>入力する";
+  if(cb) cb.innerHTML = "出欠を<br>入力する";
   document.querySelectorAll(".go-link").forEach((a,i,arr)=>{
-    a.textContent = (i === arr.length-1 ? "▲" : "▼") + (rec? " 出欠表を修正する" : " 出欠表の入力はこちら");
+    a.textContent = (i === arr.length-1 ? "▲" : "▼") + " 出欠表の入力はこちら";
   });
 }
 /* ---------- 出欠への画像添付 ---------- */
@@ -956,7 +945,7 @@ function showGreeting(){
 document.getElementById("modeNote").textContent = DEMO
 ? "※いまはデモ動作です（この端末の中だけに保存）。GASのURLを入れると全員で共有できます。"
 : "※回答は全員で共有され、自動で集計されます。自分の回答は後から編集・削除できます。";
-(async()=>{ fitLines(); await loadAll(); showGreeting(); await loadAnnouncement();
+(async()=>{ fitLines(); await loadAll(); await loadAnnouncement();
 const ip=await myIp(); postData({action:"access", ip, ua:navigator.userAgent, device:deviceType()});
   const savedOrient = localStorage.getItem("zke_orient");
   orient = savedOrient || "h"; // 初期表示はスマホでも横
