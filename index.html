@@ -527,7 +527,7 @@ return {ok:true, pending:true};}
 async function loadAll(){
 if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]");}
 else{ try{ const d=await jsonp(GAS_URL+"?action=list"); if(d.ok) allData=d.responses;}catch(e){}}
-renderAll();
+renderAll(); maybePrefillOwn();
 }
 async function loadAnnouncement(){
 let html="";
@@ -639,17 +639,16 @@ fillForm(e); openForm(); renderAll();
 }
 function maybePrefillOwn(){
   if(editing) return;
-  const own = (typeof recognizedEntry==="function")? recognizedEntry(): null;
+  const own = (typeof recognizedEntry === "function")? recognizedEntry() : null;
   if(!own || document.getElementById("name").value) return;
-  if(myTokens[own.id]){ fillForm(own); return; }
-  document.getElementById("name").value = own.name; document.getElementById("comment").value = own.comment || "";
-  document.getElementById("email").value = localStorage.getItem("zke_my_email") || "";
-  answers = [...own.marks];
-  document.querySelectorAll("#slots .seg").forEach((seg,i)=>seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x.dataset.sym===answers[i])));
-  entryImage = null; entryImageRemoved = false; showAttachPreview(own.image_thumb || null);
+  fillForm(own);
 }
 function cancelEdit(){ editing=null; window._adminEdit = false; document.getElementById("submitBtn").textContent="出欠を登録する";
-document.getElementById("cancelEditBtn").style.display="none"; renderAll();}
+document.getElementById("cancelEditBtn").style.display="none"; document.getElementById("deleteBtn").style.display="none";
+document.getElementById("name").value=""; document.getElementById("comment").value=""; document.getElementById("email").value="";
+answers=[null,null,null,null];
+document.querySelectorAll("#slots .seg").forEach(seg=>seg.querySelectorAll("button").forEach(x=>x.classList.remove("on")));
+entryImage = null; entryImageRemoved = false; showAttachPreview(null); renderAll();}
 async function removeEntry(id){
 if(!confirm("この回答を削除しますか？")) return;
 const r=await postData({action:"remove", id, token:myTokens[id]||""});
