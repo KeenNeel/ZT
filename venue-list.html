@@ -48,9 +48,20 @@ table td::before{content:attr(data-label);display:block;font-weight:700;color:#3
 .route-btn{display:inline-block;margin:4px 6px 4px 0;padding:9px 14px;background:#0b5394;color:#fff;font-weight:700;border-radius:8px;text-decoration:none;font-size:15px}
 .route-origin{padding:9px;font-size:15px;border:1px solid #b9c8bc;border-radius:8px;width:55%;max-width:260px}
 .route-go{padding:9px 12px;font-size:15px;font-weight:700;border:1px solid #0b5394;border-radius:8px;background:#fff;color:#0b5394;cursor:pointer}
+.ok{color:#1e7d32;font-weight:700;font-size:19px}
+.ng{color:#c0392b;font-weight:700}
+.na{color:#8a6d00;font-weight:700}
+.space{margin:14px 0}
+.days{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.days li{background:#fff;border:1px solid #c9d1cb;border-radius:8px;padding:6px 8px;font-size:14.5px;margin:0}
+.days li b{display:block;font-size:15px}
+.days li.full{border-color:#1e7d32;background:#eef7ee}
+.days li.part{border-color:#f5a623;background:#fff8e1}
+.days li.none{border-color:#c0392b;background:#fdf0ef;color:#7a2015}
+.days li.unk{border-color:#b9c8bc;background:#f4f4f4;color:#555}
 </style></head><body>
 <h1>全関映 大同窓会 東京編 上映会会場候補</h1>
-<div class="asof"><span class="blink">●</span> この情報は <b>2026年12月9日 08:22 JST</b> 時点の情報です（各スペースの公式ページで確認）</div>
+<div class="asof"><span class="blink">●</span> この情報は <b>2026年12月9日 09:13 JST</b> 時点の情報です（空き状況は各サイトの予約画面で確認）</div>
 <button id="upd-btn" type="button">🔄 今すぐ最新情報に更新する</button><p class="upd-note">幹事用：パスワードを入れて押すと、料金と空きを調べ直してこのページを書き換えます（数分かかります）</p>
 
 <div class="cta">
@@ -72,9 +83,9 @@ table td::before{content:attr(data-label);display:block;font-weight:700;color:#3
 <td data-label="定員・広さ">100㎡／ページの定員欄・FAQは40名まで、本文では最大84名着席・立食90名の記載もあり（表記に揺れあり・要確認）</td>
 <td data-label="料金目安"><span class="price">¥4,620〜¥5,775</span>（ページ価格帯）＋維持管理費¥4,000。プロジェクターは有料オプション¥6,050/回、マイク・スピーカー¥3,630/回、20名超は人数追加¥1,100/人</td>
 <td data-label="設備">120インチスクリーン＋XGIMI HORIZON Pro 4Kプロジェクター（天吊）、Blu-rayプレイヤー、無線・有線マイク、スピーカー、ステージあり。飲食・飲酒可、ケータリング代行あり。防音の明記なし</td>
-<td data-label="3/13空き"><span class="warn">未確認</span>（公開ページでは2027年3月のカレンダーを確認できず）</td>
-<td data-label="3/20空き"><span class="warn">未確認</span>（同上）</td>
-<td data-label="備考">里田さんが2026-12-08に提示。見学は無料とページに明記（「ご利用検討前の見学は無料」）。上映設備が一番充実</td>
+<td data-label="3/13空き"><span class="ok">◎ 空きあり</span>（14:00〜18:00、2026-12-09に予約画面で確認）</td>
+<td data-label="3/20空き"><span class="ok">◎ 空きあり</span>（14:00〜18:00、同上）</td>
+<td data-label="備考">里田さんが2026-12-08に提示。見学は無料とページに明記（「ご利用検討前の見学は無料」）。上映設備が一番充実。<b>本番両日とも空きあり</b></td>
 </tr>
 
 <tr>
@@ -83,9 +94,9 @@ table td::before{content:attr(data-label);display:block;font-weight:700;color:#3
 <td data-label="定員・広さ">108㎡／定員欄・FAQは40名まで（40名着席）。本文では着席60席・立食最大80名の記載もあり（表記に揺れあり・要確認）</td>
 <td data-label="料金目安"><span class="price">プラン制</span>（ベーシックプランは維持管理費¥2,480〜、人数追加¥1,100〜¥3,300/人）。インスタベース側の価格帯は¥520〜¥9,456/時間</td>
 <td data-label="設備">プロジェクター（HORIZON Pro 4K・オプション¥0の記載あり）・スクリーン、65インチAndroid TV、マイク＆スピーカー、モニター。飲食・飲酒可、ケータリング代行あり。防音の明記なし（大きな音量の演奏は禁止事項）</td>
-<td data-label="3/13空き"><span class="warn">未確認</span>（公開ページでは2027年3月のカレンダーを確認できず）</td>
-<td data-label="3/20空き"><span class="warn">未確認</span>（同上）</td>
-<td data-label="備考">里田さんが2026-12-08に提示。下見用に「ロケハン（下見）プラン（平日7:00〜11:00）」あり。6番（インスタベース）と同一スペースと思われます</td>
+<td data-label="3/13空き"><span class="na">確認不可</span>（予約カレンダーが全日グレーで日付を選択できず。12月・1月・2027年3月とも、デスクトップでも再確認し同じ結果）</td>
+<td data-label="3/20空き"><span class="na">確認不可</span>（同上）</td>
+<td data-label="備考">里田さんが2026-12-08に提示。下見用に「ロケハン（下見）プラン（平日7:00〜11:00）」あり。6番（インスタベース）と同一スペース。<b>現在どちらのサイトでも予約画面が使えない状態です</b></td>
 </tr>
 
 <tr>
@@ -94,9 +105,9 @@ table td::before{content:attr(data-label);display:block;font-weight:700;color:#3
 <td data-label="定員・広さ">81.98㎡／40名収容・40名着席</td>
 <td data-label="料金目安"><span class="price">プラン制</span>（ベーシックプランは維持管理費¥2,480〜、人数追加¥1,100〜¥3,300/人。ページ価格帯は¥1〜¥11,041と幅あり）</td>
 <td data-label="設備">120インチスクリーン＋XGIMI HORIZON Pro 4Kプロジェクター（オプション¥0）、Blu-rayプレイヤー、アンプ・スピーカー（マイクの明記なし）。飲食・飲酒可、ケータリング代行あり。防音の明記なし</td>
-<td data-label="3/13空き"><span class="warn">未確認</span>（公開ページでは2027年3月のカレンダーを確認できず）</td>
-<td data-label="3/20空き"><span class="warn">未確認</span>（同上）</td>
-<td data-label="備考">里田さんが2026-12-08に提示。下見用に「ロケハン（下見）プラン（平日7:00〜11:00）」あり。6件の中では小さめ（40名）</td>
+<td data-label="3/13空き"><span class="ok">◎ 空きあり</span>（14:00〜18:00、2026-12-09に予約画面で確認）</td>
+<td data-label="3/20空き"><span class="ok">◎ 空きあり</span>（14:00〜18:00、同上）</td>
+<td data-label="備考">里田さんが2026-12-08に提示。下見用に「ロケハン（下見）プラン（平日7:00〜11:00）」あり。6件の中では小さめ（40名）。<b>本番両日とも空きあり</b></td>
 </tr>
 
 <tr>
@@ -105,8 +116,8 @@ table td::before{content:attr(data-label);display:block;font-weight:700;color:#3
 <td data-label="定員・広さ">110㎡／最大70名（70名着席）</td>
 <td data-label="料金目安"><span class="price">¥4,042〜¥39,732</span>（ページ価格帯。プラン・時間帯で大きく変動）＋維持管理費¥4,000。3時間〜／6時間〜のプランあり、50名以上は追加¥16,500</td>
 <td data-label="設備">120インチスクリーン＋プロジェクター（Yaber K3・¥0）、55型モニター、Blu-ray＆DVDプレイヤー（¥0）。マイクの明記なし。飲食・飲酒可、ケータリング／出張シェフのクーポン紹介あり。防音の明記なし</td>
-<td data-label="3/13空き"><span class="warn">未確認</span>（公開ページでは2027年3月のカレンダーを確認できず）</td>
-<td data-label="3/20空き"><span class="warn">未確認</span>（同上）</td>
+<td data-label="3/13空き"><span class="na">確認不可</span>（予約画面で2027年3月は3/1〜9のみ選択可、3/10〜31は全日選択不可のため確認できず。受付期間の文言は画面になし）</td>
+<td data-label="3/20空き"><span class="na">確認不可</span>（同上）</td>
 <td data-label="備考">里田さんが2026-12-08に提示。下見用に「ロケハン（下見）プラン（平日7:00〜11:00・1時間〜）」あり。地下で階段のみ点は下見で要確認</td>
 </tr>
 
@@ -116,8 +127,8 @@ table td::before{content:attr(data-label);display:block;font-weight:700;color:#3
 <td data-label="定員・広さ">120㎡／最大56名（56名着席）</td>
 <td data-label="料金目安"><span class="price">¥4,042〜¥39,732</span>（ページ価格帯）＋維持管理費¥2,000。3時間〜／6時間〜のプランあり、21名以上は追加¥1,100/名</td>
 <td data-label="設備">130インチスクリーン＋プロジェクター（Anker Nebula Cosmos Laser 4K・¥0）、有線マイク・スピーカー・マイクスタンド（¥0）。飲食・飲酒可、キッチンあり。<span class="warn">Wi-Fiは来客用なし</span>（設備機器専用のみ）。防音の明記なし、Blu-ray/DVDプレイヤーの明記なし</td>
-<td data-label="3/13空き"><span class="warn">未確認</span>（公開ページでは2027年3月のカレンダーを確認できず）</td>
-<td data-label="3/20空き"><span class="warn">未確認</span>（同上）</td>
+<td data-label="3/13空き"><span class="na">確認不可</span>（予約画面で2027年3月は3/9までしか選択できず確認できず）</td>
+<td data-label="3/20空き"><span class="na">確認不可</span>（同上）</td>
 <td data-label="備考">里田さんが2026-12-08に提示。下見用に「ロケハン（下見）プラン（平日8:00〜11:00・1時間〜）」あり。駅1分で一番広い</td>
 </tr>
 
@@ -127,30 +138,45 @@ table td::before{content:attr(data-label);display:block;font-weight:700;color:#3
 <td data-label="定員・広さ">108㎡／1〜40名（40名着席可）。最低利用時間3時間〜</td>
 <td data-label="料金目安"><span class="price">¥520〜¥9,456/時間</span>（人数により変動）。予約受付は6ヶ月先まで</td>
 <td data-label="設備">インスタベース掲載ではTV視聴可・飲食物持込可・ケータリング（インスタベースPlate）可など。プロジェクター等の詳細設備はスペースマーケット版（2番）に記載あり。防音は公式ページ本文では表記を確認できず（幹部会では高久保さんが「防音完備・駅から1分・同じ系列」と紹介）</td>
-<td data-label="3/13空き"><span class="warn">未確認</span>（予約受付期間内だが、当日のカレンダーは公開ページでは確認できず）</td>
-<td data-label="3/20空き"><span class="warn">未確認</span>（同上）</td>
-<td data-label="備考">高久保さんが2026-12-06に提示。2番と同一スペース（同名・同住所・同番号_081）の別サイト掲載と思われます。予約する場合はどちらのサイトが安いか比較を</td>
+<td data-label="3/13空き"><span class="na">確認不可</span>（予約パネルにカレンダーが表示されず、料金は「-円／時間」、ボタンは「予約不可」で押せない状態。受付期間は「6ヶ月先まで予約可能」と表示されており2027年3月は期間内ですが予約不可表示でした）</td>
+<td data-label="3/20空き"><span class="na">確認不可</span>（同上）</td>
+<td data-label="備考">高久保さんが2026-12-06に提示。2番と同一スペース（同名・同住所・同番号_081）の別サイト掲載です。<b>ババGoburinは現在どちらのサイトでも予約画面が使えない状態です</b></td>
 </tr>
 </table></div>
 
-<h2>空き状況について</h2>
+<h2>空き状況について（2026年12月9日に予約画面で実地確認）</h2>
 <div class="memo"><ul>
-<li>2027年3月13日(土)・3月20日(土) 14:00〜18:00 の空きは、<b>6件とも公開ページだけでは確認できませんでした</b>。スペースマーケットは予約画面で日付を選んで初めて空きが分かる仕組みで、今回読んだ公開ページには2027年3月のカレンダーが載っていませんでした。推測で○×は付けていません。</li>
-<li>インスタベース（6番）は「6ヶ月先まで予約可能」と明記があり、両日とも受付期間内ですが、当日の空き自体はカレンダーで未確認です。</li>
-<li>正確な空きと総額は、下見の際にホストへ確認するか、各スペースの予約画面で日付・時間・人数を入れて確認してください。</li>
+<li><b>判定方法：2026年12月9日に各サイトの予約画面で日付・時間を選んで確認しました。予約はしていません。</b></li>
+<li>本番 2027年3月13日(土)・3月20日(土) 14:00〜18:00 で<b>空きありと確認できたのは、1.エヌティGoburin と 3.ギョGoburin の2件のみ</b>です（両日とも）。</li>
+<li>4.SpemoLOUNGE新橋 と 5.TKP SHIBUYA LOUNGE は、予約画面で2027年3月は3/9までしか日付を選べず、3/13・3/20は確認できませんでした（受付期間の文言は画面にありませんでした）。</li>
+<li>ババGoburin（高田馬場）は、スペースマーケットではカレンダーが全日グレーで日付を選べず、インスタベースでは予約パネルにカレンダーが出ず「予約不可」表示で、<b>現在どちらのサイトでも予約画面が使えない状態</b>です。</li>
+<li>下見期間（12/21〜31）の日ごとの状況は、次のセクションにスペースごとに全日分を載せています。</li>
 </ul></div>
 
+<h2>下見期間（2026年12/21〜12/31）の状況 ― 予約画面で実地確認</h2>
+<p class="sub"><b>2026年12月9日に各サイトの予約画面で日付・時間を選んで確認しました。予約はしていません。</b>午前＝9〜12時頃、午後＝13〜17時頃の目安です。緑＝空きあり、黄＝一部のみ、赤＝その時間帯は使えない、灰＝確認不可。</p>
 
-<h2>下見期間（2026年12/21〜12/31）の状況</h2>
-<p class="sub">期間中の平日は 12/21(月)〜25(金) と 12/28(月)〜31(木) の9日、土日は 12/26(土)・27(日) です。<b>日ごとのカレンダー空き（午前・午後）は、6件とも公開ページでは確認できませんでした</b>（スペースマーケット／インスタベースとも、空きは予約画面で日付を選んで初めて表示されるため）。推測で○×は付けていません。下見の方法と年末の扱いで、ページから分かったことは以下です。</p>
-<div class="memo"><ul>
-<li><b>1. エヌティGoburin（新宿三丁目）</b>：見学は無料と明記あり（予約方法の詳細はページに記載なし→スペースマーケットのメッセージで相談が前提）。年末：系列の「特別連休必須オプション」の対象期間に <b>2026年12/19〜12/31</b> が含まれ、期間中の利用は1時間あたり¥1,078の追加が必須と明記（見学にも適用されるかは未確認）。日別空き：未確認。</li>
-<li><b>2. ババGoburin（高田馬場・スペースマーケット）</b>：下見用「ロケハン（下見）プラン（平日7:00〜11:00）」あり → 平日9日が下見候補。土日はこのプランの対象外（平日限定の記載）。年末：特別連休必須オプションの対象に12/19〜12/31を含む（上記と同じ）。日別空き：未確認。</li>
-<li><b>3. ギョGoburin（新宿御苑/四谷）</b>：ロケハンプラン（平日7:00〜11:00）あり → 平日9日が候補。年末：特別連休必須オプションの対象に12/19〜12/31を含む。日別空き：未確認。</li>
-<li><b>4. SpemoLOUNGE新橋</b>：ロケハンプラン（平日7:00〜11:00・1時間〜）あり → 平日9日が候補。年末の休業・特別料金の明記はページになし（未確認）。日別空き：未確認。</li>
-<li><b>5. TKP SHIBUYA LOUNGE</b>：ロケハンプラン（平日8:00〜11:00・1時間〜）あり → 平日9日が候補。年末の休業・特別料金の明記はページになし（未確認）。日別空き：未確認。</li>
-<li><b>6. ババGoburin（高田馬場・インスタベース）</b>：予約受付は6ヶ月先までで、期間中は受付対象。見学（ロケハン）時は飲み物・お菓子程度まで、という利用上の注意あり。見学予約が必要かどうかはページに明記なし（未確認。幹部会では見学は要予約と言及あり）。年末：特別連休必須オプションの対象に12/19〜12/31を含む。日別空き：未確認。</li>
-</ul></div>
+<div class="memo space"><p><b>1. エヌティGoburin（新宿三丁目）</b> ― 本番 3/13・3/20 とも <span class="ok">◎ 空きあり</span></p>
+<ul class="days"><li class="full"><b>12/21(月)</b>午前○／午後○</li><li class="full"><b>12/22(火)</b>午前○／午後○</li><li class="full"><b>12/23(水)</b>午前○／午後○（20〜22時頃は予約済み）</li><li class="full"><b>12/24(木)</b>○ 9〜17時すべて空き</li><li class="part"><b>12/25(金)</b>午前○／午後は13〜15時のみ、15時以降なし</li><li class="full"><b>12/26(土)</b>○ 9〜17時すべて空き（18〜22時頃は予約済み）</li><li class="full"><b>12/27(日)</b>○ 空きあり</li><li class="full"><b>12/28(月)</b>○ 空きあり</li><li class="part"><b>12/29(火)</b>午前○／午後は13〜14時のみ、14〜22時頃なし</li><li class="full"><b>12/30(水)</b>○ 空きあり</li><li class="full"><b>12/31(木)</b>○ 空きあり</li></ul>
+<p>系列の「特別連休必須オプション」の対象期間に2026年12/19〜12/31が含まれ、期間中の利用は1時間あたり¥1,078の追加が必須と明記（見学にも適用されるかは未確認）。見学は無料とページに明記あり。</p></div>
+
+<div class="memo space"><p><b>2. ババGoburin（高田馬場・スペースマーケット）</b> ― <span class="na">本番・下見とも確認不可</span></p>
+<ul class="days"><li class="unk"><b>12/21(月)</b>確認不可</li><li class="unk"><b>12/22(火)</b>確認不可</li><li class="unk"><b>12/23(水)</b>確認不可</li><li class="unk"><b>12/24(木)</b>確認不可</li><li class="unk"><b>12/25(金)</b>確認不可</li><li class="unk"><b>12/26(土)</b>確認不可</li><li class="unk"><b>12/27(日)</b>確認不可</li><li class="unk"><b>12/28(月)</b>確認不可</li><li class="unk"><b>12/29(火)</b>確認不可</li><li class="unk"><b>12/30(水)</b>確認不可</li><li class="unk"><b>12/31(木)</b>確認不可</li></ul>
+<p>カレンダーが全日グレーで日付を選択できませんでした（12月・1月・2027年3月とも。デスクトップでも再確認し同じ結果）。下見用「ロケハンプラン（平日7:00〜11:00）」の記載はありますが、予約画面からは申し込めない状態です。</p></div>
+
+<div class="memo space"><p><b>3. ギョGoburin（新宿御苑/四谷）</b> ― 本番 3/13・3/20 とも <span class="ok">◎ 空きあり</span></p>
+<ul class="days"><li class="full"><b>12/21(月)</b>○ 9〜17時すべて空き</li><li class="full"><b>12/22(火)</b>○（19〜22時頃は予約済み）</li><li class="full"><b>12/23(水)</b>○ 9〜17時すべて空き</li><li class="full"><b>12/24(木)</b>○ 9〜17時すべて空き</li><li class="full"><b>12/25(金)</b>○ 9〜17時すべて空き</li><li class="part"><b>12/26(土)</b>午前は10〜11時のみ／午後は16〜17時のみ</li><li class="full"><b>12/27(日)</b>○ 9〜17時すべて空き</li><li class="full"><b>12/28(月)</b>○ 9〜17時すべて空き</li><li class="full"><b>12/29(火)</b>○ 9〜17時すべて空き</li><li class="full"><b>12/30(水)</b>○ 9〜17時すべて空き</li><li class="full"><b>12/31(木)</b>○ 9〜17時すべて空き</li></ul>
+<p>○＝9〜17時すべて空き。特別連休必須オプションの対象に12/19〜12/31を含みます。</p></div>
+
+<div class="memo space"><p><b>4. SpemoLOUNGE新橋</b> ― 本番は <span class="na">確認不可</span>（2027年3月は3/1〜9のみ選択可、3/10〜31は全日選択不可）</p>
+<ul class="days"><li class="full"><b>12/21(月)</b>○ 9〜17時すべて空き</li><li class="part"><b>12/22(火)</b>午前○／午後は13〜14時のみ、14時以降なし</li><li class="full"><b>12/23(水)</b>○ 9〜17時すべて空き</li><li class="part"><b>12/24(木)</b>午前は9〜11:30のみ／午後なし（12〜22時頃は予約済み）</li><li class="full"><b>12/25(金)</b>○ 9〜17時すべて空き</li><li class="part"><b>12/26(土)</b>午前○／午後なし（13〜18時頃は予約済み）</li><li class="part"><b>12/27(日)</b>午前は9〜11時のみ／午後なし</li><li class="part"><b>12/28(月)</b>午前○／午後なし</li><li class="full"><b>12/29(火)</b>○ 9〜17時すべて空き</li><li class="full"><b>12/30(水)</b>○ 9〜17時すべて空き</li><li class="full"><b>12/31(木)</b>○ 9〜17時すべて空き</li></ul></div>
+
+<div class="memo space"><p><b>5. TKP SHIBUYA LOUNGE</b> ― 本番は <span class="na">確認不可</span>（2027年3月は3/9までしか選択できず）</p>
+<ul class="days"><li class="part"><b>12/21(月)</b>午前○／午後は13〜14時のみ、14時以降なし</li><li class="unk"><b>12/22(火)</b>全日選択不可（空き確認できず）</li><li class="none"><b>12/23(水)</b>午前なし／午後は15〜17時のみ選択可だが、2時間枠では最低利用時間（3時間／6時間プラン）を満たせず利用不可</li><li class="none"><b>12/24(木)</b>23日と同じで実質利用不可</li><li class="full"><b>12/25(金)</b>○ 空きあり（空き枠8〜23時）</li><li class="full"><b>12/26(土)</b>○ 空きあり</li><li class="full"><b>12/27(日)</b>○ 空きあり</li><li class="full"><b>12/28(月)</b>○ 空きあり</li><li class="full"><b>12/29(火)</b>○ 空きあり</li><li class="full"><b>12/30(水)</b>○ 空きあり</li><li class="full"><b>12/31(木)</b>○ 空きあり</li></ul></div>
+
+<div class="memo space"><p><b>6. ババGoburin（高田馬場・インスタベース）</b> ― <span class="na">本番・下見とも確認不可</span></p>
+<ul class="days"><li class="unk"><b>12/21(月)</b>確認不可</li><li class="unk"><b>12/22(火)</b>確認不可</li><li class="unk"><b>12/23(水)</b>確認不可</li><li class="unk"><b>12/24(木)</b>確認不可</li><li class="unk"><b>12/25(金)</b>確認不可</li><li class="unk"><b>12/26(土)</b>確認不可</li><li class="unk"><b>12/27(日)</b>確認不可</li><li class="unk"><b>12/28(月)</b>確認不可</li><li class="unk"><b>12/29(火)</b>確認不可</li><li class="unk"><b>12/30(水)</b>確認不可</li><li class="unk"><b>12/31(木)</b>確認不可</li></ul>
+<p>予約パネルにカレンダーが表示されず、料金は「-円／時間」、ボタンは「予約不可」で押せない状態でした。受付期間は「6ヶ月先まで予約可能」と表示されており2027年3月は期間内ですが、予約不可表示です。<b>ババGoburinは現在、スペースマーケット・インスタベースのどちらのサイトでも予約画面が使えない状態です。</b></p></div>
 
 <h2>連絡先・予約・料金詳細と便利リンク</h2>
 <p class="sub">電話番号は、6件とも公開ページに記載がありませんでした。問い合わせは各サイト内のメッセージ／予約画面からが基本です。料金試算は「2027年の土曜 14:00〜18:00 の4時間」を仮定した目安で、確定額ではありません。</p>
@@ -204,7 +230,7 @@ table td::before{content:attr(data-label);display:block;font-weight:700;color:#3
 <li>リンク：<a href="https://www.instabase.jp/space/2413617661">公式／掲載ページ（予約・カレンダーもこちらから）</a> ／ <a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E9%AB%98%E7%94%B0%E9%A6%AC%E5%A0%B42-19-7">アクセス／地図（Googleマップ）</a></li>
 <li>経路：最寄り駅から高田馬場駅から徒歩1分。<br><a class="route-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=%E3%83%90%E3%83%90Goburin%20%E9%AB%98%E7%94%B0%E9%A6%AC%E5%A0%B4%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E9%AB%98%E7%94%B0%E9%A6%AC%E5%A0%B42-19-7">現在地から経路</a><br><input class="route-origin" type="text" placeholder="出発地（例：新宿駅、浦和駅）"> <button class="route-go" type="button" onclick="routeGo(this,'ババGoburin 高田馬場 東京都新宿区高田馬場2-19-7')">出発地を指定して経路</button></li></ul>
 </div>
-<footer>出典：各スペースのスペースマーケット／インスタベース公式ページ（2026年12月9日確認）。料金・設備は変更される場合があります。</footer>
+<footer>出典：各スペースのスペースマーケット／インスタベース公式ページおよび予約画面（2026年12月9日確認。空き状況は予約画面で日付・時間を選んで確認し、予約はしていません）。料金・設備・空きは変更される場合があります。</footer>
 <div id="upd-modal" hidden>
  <div class="upd-box">
   <div class="upd-spin"></div>
