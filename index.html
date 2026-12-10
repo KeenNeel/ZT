@@ -57,6 +57,14 @@ body{margin:0;background:#ececec;color:var(--ink);font-family:"Hiragino Kaku Got
 .sec-note{font-size:12px;color:#777;margin:4px 0 8px}
 .dl-btn{float:right;background:#f5f5f5;border:1px solid #ccc;border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer;color:#333}
 .grid-wrap{overflow-x:auto;clear:both}
+.grid-outer{position:relative;clear:both}
+.grid-topbar{overflow-x:auto;overflow-y:hidden;height:16px}
+.grid-topbar>div{height:1px}
+.grid-wrap::-webkit-scrollbar,.grid-topbar::-webkit-scrollbar{height:12px}
+.grid-wrap::-webkit-scrollbar-track,.grid-topbar::-webkit-scrollbar-track{background:#eef3ea;border-radius:6px}
+.grid-wrap::-webkit-scrollbar-thumb,.grid-topbar::-webkit-scrollbar-thumb{background:#7fb069;border-radius:6px;border:2px solid #eef3ea}
+.grid-wrap,.grid-topbar{scrollbar-width:auto;scrollbar-color:#7fb069 #eef3ea}
+.grid-fade{position:absolute;right:0;top:16px;bottom:0;width:48px;background:linear-gradient(to right,rgba(255,255,255,0),rgba(255,255,255,.94));pointer-events:none;display:none;align-items:center;justify-content:flex-end;padding-right:5px;color:#2e7d32;font-weight:800;font-size:20px;text-shadow:0 1px 2px #fff}
 table.grid{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 table.grid th,table.grid td{border:1px solid #ddd;padding:7px 6px;text-align:center;min-width:52px}
 table.grid th{background:#fafafa;font-weight:700}
@@ -364,8 +372,8 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
   <h2 class="sec-title">日程候補</h2>
   <button class="dl-btn" onclick="downloadTableCsv()">出欠表をダウンロードする</button>
   <button class="orient-btn" id="orientBtn" onclick="toggleOrient()">表示切替：横</button>
-  <p class="sec-note">・各自の出欠状況を変更するには、表の名前 (または下のキャラクター) をクリックしてください。</p>
-  <div class="grid-wrap"><div id="tally"></div></div>
+  <p class="sec-note">・各自の出欠状況を変更するには、表の名前 (または下のキャラクター) をクリックしてください。<br>・表は右にも続きます。上下のスクロールバーで左右に動かせます。</p>
+  <div class="grid-outer"><div class="grid-topbar" id="gridTopbar"><div id="gridTopSpacer"></div></div><div class="grid-wrap" id="gridWrap"><div id="tally"></div></div><div class="grid-fade" id="gridFade">▶</div></div>
 
   <div id="partyScene">
     <div class="venue-deco"><svg viewBox="0 0 720 92" preserveAspectRatio="none" aria-hidden="true">'
@@ -685,6 +693,33 @@ function renderAll(){
   }
   renderParty(list);
   updateCtaLabels();
+  syncGridScroll();
+}
+let gridSyncing = false, gridListenersReady = false;
+function syncGridScroll(){
+  const wrap = document.getElementById("gridWrap");
+  const top = document.getElementById("gridTopbar");
+  const spacer = document.getElementById("gridTopSpacer");
+  const fade = document.getElementById("gridFade");
+  if(!wrap || !top || !spacer) return;
+  spacer.style.width = wrap.scrollWidth + "px";
+  const scrollable = wrap.scrollWidth > wrap.clientWidth + 4;
+  top.style.display = scrollable? "block" : "none";
+  if(fade) fade.style.display = (scrollable && wrap.scrollLeft < wrap.scrollWidth - wrap.clientWidth - 8)? "flex" : "none";
+  if(!gridListenersReady){
+    gridListenersReady = true;
+    wrap.addEventListener("scroll", ()=>{
+      if(gridSyncing) return; gridSyncing = true;
+      top.scrollLeft = wrap.scrollLeft; gridSyncing = false;
+      syncGridScroll();
+    });
+    top.addEventListener("scroll", ()=>{
+      if(gridSyncing) return; gridSyncing = true;
+      wrap.scrollLeft = top.scrollLeft; gridSyncing = false;
+      syncGridScroll();
+    });
+    window.addEventListener("resize", syncGridScroll);
+  }
 }
 /* ---- テーブルを囲むギミック：本家風フラットデザインのキャラがテーブルを囲む ---- */
 function hashStr(str){ let h = 0; const t = String(str||""); for(let i=0;i<t.length;i++){ h = (h * 31 + t.charCodeAt(i)) >>> 0; } return h; }
