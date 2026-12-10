@@ -127,14 +127,15 @@ table.grid th.preview-h{background:#fff3e0;color:#e65100}
 #partyScene{background:linear-gradient(#fffdf5,#ffefd2);border:1px solid #ecd9a8;border-radius:10px;padding:12px 6px 0;margin-top:16px;overflow:hidden}
 
 #partyCast{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 2px;min-height:104px;padding:4px 2px 12px}
-#talkBand{position:relative;height:64px;margin:2px 0 0}
+#talkBand{position:relative;height:98px;margin:2px 0 0}
 #talkLine{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:15}
-#talkBubble{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(340px,92%);height:54px;overflow:hidden;background:#fff;border:2px solid #2e7d32;border-radius:14px;padding:6px 12px;font-size:13px;line-height:1.45;color:#333;box-shadow:0 3px 10px rgba(0,0,0,.16);opacity:0;transition:opacity .25s;z-index:16;display:flex;align-items:center;gap:8px}
+#talkBubble{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:94%;height:54px;overflow:hidden;white-space:nowrap;justify-content:center;background:#fff;border:2px solid #2e7d32;border-radius:14px;padding:6px 12px;font-size:13px;line-height:1.45;color:#333;box-shadow:0 3px 10px rgba(0,0,0,.16);opacity:0;transition:opacity .25s;z-index:16;display:flex;align-items:center;gap:8px}
 #talkBubble.show{opacity:1}
 #talkBubble img{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none}
 #talkBubble .tb-name{font-weight:700;color:#2e7d32;white-space:nowrap}
 .char.talking{z-index:31;animation:talkPulse .55s ease-in-out infinite alternate}
-@keyframes talkPulse{from{transform:scale(1.18);filter:drop-shadow(0 0 3px rgba(46,125,50,.7))}to{transform:scale(1.3);filter:drop-shadow(0 0 10px rgba(46,125,50,1))}}
+@keyframes talkPulse{from{transform:scale(1.3);filter:drop-shadow(0 0 4px rgba(46,125,50,.8))}to{transform:scale(1.45);filter:drop-shadow(0 0 14px rgba(46,125,50,1))}}
+.char.talking .label{background:#2e7d32;color:#fff;border-radius:6px;padding:1px 5px}
 .char{width:66px;text-align:center;animation:bob 2.6s ease-in-out infinite alternate;transform-origin:50% 100%;position:relative}
 .char .bubble{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) scale(.8);width:max-content;max-width:160px;background:#fff;border:2px solid #2e7d32;border-radius:10px;padding:5px 8px;font-size:8px;line-height:1.5;color:#333;text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20;word-break:break-word}
 .char .bubble::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:7px solid transparent;border-top-color:#2e7d32;border-bottom:none}
@@ -917,6 +918,7 @@ function renderParty(list){
   });
 }
 let bubbleTimer = null, lastBubbleChar = null;
+let talkDeck = [], talkPos = 0;
 function rotateBubble(){
   const scene = document.getElementById("partyScene");
   const band = document.getElementById("talkBand");
@@ -925,23 +927,33 @@ function rotateBubble(){
   if(!scene || !band || !bub || scene.style.display === "none") return;
   const chars = Array.from(document.querySelectorAll("#partyCast .char[data-comment]"));
   if(!chars.length){ bub.classList.remove("show"); if(line) line.innerHTML = ""; return; }
-  let pick = chars[Math.floor(Math.random() * chars.length)];
-  if(chars.length > 1 && pick === lastBubbleChar) pick = chars[(chars.indexOf(pick) + 1) % chars.length];
+  const names = chars.map(c=>c.dataset.name);
+  if(talkPos >= talkDeck.length || talkDeck.some(n=>names.indexOf(n) < 0) || names.some(n=>talkDeck.indexOf(n) < 0)){
+    const lastName = talkDeck[talkDeck.length - 1];
+    talkDeck = shuffleArr(names.slice());
+    if(talkDeck.length > 1 && talkDeck[0] === lastName){ const t = talkDeck[0]; talkDeck[0] = talkDeck[1]; talkDeck[1] = t; }
+    talkPos = 0;
+  }
+  const pickName = talkDeck[talkPos++];
+  const pick = chars.find(c=>c.dataset.name === pickName) || chars[0];
   lastBubbleChar = pick;
   document.querySelectorAll("#partyCast .char.talking").forEach(c=>c.classList.remove("talking"));
   pick.classList.add("talking");
   const cm = pick.dataset.comment;
-  const txt = cm.length > 56? cm.slice(0, 56) + "…" : cm;
   bub.innerHTML = (pick.dataset.img? '<img src="' + pick.dataset.img + '" alt="">' : "")
-    + '<span><span class="tb-name">' + esc(pick.dataset.name) + '</span>「' + esc(txt) + '」</span>';
+    + '<span id="talkText"><span class="tb-name">' + esc(pick.dataset.name) + '</span>「' + esc(cm) + '」</span>';
+  bub.style.left = "50%";
   bub.classList.add("show");
+  const tt = document.getElementById("talkText");
+  let fs = 13;
+  bub.style.fontSize = fs + "px";
+  while(tt && tt.scrollWidth > bub.clientWidth - (pick.dataset.img? 76 : 28) && fs > 9){
+    fs -= 0.5; bub.style.fontSize = fs + "px";
+  }
   const br = band.getBoundingClientRect(), cr = pick.getBoundingClientRect();
-  const bw = bub.offsetWidth;
   const center = cr.left + cr.width / 2 - br.left;
-  const clamped = Math.min(Math.max(center, 6 + bw / 2), br.width - 6 - bw / 2);
-  bub.style.left = clamped + "px";
   if(line){
-    const x1 = clamped, y1 = 56, x2 = center, y2 = cr.top - br.top - 7;
+    const x1 = Math.min(Math.max(center, br.width * 0.08), br.width * 0.92), y1 = 58, x2 = center, y2 = cr.top - br.top - 7;
     line.setAttribute("viewBox", "0 0 " + br.width + " " + br.height);
     line.innerHTML = '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#2e7d32" stroke-width="1" stroke-dasharray="3 3"/>'
       + '<circle cx="' + x2 + '" cy="' + y2 + '" r="2" fill="#2e7d32"/>';
@@ -950,7 +962,7 @@ function rotateBubble(){
     bub.classList.remove("show");
     pick.classList.remove("talking");
     if(line) line.innerHTML = "";
-  }, 3400);
+  }, 3600);
 }
 if(!bubbleTimer){ bubbleTimer = setInterval(rotateBubble, 4200); setTimeout(rotateBubble, 1200); }
 function toggleParty(){ const on = document.getElementById("partyToggle").checked;
@@ -1258,6 +1270,10 @@ function startScreen(){
   if(!works.length) return;
   const lock = document.getElementById("fsLock"); if(lock) lock.style.display = "none";
   thumbDeck = shuffleArr(works.slice()); thumbPos = 0;
+  try{
+    const lastId = localStorage.getItem("zke_last_work");
+    if(lastId && thumbDeck.length > 1 && thumbDeck[0].id === lastId){ const t = thumbDeck[0]; thumbDeck[0] = thumbDeck[1]; thumbDeck[1] = t; }
+  }catch(e){}
   showFrame();
   if(thumbTimer) clearInterval(thumbTimer);
   thumbTimer = setInterval(showFrame, 2900);
@@ -1271,6 +1287,7 @@ function showFrame(){
   }
   const w = thumbDeck[thumbPos++];
   window._fsCurrent = w;
+  try{ localStorage.setItem("zke_last_work", w.id); }catch(e){}
   const cap = document.getElementById("screenCap");
   if(cap){
     const full = (window.ZKE_THUMBS || []).find(x=>x.id === w.id) || w;
