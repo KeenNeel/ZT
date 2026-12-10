@@ -126,9 +126,9 @@ table.grid th.preview-h{background:#fff3e0;color:#e65100}
 /* テーブルを囲むギミック */
 #partyScene{background:linear-gradient(#fffdf5,#ffefd2);border:1px solid #ecd9a8;border-radius:10px;padding:12px 6px 0;margin-top:16px;overflow:hidden}
 
-#partyCast{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:0 2px;min-height:104px;padding-top:4px}
+#partyCast{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 2px;min-height:104px;padding:4px 2px 12px}
 .char{width:66px;text-align:center;animation:bob 2.6s ease-in-out infinite alternate;transform-origin:50% 100%;position:relative}
-.char .bubble{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) scale(.8);width:max-content;max-width:170px;background:#fff;border:2px solid #2e7d32;border-radius:12px;padding:6px 10px;font-size:12px;line-height:1.5;color:#333;text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:30;word-break:break-word}
+.char .bubble{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) scale(.8);width:max-content;max-width:160px;background:#fff;border:2px solid #2e7d32;border-radius:12px;padding:6px 10px;font-size:12px;line-height:1.5;color:#333;text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20;word-break:break-word}
 .char .bubble::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:7px solid transparent;border-top-color:#2e7d32;border-bottom:none}
 .char .bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
 .char.talking{z-index:31}
@@ -213,7 +213,8 @@ footer{background:#333;color:#ccc;text-align:center;padding:18px 10px;font-size:
 .film-screen{max-width:225px;width:225px;flex:none;cursor:pointer}
 .screen-cap{max-width:250px;min-width:180px;flex:1;text-align:left;font-size:12px;line-height:1.65;color:#555;padding-top:4px}
 .screen-cap b{font-size:14px;color:#222}
-.screen-ctrl{text-align:center;margin:0 auto 6px}
+.screen-row{position:relative;z-index:25}
+.screen-ctrl{text-align:center;margin:0 auto 6px;position:relative;z-index:25}
 .screen-ctrl button{background:#fff;border:1px solid #bbb;border-radius:999px;padding:4px 16px;font-size:13px;cursor:pointer;color:#333}
 .fs-lock{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe9b8;font-size:15px;font-weight:700;line-height:1.7;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.7);pointer-events:none}
 .fs-frame{position:relative;aspect-ratio:4/3;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.45), inset 0 0 40px rgba(0,0,0,.8)}
@@ -490,6 +491,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <p id="goArchiveTitle" style="margin:0 0 8px;font-weight:700"></p>
 <p style="margin:0 0 16px;line-height:1.7">全関映アーカイブに移動します。<br>アーカイブ先でもう一度、作品のサムネイルか名前をクリックして視聴してください。</p>
 <a id="goArchiveLink" class="go" style="display:block;text-decoration:none;box-sizing:border-box" href="#" target="_blank" rel="noopener" onclick="closeGoArchive()">アーカイブへ移動する</a>
+<button class="toolbtn" style="margin-top:10px" onclick="closeGoArchive();openThumbs()">🎬 サムネイル一覧を見る</button>
 <button class="toolbtn" style="margin-top:10px" onclick="closeGoArchive()">やめる</button>
 </div>
 </div>
@@ -714,7 +716,8 @@ function renderAll(){
   } else {
     const identical = allData.some(e=> e.name===cur.name && JSON.stringify(e.marks)===JSON.stringify(cur.marks) && (e.comment||"")===cur.comment);
     const nameTaken = !!cur.name && allData.some(e=> normalizeName(e.name)===normalizeName(cur.name));
-    const showPreview = (cur.name || cur.marks.some(m=>m)) && !identical && !nameTaken;
+    const formOpen = document.getElementById("formCard").style.display !== "none";
+    const showPreview = formOpen && (cur.name || cur.marks.some(m=>m)) && !identical && !nameTaken;
     list = showPreview? [...allData, Object.assign({id:"__preview", preview:true}, cur)] : allData;
   }
   const rc = document.getElementById("respCount"); if(rc) rc.textContent = "回答者 " + allData.length + "名";
@@ -911,15 +914,21 @@ function rotateBubble(){
   lastBubbleChar = pick;
   document.querySelectorAll("#partyCast .bubble.show").forEach(b=>{ b.classList.remove("show"); b.parentElement.classList.remove("talking"); });
   const bub = pick.querySelector(".bubble");
+  bub.style.marginLeft = "0px";
   pick.classList.add("talking");
   bub.classList.add("show");
+  const sr = scene.getBoundingClientRect(), br = bub.getBoundingClientRect();
+  let shift = 0;
+  if(br.left < sr.left + 4) shift = sr.left + 4 - br.left;
+  else if(br.right > sr.right - 4) shift = sr.right - 4 - br.right;
+  if(shift) bub.style.marginLeft = shift + "px";
   setTimeout(()=>{ bub.classList.remove("show"); pick.classList.remove("talking"); }, 3200);
 }
 if(!bubbleTimer){ bubbleTimer = setInterval(rotateBubble, 3800); setTimeout(rotateBubble, 1200); }
 function toggleParty(){ const on = document.getElementById("partyToggle").checked;
   document.getElementById("partyScene").style.display = on? "block":"none"; }
 let formOpened = false;
-function closeForm(){ if(editing) cancelEdit(); document.getElementById("formCard").style.display = "none"; }
+function closeForm(){ if(editing) cancelEdit(); document.getElementById("formCard").style.display = "none"; renderAll(); }
 function openForm(){ clearFormError(); const f = document.getElementById("formCard"); if(f) f.style.display = "block";
   document.getElementById("poll").scrollIntoView({behavior:"smooth"}); }
 function copyUrl(){ const v = "https://keenneel.github.io/ZT/";
@@ -1236,10 +1245,12 @@ function showFrame(){
   const cap = document.getElementById("screenCap");
   if(cap){
     const full = (window.ZKE_THUMBS || []).find(x=>x.id === w.id) || w;
-    cap.innerHTML = "<b>🎬 " + esc(full.t || "") + "</b>"
+    const note = String(full.note || "").split("。").filter(s=>s && s.indexOf("確認できません") < 0 && s.indexOf("調査メモ") < 0).join("。");
+    const html = "<b>🎬 " + esc(full.t || "") + "</b>"
       + ((full.y && full.y !== "―") || (full.len && full.len !== "―")? "<br>" + esc([full.y, full.len].filter(v=>v && v !== "―").join("　")) : "")
       + (full.c? "<br>" + esc(full.c) : "")
-      + (full.note? "<br>" + esc(full.note) : "");
+      + (note? "<br>" + esc(note) : "");
+    setTimeout(()=>{ if(window._fsCurrent === w) cap.innerHTML = html; }, 350);
   }
   const a = document.querySelector(".fs-a"), b = document.querySelector(".fs-b");
   if(!a || !b) return;
@@ -1307,6 +1318,9 @@ function screenBack(ev){
 }
 function screenClick(){
   if(archiveKey && window._fsCurrent){
+    if(thumbTimer){ clearInterval(thumbTimer); thumbTimer = null; }
+    if(screenFreezeTimer) clearTimeout(screenFreezeTimer);
+    screenFreezeTimer = setTimeout(()=>{ screenFreezeTimer = null; if(!thumbTimer) thumbTimer = setInterval(showFrame, 2900); }, 60000);
     const full = (window.ZKE_THUMBS || []).find(w=>w.id === window._fsCurrent.id);
     document.getElementById("goArchiveTitle").textContent = (full && full.t) || window._fsCurrent.t || "";
     document.getElementById("goArchiveLink").href = "https://keenneel.github.io/Z/#" + window._fsCurrent.id;
