@@ -1660,7 +1660,11 @@ function selectImg(img){
 }
 function fmtImgSize(pct){
   if(!selectedImg || !document.getElementById("editor").contains(selectedImg)){
-    alert("サイズを変えたい画像をクリックして選んでください");
+    const imgs = document.querySelectorAll("#editor img");
+    if(imgs.length) selectImg(imgs[imgs.length - 1]);
+  }
+  if(!selectedImg){
+    alert("案内文の中に画像がありません。先に画像を挿入してください");
     return;
   }
   selectedImg.style.width = pct? pct + "%" : "";
