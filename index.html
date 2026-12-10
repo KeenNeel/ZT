@@ -941,10 +941,10 @@ function rotateBubble(){
   const clamped = Math.min(Math.max(center, 6 + bw / 2), br.width - 6 - bw / 2);
   bub.style.left = clamped + "px";
   if(line){
-    const x1 = clamped, y1 = 56, x2 = center, y2 = cr.top - br.top + 6;
+    const x1 = clamped, y1 = 56, x2 = center, y2 = cr.top - br.top - 7;
     line.setAttribute("viewBox", "0 0 " + br.width + " " + br.height);
-    line.innerHTML = '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#2e7d32" stroke-width="2" stroke-dasharray="4 3"/>'
-      + '<circle cx="' + x2 + '" cy="' + y2 + '" r="3.5" fill="#2e7d32"/>';
+    line.innerHTML = '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#2e7d32" stroke-width="1" stroke-dasharray="3 3"/>'
+      + '<circle cx="' + x2 + '" cy="' + y2 + '" r="2" fill="#2e7d32"/>';
   }
   setTimeout(()=>{
     bub.classList.remove("show");
