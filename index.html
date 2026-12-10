@@ -129,7 +129,7 @@ table.grid th.preview-h{background:#fff3e0;color:#e65100}
 #partyCast{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 2px;min-height:104px;padding:4px 2px 12px}
 #talkBand{position:relative;height:98px;margin:2px 0 0}
 #talkLine{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:15}
-#talkBubble{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:94%;height:54px;overflow:hidden;white-space:nowrap;justify-content:center;background:#fff;border:2px solid #2e7d32;border-radius:14px;padding:6px 12px;font-size:13px;line-height:1.45;color:#333;box-shadow:0 3px 10px rgba(0,0,0,.16);opacity:0;transition:opacity .25s;z-index:16;display:flex;align-items:center;gap:8px}
+#talkBubble{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:97%;height:54px;overflow:hidden;white-space:nowrap;justify-content:center;background:#fff;border:2px solid #2e7d32;border-radius:14px;padding:6px 12px;font-size:13px;line-height:1.45;color:#333;box-shadow:0 3px 10px rgba(0,0,0,.16);opacity:0;transition:opacity .25s;z-index:16;display:flex;align-items:center;gap:8px}
 #talkBubble.show{opacity:1}
 #talkBubble img{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none}
 #talkBubble .tb-name{font-weight:700;color:#2e7d32;white-space:nowrap}
@@ -943,12 +943,20 @@ function rotateBubble(){
   bub.innerHTML = (pick.dataset.img? '<img src="' + pick.dataset.img + '" alt="">' : "")
     + '<span id="talkText"><span class="tb-name">' + esc(pick.dataset.name) + '</span>「' + esc(cm) + '」</span>';
   bub.style.left = "50%";
+  bub.style.whiteSpace = "nowrap";
   bub.classList.add("show");
   const tt = document.getElementById("talkText");
+  if(tt){ tt.style.flex = "none"; tt.style.minWidth = "0"; }
   let fs = 13;
   bub.style.fontSize = fs + "px";
-  while(tt && tt.scrollWidth > bub.clientWidth - (pick.dataset.img? 76 : 28) && fs > 9){
+  const avail = bub.clientWidth - (pick.dataset.img? 72 : 28);
+  while(tt && tt.offsetWidth > avail && fs > 10){
     fs -= 0.5; bub.style.fontSize = fs + "px";
+  }
+  if(tt && tt.offsetWidth > avail){
+    bub.style.whiteSpace = "normal";
+    bub.style.fontSize = "11.5px";
+    tt.style.flex = "1 1 auto";
   }
   const br = band.getBoundingClientRect(), cr = pick.getBoundingClientRect();
   const center = cr.left + cr.width / 2 - br.left;
