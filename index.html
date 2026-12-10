@@ -94,7 +94,9 @@ table.grid td.cmt img.thumb{float:left;margin:0 6px 3px 0}
 .emoji-btn{font-size:17px;padding:1px 5px;line-height:1.5}
 .thumb-list-btn{display:inline-block;background:#2e7d32;color:#fff;border:none;border-radius:999px;padding:10px 22px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 #thumbView{position:fixed;inset:0;overflow-y:auto;background:#f7f5ee;z-index:60;padding:14px 14px 30px}
-#thumbGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-width:900px;margin:0 auto}
+#thumbGrid{max-width:900px;margin:0 auto}
+.thumb-group-title{margin:22px 0 8px;padding:6px 12px;background:#2e7d32;color:#fff;border-radius:8px;font-size:16px}
+.thumb-group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .thumb-card{display:block;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.15);text-decoration:none;color:#222;padding-bottom:8px}
 .thumb-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#222}
 .tc-no{font-size:11px;color:#778;margin:6px 8px 0}
@@ -417,7 +419,6 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
     
   </div>
 
-  <div style="text-align:center;margin:10px 0 4px"><button class="thumb-list-btn" id="thumbBtn" style="display:none" onclick="openThumbs()">🎬 サムネイル一覧（アーカイブ全作品）</button></div>
 
   <button class="circle-btn" id="circleBtn" onclick="openForm()">出欠を<br>入力する</button>
 
@@ -465,8 +466,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 </div>
 <div id="viewerBar" style="display:none;max-width:900px;margin:0 auto 10px" class="note"></div>
 <div id="thumbGate" style="display:none;max-width:520px;margin:10px auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.15)">
-<p style="margin:0 0 10px;line-height:1.7">ここは<b>出欠登録をしてくれた方だけ</b>の特別コンテンツです🎬<br>登録した<b>お名前（ニックネーム）</b>と、登録のときにお伝えした<b>パスワード</b>を入れてね！<br><small style="color:#778">（from AI）</small></p>
-<input type="text" id="viewerName" autocomplete="off" placeholder="登録したお名前（ニックネーム）" style="width:100%;font-size:16px;padding:11px;border-radius:8px;border:2px solid #888;box-sizing:border-box;margin-bottom:8px">
+<p style="margin:0 0 10px;line-height:1.7">ここは<b>参加者特別コンテンツ</b>です🎬<br>出欠登録のときにお伝えした<b>パスワード</b>を入れてね！<br><small style="color:#778">（from AI）</small></p>
 <input type="text" id="viewerPass" inputmode="numeric" autocomplete="off" placeholder="パスワード" style="width:100%;font-size:16px;padding:11px;border-radius:8px;border:2px solid #888;box-sizing:border-box" onkeydown="if(event.key==='Enter')submitViewer()">
 <button class="go" onclick="submitViewer()">見る</button>
 <button class="toolbtn" style="display:block;margin:12px auto 0" onclick="askPassword()">パスワードがわからない方はこちら（幹事に連絡）</button>
@@ -1271,7 +1271,7 @@ function showThumbGate(){
   document.getElementById("thumbGate").style.display = "block";
   document.getElementById("thumbGrid").style.display = "none";
   document.getElementById("viewerBar").style.display = "none";
-  setTimeout(()=>{ const i = document.getElementById("viewerName"); if(i) i.focus(); }, 100);
+  setTimeout(()=>{ const i = document.getElementById("viewerPass"); if(i) i.focus(); }, 100);
 }
 function showThumbGrid(){
   document.getElementById("thumbGate").style.display = "none";
@@ -1286,16 +1286,15 @@ function showThumbGrid(){
   else { g.innerHTML = '<p class="note">読み込み中…</p>'; loadThumbs(renderThumbs); }
 }
 async function submitViewer(){
-  const name = document.getElementById("viewerName").value.trim();
   const pass = document.getElementById("viewerPass").value.trim();
   const err = document.getElementById("viewerErr");
-  if(!name || !pass){ err.textContent = "お名前とパスワードの両方を入れてね。"; return; }
+  if(!pass){ err.textContent = "パスワードを入れてね。"; return; }
   err.textContent = "";
-  if(await archiveAuth({name:name, password:pass})){
+  if(await archiveAuth({password:pass})){
     loadThumbs();
     showThumbGrid();
   }else{
-    err.textContent = "お名前かパスワードが違うみたいです。出欠登録したお名前と、登録のときにお伝えしたパスワードを入れてね。わからなければ、下のボタンで幹事に聞いてください。";
+    err.textContent = "パスワードが違うみたいです。出欠登録のときにお伝えしたパスワードを入れてね。わからなければ、下のボタンで幹事に聞いてください。";
   }
 }
 function askPassword(){
@@ -1329,17 +1328,32 @@ function closeThumbs(){
   document.getElementById("thumbView").style.display = "none";
   document.body.style.overflow = "";
 }
-function renderThumbs(){
-  const g = document.getElementById("thumbGrid"); if(!g || !window.ZKE_THUMBS) return;
-  g.innerHTML = window.ZKE_THUMBS.map(w =>
-    '<div class="thumb-card" style="cursor:pointer" onclick="openGoArchive(\'' + w.id + '\', this)">'
+const THUMB_GROUPS = [
+  ["1", "Facebookグループ内の動画・写真"],
+  ["2", "YouTube"],
+  ["3", "8ミリ「現る」シリーズ"],
+  ["4", "2024年度 現役生作品"],
+  ["5", "記録のみ（関西学生映画祭など）"],
+  ["6", "高久保浩ムービー集"]
+];
+function thumbCard(w){
+  return '<div class="thumb-card" style="cursor:pointer" onclick="openGoArchive(\'' + w.id + '\', this)">'
     + '<img loading="lazy" src="' + w.img + '" alt="">'
     + '<div class="tc-no">No.' + esc(w.no) + (w.y && w.y !== "―"? "　" + esc(w.y) : "") + (w.len && w.len !== "―"? "　" + esc(w.len) : "") + '</div>'
     + '<div class="tc-title">' + esc(w.t) + '</div>'
     + (w.c? '<div class="tc-credit">' + esc(w.c) + '</div>' : "")
     + (w.note? '<div class="tc-note">' + esc(w.note) + '</div>' : "")
     + '<div class="tc-btns"><span class="tc-btn arc">アーカイブで視聴</span></div>'
-    + '</div>').join("");
+    + '</div>';
+}
+function renderThumbs(){
+  const g = document.getElementById("thumbGrid"); if(!g || !window.ZKE_THUMBS) return;
+  g.innerHTML = THUMB_GROUPS.map(([key, label]) => {
+    const works = window.ZKE_THUMBS.filter(w => w.id.split("-")[1] === key);
+    if(!works.length) return "";
+    return '<h3 class="thumb-group-title">' + esc(label) + '（' + works.length + '作品）</h3>'
+      + '<div class="thumb-group-grid">' + works.map(thumbCard).join("") + '</div>';
+  }).join("");
 }
 function comboChartSvg(title, labels, counts, barColor, lineColor){
   const W = 680, H = 240, padL = 44, padR = 44, padT = 28, padB = 30;
