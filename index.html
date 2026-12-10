@@ -1453,20 +1453,48 @@ function fmtColor(c){ document.execCommand("foreColor",false,c);}
 function fmtHilite(c){ document.execCommand("hiliteColor",false,c);}
 function fmtSize(s){ document.execCommand("fontSize",false,s);}
 function fmtStandard(){
-  const ed = document.getElementById("editor"); ed.focus();
+  const ed = document.getElementById("editor");
   const sel = window.getSelection();
+  const saved = sel.rangeCount? sel.getRangeAt(0).cloneRange() : null;
+  ed.focus();
+  if(saved && !saved.collapsed && (!sel.rangeCount || sel.getRangeAt(0).collapsed)){
+    sel.removeAllRanges(); sel.addRange(saved);
+  }
   if(!sel.rangeCount) return;
   const range = sel.getRangeAt(0);
-  if(range.collapsed){ document.execCommand("removeFormat"); return; }
+  if(range.collapsed){
+    document.execCommand("removeFormat");
+    document.execCommand("fontSize", false, "3");
+    document.execCommand("foreColor", false, "#222222");
+    document.execCommand("hiliteColor", false, "transparent");
+    return;
+  }
   const text = range.toString();
   range.deleteContents();
-  const frag = document.createDocumentFragment();
+  const span = document.createElement("span");
   const lines = text.split("\n");
   lines.forEach((line, idx)=>{
-    frag.appendChild(document.createTextNode(line));
-    if(idx < lines.length - 1) frag.appendChild(document.createElement("br"));
+    span.appendChild(document.createTextNode(line));
+    if(idx < lines.length - 1) span.appendChild(document.createElement("br"));
   });
-  range.insertNode(frag);
+  range.insertNode(span);
+  let child = span;
+  while(child.parentNode && child.parentNode !== ed){
+    const parent = child.parentNode;
+    if(/^(DIV|P|LI|TD|TH|BLOCKQUOTE|H[1-6]|UL|OL|TABLE|TR)$/.test(parent.tagName)) break;
+    const after = parent.cloneNode(false);
+    let sib = child.nextSibling;
+    while(sib){ const nxt = sib.nextSibling; after.appendChild(sib); sib = nxt; }
+    if(after.childNodes.length) parent.parentNode.insertBefore(after, parent.nextSibling);
+    parent.parentNode.insertBefore(child, parent.nextSibling);
+    if(!parent.childNodes.length) parent.remove();
+  }
+  const parent = span.parentNode;
+  while(span.firstChild) parent.insertBefore(span.firstChild, span);
+  span.remove();
+  ed.querySelectorAll("font,b,strong,i,em,u,s,strike,span,a,sub,sup,small,big").forEach(el=>{
+    if(!el.textContent && !el.querySelector("img,br")) el.remove();
+  });
   sel.removeAllRanges();
 }
 function insertEmoji(e){ document.getElementById("editor").focus(); document.execCommand("insertText", false, e); }
