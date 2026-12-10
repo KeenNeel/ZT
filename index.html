@@ -173,7 +173,9 @@ footer{background:#333;color:#ccc;text-align:center;padding:18px 10px;font-size:
 #adminView th,#adminView td{border:1px solid #bbb;padding:4px 6px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #adminView .card{background:#1d1d1d;border:1px solid #333;border-radius:12px;padding:16px;margin-top:16px;overflow-x:auto}
 #editor{background:#fff;color:#111;min-height:220px;border-radius:8px;padding:12px;line-height:1.8}
-#editor img{max-width:100%}
+#editor img{max-width:100%;height:auto;cursor:pointer}
+#editor img.img-sel{outline:3px solid #2e7d32;outline-offset:2px}
+#infoBody img{max-width:100%;height:auto}
 .toolbtn{padding:7px 10px;margin:0 4px 8px 0;border-radius:8px;border:1px solid #888;background:#2a2a2a;color:#fff;cursor:pointer}
 .stat{display:inline-block;background:#262626;border-radius:10px;padding:10px 14px;margin:0 8px 8px 0;font-size:14px}
 .stat b{font-size:20px;color:#ffb27a}
@@ -506,6 +508,14 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <button class="toolbtn" onclick="fmtStandard()">標準に戻す</button>
 <button class="toolbtn" onclick="document.getElementById('imgFile').click()">画像を挿入</button>
 <input type="file" id="imgFile" accept="image/*" style="display:none" onchange="insertImageFile(this)">
+<br>
+<span class="fmt-label">画像サイズ</span>
+<button class="toolbtn" onclick="fmtImgSize(25)">小 25%</button>
+<button class="toolbtn" onclick="fmtImgSize(50)">中 50%</button>
+<button class="toolbtn" onclick="fmtImgSize(75)">大 75%</button>
+<button class="toolbtn" onclick="fmtImgSize(100)">特大 100%</button>
+<button class="toolbtn" onclick="fmtImgSize(0)">原寸</button>
+<span style="font-size:12px;color:#789">（画像をクリックして選んでから押す）</span>
 <br>
 <span class="fmt-label">文字色</span>
 <button class="toolbtn" style="color:#c00000" onclick="fmtColor('#c00000')">赤</button>
@@ -1634,11 +1644,28 @@ function fmtStandard(){
 function insertEmoji(e){ document.getElementById("editor").focus(); document.execCommand("insertText", false, e); }
 function fmtLink(){ const url = prompt("リンク先URLを入れてください（https://...）"); if(url) document.execCommand("createLink", false, url); }
 document.querySelectorAll("#fmtBar button").forEach(b=>b.addEventListener("mousedown", e=>e.preventDefault()));
+let selectedImg = null;
+function selectImg(img){
+  document.querySelectorAll("#editor img.img-sel").forEach(i=>i.classList.remove("img-sel"));
+  selectedImg = img || null;
+  if(selectedImg) selectedImg.classList.add("img-sel");
+}
+function fmtImgSize(pct){
+  if(!selectedImg || !document.getElementById("editor").contains(selectedImg)){
+    alert("サイズを変えたい画像をクリックして選んでください");
+    return;
+  }
+  selectedImg.style.width = pct? pct + "%" : "";
+  selectedImg.style.height = "auto";
+}
+document.getElementById("editor").addEventListener("click", e=>{
+  selectImg(e.target.tagName === "IMG"? e.target : null);
+});
 function insertResizedImage(dataUrl){
 const img=new Image(); img.onload=()=>{ const max=800; const sc=Math.min(1, max/img.width);
 const cv=document.createElement("canvas"); cv.width=img.width*sc; cv.height=img.height*sc;
 cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-document.execCommand("insertImage",false,cv.toDataURL("image/jpeg",0.85));};
+document.execCommand("insertImage",false,cv.toDataURL("image/jpeg",0.85));const imgs=document.querySelectorAll("#editor img"); if(imgs.length) selectImg(imgs[imgs.length-1]);};
 img.src=dataUrl;
 }
 function insertImageFile(input){ const f=input.files[0]; if(!f) return;
@@ -1652,6 +1679,7 @@ if(document.getElementById("formCard").style.display==="none") return;
 rd.onload=()=>processEntryImage(rd.result); rd.readAsDataURL(item.getAsFile());
 });
 async function saveAnnouncement(){
+document.querySelectorAll("#editor img.img-sel").forEach(i=>i.classList.remove("img-sel")); selectedImg=null;
 const html=document.getElementById("editor").innerHTML;
 const r=await postData({action:"save_announcement", admin_password:adminPass, html});
 if(r && r.ok===false){ alert("保存できませんでした（"+r.error+"）"); return;}
