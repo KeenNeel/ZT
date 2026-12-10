@@ -428,6 +428,13 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <h2 style="margin:6px 0 4px">サムネイル一覧</h2>
 <p class="note" style="margin:0 0 12px">大同窓会 東京編の参加者向け特別コンテンツです。全関映 過去映画アーカイブの全作品を上映・閲覧できます。「アーカイブ」はアーカイブサイトの作品ページ、「▶ 本編」は動画そのもの（Facebook／YouTube等）が開きます。<br>アーカイブを初めて開くときはパスワード <b>8888</b> を入力してください。</p>
 </div>
+<div id="viewerBar" style="display:none;max-width:900px;margin:0 auto 10px" class="note"></div>
+<div id="thumbGate" style="display:none;max-width:520px;margin:10px auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.15)">
+<p style="margin:0 0 10px;line-height:1.7">ここは<b>参加者特別コンテンツ</b>です。<br>アーカイブと本編へのリンクは、大同窓会 東京編の参加者だけが見られます。<br>見る前に、出欠を登録した<b>名前かニックネーム</b>を入力してください。参加者かどうか、こちらで確認します。<br><small style="color:#778">（from AI）</small></p>
+<input type="text" id="viewerName" placeholder="例：新田" style="width:100%;font-size:16px;padding:11px;border-radius:8px;border:2px solid #888;box-sizing:border-box" onkeydown="if(event.key==='Enter')submitViewer()">
+<button class="go" onclick="submitViewer()">確認して見る</button>
+<p id="viewerErr" style="color:#c0392b;font-weight:700;margin:8px 0 0;line-height:1.6"></p>
+</div>
 <div id="thumbGrid"></div>
 <div style="text-align:center;margin-top:16px"><button class="toolbtn" onclick="closeThumbs()">← 戻る</button></div>
 </div>
@@ -1126,11 +1133,67 @@ function showFrame(){
   requestAnimationFrame(()=>{ next.classList.add("show"); cur.classList.remove("show"); });
   fsFlip = !fsFlip;
 }
+const VIEWER_ALIASES = { "ニッタン": "新田", "にったん": "新田" };
+function normName(s){ return String(s || "").replace(/[\s　]/g, "").toLowerCase(); }
+function isParticipant(input){
+  let q = normName(input);
+  if(VIEWER_ALIASES[q]) q = normName(VIEWER_ALIASES[q]);
+  if(q.length < 2) return null;
+  const names = (allData || []).map(e=>e.name).filter(Boolean);
+  for(const n of names){ if(normName(n) === q) return n; }
+  for(const n of names){
+    const nn = normName(n);
+    const parts = String(n).split(/[\s　]+/).map(normName).filter(Boolean);
+    if(parts.includes(q)) return n;
+    if(nn.includes(q) || q.includes(nn)) return n;
+  }
+  return null;
+}
 function openThumbs(){
   document.getElementById("thumbView").style.display = "block";
   document.body.style.overflow = "hidden";
+  let saved = null;
+  try{ saved = localStorage.getItem("zke_viewer"); }catch(e){}
+  if(saved) showThumbGrid(saved);
+  else showThumbGate();
+}
+function showThumbGate(){
+  document.getElementById("thumbGate").style.display = "block";
+  document.getElementById("thumbGrid").style.display = "none";
+  document.getElementById("viewerBar").style.display = "none";
+  setTimeout(()=>{ const i = document.getElementById("viewerName"); if(i) i.focus(); }, 100);
+}
+function showThumbGrid(name){
+  document.getElementById("thumbGate").style.display = "none";
+  const g = document.getElementById("thumbGrid");
+  g.style.display = "grid";
+  const bar = document.getElementById("viewerBar");
+  bar.style.display = "block";
+  bar.innerHTML = esc(name) + ' さん、ようこそ。 <button class="toolbtn" onclick="resetViewer()">名前を変更</button>';
   if(window.ZKE_THUMBS) renderThumbs();
-  else { document.getElementById("thumbGrid").innerHTML = '<p class="note">読み込み中…</p>'; loadThumbs(renderThumbs); }
+  else { g.innerHTML = '<p class="note">読み込み中…</p>'; loadThumbs(renderThumbs); }
+}
+function submitViewer(){
+  const input = document.getElementById("viewerName").value;
+  const err = document.getElementById("viewerErr");
+  if(!allData || !allData.length){
+    err.textContent = "参加者リストを読み込んでいます。少し待ってから、もう一度押してください。";
+    loadAll(true);
+    return;
+  }
+  const hit = isParticipant(input);
+  if(!hit){
+    err.textContent = "参加者リストに見つかりませんでした。出欠を登録した名前（姓だけでも大丈夫です）かニックネームで入力してください。まだ出欠を登録していない方は、先に出欠入力をお願いします。";
+    return;
+  }
+  err.textContent = "";
+  try{ localStorage.setItem("zke_viewer", hit); }catch(e){}
+  myIp().then(ip=>postData({action:"access", ip, ua:navigator.userAgent, device:deviceType(), name:hit, detail:"サムネイル一覧"}, {quiet:true}));
+  showThumbGrid(hit);
+}
+function resetViewer(){
+  try{ localStorage.removeItem("zke_viewer"); }catch(e){}
+  showThumbGate();
 }
 function closeThumbs(){
   document.getElementById("thumbView").style.display = "none";
