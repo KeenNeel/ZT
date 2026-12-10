@@ -1841,12 +1841,9 @@ function renderUpdates(){
   if(!updatesItems){
     items = (allData || []).map(e => ({ts: new Date(e.created_at).getTime(), kind: "create", name: e.name})).filter(x => x.ts);
   }
-  (allData || []).forEach(e => {
-    const c = new Date(e.created_at).getTime(), u = new Date(e.updated_at).getTime();
-    if(u && c && u - c > 60000) items.push({ts: u, kind: "update", name: e.name});
-  });
+  items = items.filter(it => it.kind === "create" || it.kind === "update");
   items.sort((a, b) => b.ts - a.ts);
-  items = items.slice(0, 5);
+  items = items.slice(0, 7);
   if(!items.length){ box.style.display = "none"; return; }
   document.getElementById("updatesList").innerHTML = items.map(it => {
     let body = "";
