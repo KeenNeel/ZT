@@ -1260,6 +1260,10 @@ async function archiveAuth(payload){
     refreshThumbBtn();
     return true;
   }
+  window._archiveAuthError = (r && r.error) || "";
+  if(payload.token){
+    try{ localStorage.removeItem("zke_archive_token"); }catch(e){}
+  }
   return false;
 }
 let screenFreezeTimer = null;
@@ -1320,7 +1324,9 @@ async function submitViewer(){
     loadThumbs();
     showThumbGrid();
   }else{
-    err.textContent = "パスワードが違うみたいです。出欠登録のときにお伝えしたパスワードを入れてね。わからなければ、下のボタンで幹事に聞いてください。";
+    err.textContent = window._archiveAuthError === "throttled"
+      ? "短い時間に何回も試したので、少しの間お休みしています。しばらく待ってから、もう一度入れてね。"
+      : "パスワードが違うみたいです。出欠登録のときにお伝えしたパスワードを入れてね。わからなければ、下のボタンで幹事に聞いてください。";
   }
 }
 function askPassword(){
