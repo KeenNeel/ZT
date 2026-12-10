@@ -426,7 +426,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <button class="toolbtn" onclick="closeThumbs()">← 戻る</button>
 <div style="display:inline-block;background:#c62828;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 12px;margin-top:8px">参加者特別コンテンツ</div>
 <h2 style="margin:6px 0 4px">サムネイル一覧</h2>
-<p class="note" style="margin:0 0 12px">大同窓会 東京編の参加者向け特別コンテンツです。全関映 過去映画アーカイブの全作品を上映・閲覧できます。「アーカイブ」はアーカイブサイトの作品ページ、「▶ 本編」は動画そのもの（Facebook／YouTube等）が開きます。<br>アーカイブを初めて開くときはパスワード <b>8888</b> を入力してください。</p>
+<p class="note" style="margin:0 0 12px">大同窓会 東京編の参加者向け特別コンテンツです。作品を押すと全関映アーカイブへ移動します。<br>アーカイブを初めて開くときはパスワード <b>8888</b> を入力してください。</p>
 </div>
 <div id="viewerBar" style="display:none;max-width:900px;margin:0 auto 10px" class="note"></div>
 <div id="thumbGate" style="display:none;max-width:520px;margin:10px auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.15)">
@@ -437,6 +437,15 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 </div>
 <div id="thumbGrid"></div>
 <div style="text-align:center;margin-top:16px"><button class="toolbtn" onclick="closeThumbs()">← 戻る</button></div>
+</div>
+
+<div id="goArchiveModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:70;align-items:center;justify-content:center;padding:18px">
+<div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35)">
+<p id="goArchiveTitle" style="margin:0 0 8px;font-weight:700"></p>
+<p style="margin:0 0 16px;line-height:1.7">全関映アーカイブに移動します。<br>アーカイブ先でもう一度、作品のサムネイルか名前をクリックして視聴してください。</p>
+<a id="goArchiveLink" class="go" style="display:block;text-decoration:none;box-sizing:border-box" href="#" target="_blank" rel="noopener" onclick="closeGoArchive()">アーカイブへ移動する</a>
+<button class="toolbtn" style="margin-top:10px" onclick="closeGoArchive()">やめる</button>
+</div>
 </div>
 
 <!-- ===== 管理者画面 ===== -->
@@ -1195,6 +1204,15 @@ function resetViewer(){
   try{ localStorage.removeItem("zke_viewer"); }catch(e){}
   showThumbGate();
 }
+function openGoArchive(id, card){
+  const t = card? card.querySelector(".tc-title") : null;
+  document.getElementById("goArchiveTitle").textContent = t? t.textContent : "";
+  document.getElementById("goArchiveLink").href = "https://keenneel.github.io/Z/#" + id;
+  document.getElementById("goArchiveModal").style.display = "flex";
+}
+function closeGoArchive(){
+  document.getElementById("goArchiveModal").style.display = "none";
+}
 function closeThumbs(){
   document.getElementById("thumbView").style.display = "none";
   document.body.style.overflow = "";
@@ -1202,16 +1220,14 @@ function closeThumbs(){
 function renderThumbs(){
   const g = document.getElementById("thumbGrid"); if(!g || !window.ZKE_THUMBS) return;
   g.innerHTML = window.ZKE_THUMBS.map(w =>
-    '<div class="thumb-card">'
+    '<div class="thumb-card" style="cursor:pointer" onclick="openGoArchive(\'' + w.id + '\', this)">'
     + '<img loading="lazy" src="' + w.img + '" alt="">'
     + '<div class="tc-no">No.' + esc(w.no) + (w.y && w.y !== "―"? "　" + esc(w.y) : "") + (w.len && w.len !== "―"? "　" + esc(w.len) : "") + '</div>'
     + '<div class="tc-title">' + esc(w.t) + '</div>'
     + (w.c? '<div class="tc-credit">' + esc(w.c) + '</div>' : "")
     + (w.note? '<div class="tc-note">' + esc(w.note) + '</div>' : "")
-    + '<div class="tc-btns">'
-    + '<a class="tc-btn arc" href="https://keenneel.github.io/Z/#' + w.id + '" target="_blank" rel="noopener">アーカイブ</a>'
-    + (w.url? '<a class="tc-btn play" href="' + esc(w.url) + '" target="_blank" rel="noopener">▶ 本編</a>' : '<span class="tc-btn off">限定公開</span>')
-    + '</div></div>').join("");
+    + '<div class="tc-btns"><span class="tc-btn arc">アーカイブで視聴</span></div>'
+    + '</div>').join("");
 }
 function comboChartSvg(title, labels, counts, barColor, lineColor){
   const W = 680, H = 240, padL = 44, padR = 44, padT = 28, padB = 30;
