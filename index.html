@@ -127,7 +127,11 @@ table.grid th.preview-h{background:#fff3e0;color:#e65100}
 #partyScene{background:linear-gradient(#fffdf5,#ffefd2);border:1px solid #ecd9a8;border-radius:10px;padding:12px 6px 0;margin-top:16px;overflow:hidden}
 
 #partyCast{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:0 2px;min-height:104px;padding-top:4px}
-.char{width:66px;text-align:center;animation:bob 2.6s ease-in-out infinite alternate;transform-origin:50% 100%}
+.char{width:66px;text-align:center;animation:bob 2.6s ease-in-out infinite alternate;transform-origin:50% 100%;position:relative}
+.char .bubble{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) scale(.8);width:max-content;max-width:170px;background:#fff;border:2px solid #2e7d32;border-radius:12px;padding:6px 10px;font-size:12px;line-height:1.5;color:#333;text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:30;word-break:break-word}
+.char .bubble::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:7px solid transparent;border-top-color:#2e7d32;border-bottom:none}
+.char .bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+.char.talking{z-index:31}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3.5px)}}
 .char .label{font-size:10.5px;font-weight:700;line-height:1.25;color:#222;white-space:nowrap}
 .char .label .mini{display:flex;justify-content:center;gap:1px;margin-top:1px}
@@ -885,11 +889,33 @@ function renderParty(list){
     const mini = e.marks.map(m=>{ const mm = MARKS.find(x=>x.sym===m); return mm? '<img src="'+mm.img+'" alt="'+m+'">' : '<span style="width:11px;display:inline-block;color:#bbb">―</span>'; }).join("");
     const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
     d.innerHTML = '<div class="label" translate="no">'+nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used);
+    if(e.comment && String(e.comment).trim()){
+      const b = document.createElement("div"); b.className = "bubble";
+      const cm = String(e.comment).trim();
+      b.textContent = cm.length > 60? cm.slice(0, 60) + "…" : cm;
+      d.appendChild(b);
+    }
     if(!e.preview){ d.classList.add("own"); d.onclick = ()=>startEdit(e.id); }
     d.title = (e.name||"") + "：" + e.marks.map((m,j)=>SLOTS[j].short+" "+(m||"―")).join(" / ");
     cast.appendChild(d);
   });
 }
+let bubbleTimer = null, lastBubbleChar = null;
+function rotateBubble(){
+  const scene = document.getElementById("partyScene");
+  if(!scene || scene.style.display === "none") return;
+  const chars = Array.from(document.querySelectorAll("#partyCast .char .bubble")).map(b=>b.parentElement);
+  if(!chars.length) return;
+  let pick = chars[Math.floor(Math.random() * chars.length)];
+  if(chars.length > 1 && pick === lastBubbleChar) pick = chars[(chars.indexOf(pick) + 1) % chars.length];
+  lastBubbleChar = pick;
+  document.querySelectorAll("#partyCast .bubble.show").forEach(b=>{ b.classList.remove("show"); b.parentElement.classList.remove("talking"); });
+  const bub = pick.querySelector(".bubble");
+  pick.classList.add("talking");
+  bub.classList.add("show");
+  setTimeout(()=>{ bub.classList.remove("show"); pick.classList.remove("talking"); }, 3200);
+}
+if(!bubbleTimer){ bubbleTimer = setInterval(rotateBubble, 3800); setTimeout(rotateBubble, 1200); }
 function toggleParty(){ const on = document.getElementById("partyToggle").checked;
   document.getElementById("partyScene").style.display = on? "block":"none"; }
 let formOpened = false;
