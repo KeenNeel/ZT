@@ -1799,14 +1799,7 @@ function showGreeting(){
   g.style.display = "block";
 }
 /* ---------- 更新情報 (3時間ごとに更新、24:00-5:00は更新なし) ---------- */
-const PAGE_UPDATES = [
-  {ts: Date.parse("2026-12-11T05:48:00+09:00"), text: "ページ更新：案内文に点滅・回転などの動き装飾を追加"},
-  {ts: Date.parse("2026-12-11T05:41:00+09:00"), text: "ページ更新：更新情報を載せました"},
-  {ts: Date.parse("2026-12-11T05:37:00+09:00"), text: "ページ更新：参加者特別コンテンツを出欠登録者限定にしました"},
-  {ts: Date.parse("2026-12-11T05:30:00+09:00"), text: "ページ更新：案内文の装飾リセットを直しました"},
-  {ts: Date.parse("2026-12-11T05:26:00+09:00"), text: "ページ更新：出欠表のスクロールバーを上下に付けました"},
-  {ts: Date.parse("2026-12-11T04:56:00+09:00"), text: "ページ更新：上映スクリーンがアーカイブ全83作品になりました"}
-];
+
 const COUNTRY_JP = {"United States":"アメリカ","South Korea":"韓国","China":"中国","Taiwan":"台湾","Thailand":"タイ","Vietnam":"ベトナム","Philippines":"フィリピン","Singapore":"シンガポール","Australia":"オーストラリア","United Kingdom":"イギリス","France":"フランス","Germany":"ドイツ","Canada":"カナダ","Brazil":"ブラジル","India":"インド","Indonesia":"インドネシア","Malaysia":"マレーシア","Hong Kong":"香港","Netherlands":"オランダ","Spain":"スペイン","Italy":"イタリア"};
 let updatesItems = null, updatesFetchedAt = 0;
 function fmtJst(ts){
@@ -1820,15 +1813,19 @@ function renderUpdates(){
   if(!updatesItems){
     items = (allData || []).map(e => ({ts: new Date(e.created_at).getTime(), kind: "create", name: e.name})).filter(x => x.ts);
   }
-  PAGE_UPDATES.forEach(u => items.push({ts: u.ts, kind: "page", text: u.text}));
+  (allData || []).forEach(e => {
+    const c = new Date(e.created_at).getTime(), u = new Date(e.updated_at).getTime();
+    if(u && c && u - c > 60000) items.push({ts: u, kind: "update", name: e.name});
+  });
   items.sort((a, b) => b.ts - a.ts);
-  items = items.slice(0, 6);
+  items = items.slice(0, 5);
   if(!items.length){ box.style.display = "none"; return; }
   document.getElementById("updatesList").innerHTML = items.map(it => {
     let body = "";
     if(it.kind === "create") body = "🎉 " + esc(it.name) + "さんが新規登録";
     else if(it.kind === "overseas") body = "🌏 " + esc(COUNTRY_JP[it.country] || it.country) + "からアクセス";
-    else body = "🔧 " + esc(it.text);
+    else if(it.kind === "update") body = "✏️ " + esc(it.name) + "さんが出欠を変更";
+    else body = "";
     return "<li><time>" + fmtJst(it.ts) + "</time>" + body + "</li>";
   }).join("");
   document.getElementById("updatesAsOf").textContent = updatesFetchedAt? fmtJst(updatesFetchedAt) + "時点・3時間ごとに更新" : "3時間ごとに更新";
