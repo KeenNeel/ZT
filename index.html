@@ -127,9 +127,9 @@ table.grid th.preview-h{background:#fff3e0;color:#e65100}
 #partyScene{background:linear-gradient(#fffdf5,#ffefd2);border:1px solid #ecd9a8;border-radius:10px;padding:12px 6px 0;margin-top:16px;overflow:hidden}
 
 #partyCast{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 2px;min-height:104px;padding:4px 2px 12px}
-#talkBand{position:relative;height:112px;margin:2px 0 0}
+#talkBand{position:relative;height:136px;margin:2px 0 0}
 #talkLine{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:15}
-#talkBubble{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:97%;height:68px;overflow:hidden;white-space:nowrap;justify-content:center;background:#fff;border:2px solid #2e7d32;border-radius:14px;padding:6px 12px;font-size:13px;line-height:1.45;color:#333;box-shadow:0 3px 10px rgba(0,0,0,.16);opacity:0;transition:opacity .25s;z-index:16;display:flex;align-items:center;gap:8px}
+#talkBubble{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:97%;height:auto;min-height:54px;max-height:122px;overflow:hidden;white-space:nowrap;justify-content:center;background:#fff;border:2px solid #2e7d32;border-radius:14px;padding:6px 12px;font-size:13px;line-height:1.45;color:#333;box-shadow:0 3px 10px rgba(0,0,0,.16);opacity:0;transition:opacity .25s;z-index:16;display:flex;align-items:center;gap:8px}
 #talkBubble.show{opacity:1}
 #talkBubble img{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none}
 #talkBubble .tb-name{font-weight:700;color:#2e7d32;white-space:nowrap}
@@ -979,17 +979,17 @@ function rotateBubble(){
   if(tt && tt.offsetWidth > avail){
     bub.style.whiteSpace = "normal";
     tt.style.flex = "1 1 auto";
-    tt.style.overflow = "hidden";
-    let wfs = 12;
+    tt.style.overflow = "visible";
+    let wfs = 11.5;
     bub.style.fontSize = wfs + "px";
-    while(tt.scrollHeight > bub.clientHeight - 10 && wfs > 9){
+    while(tt.scrollHeight > 110 && wfs > 9.5){
       wfs -= 0.5; bub.style.fontSize = wfs + "px";
     }
   }
   const br = band.getBoundingClientRect(), cr = pick.getBoundingClientRect();
   const center = cr.left + cr.width / 2 - br.left;
   if(line){
-    const x1 = Math.min(Math.max(center, br.width * 0.08), br.width * 0.92), y1 = 72, x2 = center, y2 = cr.top - br.top - 7;
+    const x1 = Math.min(Math.max(center, br.width * 0.08), br.width * 0.92), y1 = bub.offsetTop + bub.offsetHeight + 2, x2 = center, y2 = cr.top - br.top - 7;
     line.setAttribute("viewBox", "0 0 " + br.width + " " + br.height);
     line.innerHTML = '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#2e7d32" stroke-width="1" stroke-dasharray="3 3"/>'
       + '<circle cx="' + x2 + '" cy="' + y2 + '" r="2" fill="#2e7d32"/>';
