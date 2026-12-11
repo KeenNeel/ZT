@@ -753,7 +753,7 @@ function renderAll(){
   }
   const rc = document.getElementById("respCount"); if(rc) rc.textContent = "回答者 " + allData.length + "名";
   const t = document.getElementById("tally");
-  const personHead = e=>'<th translate="no" class="person-h'+(e.preview?" preview-h":"")+'" '+(e.preview? '' : 'onclick="startEdit(\''+e.id+'\')" title="クリックで変更・削除"')+'>'+(e.preview? "入力中" : esc(e.name) + (e.saved? '<span class="svtag">入力済</span>' : ""))+'</th>';
+  const personHead = e=>'<th translate="no" class="person-h'+(e.preview?" preview-h":"")+'" '+(e.preview? '' : 'onclick="startEdit(\''+e.id+'\')" title="クリックで変更・削除"')+'>'+(e.preview? "入力中" : esc(e.name) + (e.saved && document.getElementById("formCard").style.display !== "none"? '<span class="svtag">入力済</span>' : ""))+'</th>';
   if(orient === "h"){
     /* 横表示：行=日程、列=回答者（本家形式） */
     let h = '<table class="grid"><tr><th class="slotname">日程</th>'
@@ -1180,7 +1180,7 @@ function formAlert(msg){ const el = document.getElementById("formError"); if(el)
 function clearFormError(){ const el = document.getElementById("formError"); if(el){ el.style.display = "none"; el.textContent = ""; } }
 async function submitForm(){
 const e=currentEntry(); e.email = (document.getElementById("email").value || "").trim();
-localStorage.setItem("zke_my_name", e.name); if(e.email) localStorage.setItem("zke_my_email", e.email);
+if(e.name && (!localStorage.getItem("zke_my_name") || normalizeName(localStorage.getItem("zke_my_name")) === normalizeName(e.name))){ localStorage.setItem("zke_my_name", e.name); if(e.email) localStorage.setItem("zke_my_email", e.email); }
 if(!e.name){ formAlert("お名前を入れてください"); return;}
 if(e.marks.some(m=>!m)){ formAlert("4つの項目すべてで ○×△ のどれかを押してください"); return;}
 const dupE = dupNameEntry(e.name, editing? editing.id : null);
@@ -1935,7 +1935,7 @@ function dupNameEntry(name, excludeId){
   const t = normalizeName(name); if(!t) return null;
   return allData.find(x=> x.id !== excludeId && normalizeName(x.name) === t) || null;
 }
-function myEntry(){ return allData.find(e=>myTokens[e.id]); }
+function myEntry(){ const nm = normalizeName(localStorage.getItem("zke_my_name")||""); return allData.find(e=>myTokens[e.id] && normalizeName(e.name)===nm) || allData.find(e=>myTokens[e.id]); }
 function recognizedEntry(){
   const own = myEntry(); if(own) return own;
   const nm = localStorage.getItem("zke_my_name");
