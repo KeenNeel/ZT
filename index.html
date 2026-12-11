@@ -908,8 +908,11 @@ function renderParty(list){
     const mini = e.marks.map(m=>{ const mm = MARKS.find(x=>x.sym===m); return mm? '<img src="'+mm.img+'" alt="'+m+'">' : '<span style="width:11px;display:inline-block;color:#bbb">―</span>'; }).join("");
     const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
     d.innerHTML = '<div class="label" translate="no">'+nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used);
-    if(e.comment && String(e.comment).trim()){
-      d.dataset.comment = String(e.comment).trim();
+    if(!e.preview){
+      const FALLBACK_LINES = ["よろしくお願いします！", "楽しみにしています！", "当日よろしくね！", "参加予定です！"];
+      d.dataset.comment = (e.comment && String(e.comment).trim())
+        ? String(e.comment).trim()
+        : FALLBACK_LINES[Math.abs(hashStr(e.name || "")) % FALLBACK_LINES.length];
       d.dataset.name = e.name || "";
       if(e.image_thumb) d.dataset.img = e.image_thumb;
     }
@@ -927,7 +930,7 @@ function rotateBubble(){
   const line = document.getElementById("talkLine");
   if(!scene || !band || !bub || scene.style.display === "none") return;
   const chars = Array.from(document.querySelectorAll("#partyCast .char[data-comment]"));
-  if(!chars.length){ bub.classList.remove("show"); if(line) line.innerHTML = ""; return; }
+  if(!chars.length){ bub.classList.remove("show"); if(line) line.innerHTML = ""; setTimeout(rotateBubble, 900); return; }
   const names = chars.map(c=>c.dataset.name);
   if(talkPos >= talkDeck.length || talkDeck.some(n=>names.indexOf(n) < 0) || names.some(n=>talkDeck.indexOf(n) < 0)){
     const lastName = talkDeck[talkDeck.length - 1];
