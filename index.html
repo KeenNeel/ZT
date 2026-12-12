@@ -206,7 +206,7 @@ footer{background:#333;color:#ccc;text-align:center;padding:18px 10px;font-size:
 .updates{margin:10px 0 4px;background:#f4faf0;border:1px solid #cfe3c2;border-radius:10px;padding:8px 12px}
 .updates-head{font-weight:700;color:#2e7d32;font-size:14px}
 .updates-head small{color:#789;font-weight:400;font-size:11px;margin-left:6px}
-.updates ul{margin:4px 0 2px;padding-left:2px;list-style:none;font-size:13px;line-height:1.75;color:#333}
+.updates ul{margin:4px 0 2px;padding-left:2px;padding-right:6px;list-style:none;font-size:13px;line-height:1.75;color:#333;max-height:180px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .updates li time{color:#789;font-size:12px;margin-right:6px;white-space:nowrap}
 .fx-blink,.fx-glow,.fx-shake,.fx-bounce,.fx-spin,.fx-swing,.fx-rainbow,.fx-zoom{display:inline-block}
 .fx-blink{animation:fxBlink 1.1s ease-in-out infinite}
@@ -448,6 +448,11 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 #partyCast.t3 .char.female svg.pchar{width:40px}
 .char.female .label{color:#c2185b;text-shadow:0 0 6px rgba(255,170,205,.95)}
 .av-preview svg.pchar.female{filter:drop-shadow(0 0 8px rgba(255,150,190,.85))}
+/* v115: 参加NGっぽい人（×が○＋△より多い）はキャラを白黒に。名前・○×△はカラーのまま */
+.char.ng svg.pchar,.char.female.ng svg.pchar{filter:grayscale(1) contrast(1.05)}
+.char.female.ng .label{text-shadow:none}
+.av-preview svg.pchar.ng,.av-preview svg.pchar.female.ng{filter:grayscale(1) contrast(1.05)}
+#talkBubble img.ng{filter:grayscale(1) contrast(1.05)}
 .pchar .spark{transform-box:fill-box;transform-origin:center;animation:sparkTw 1.6s ease-in-out infinite}
 /* v107: 幹事キャラ（バッジ）。動きは v110 で緩やかなおもてなし動作に変更 */
 .char .org-badge{display:inline-block;background:linear-gradient(#ffd94d,#f0a830);color:#6b4400;font-size:9px;font-weight:800;line-height:1.3;padding:0 6px;border-radius:999px;border:1px solid #d98a1f;box-shadow:0 1px 3px rgba(0,0,0,.25);margin-bottom:1px}
@@ -1001,6 +1006,13 @@ function isOrganizerName(name){
   const t = String(name || "").replace(/[\s　]+/g, "");
   return ["高久保", "里田", "古城", "新田"].some(k=>t.indexOf(k) >= 0);
 }
+/* v115: 参加NGっぽい判定: 4セッションで×が○＋△の合計より多い人 */
+function isNgEntry(e){
+  if(!e || !Array.isArray(e.marks)) return false;
+  let x = 0, pos = 0;
+  e.marks.forEach(m=>{ if(m === "×") x++; else if(m === "○" || m === "△") pos++; });
+  return x > pos;
+}
 function isOrganizerEntry(e){
   if(e && e.id){
     if(allOrganizers[e.id] === "1") return true;
@@ -1027,7 +1039,7 @@ function femaleAutoSpec(h, used){
 function autoSpecFor(entry, h, used){
   return isFemaleEntry(entry) ? femaleAutoSpec(h, used) : autoAvatarSpec(h, used);
 }
-function charSVG(h, used, spec, female, organizer){
+function charSVG(h, used, spec, female, organizer, ng){
   const auto = spec ? null : (female ? femaleAutoSpec(h, used) : autoAvatarSpec(h, used));
   const idx = spec || auto.idx;
   const x = spec ? h : auto.x;
@@ -1038,7 +1050,7 @@ function charSVG(h, used, spec, female, organizer){
   const ac = ACC_COLORS[(x >>> 13) % 6];
   const hood = (acc === 10 || acc === 11 || acc === 13);
   let g = "";
-  if(female) g += '<ellipse cx="30" cy="44" rx="27" ry="42" fill="#ffd9e8" opacity="0.55"/><ellipse cx="30" cy="44" rx="21" ry="35" fill="#fff0c9" opacity="0.55"/>';
+  if(female && !ng) g += '<ellipse cx="30" cy="44" rx="27" ry="42" fill="#ffd9e8" opacity="0.55"/><ellipse cx="30" cy="44" rx="21" ry="35" fill="#fff0c9" opacity="0.55"/>';
   // 脚と靴（歩く動き）
   const shoeC = outfit === 20 ? "#f2a0b5" : (outfit === 33 || outfit === 34 ? skin : (outfit === 23 || outfit === 24 || outfit === 25 || outfit === 27 || outfit === 32 || outfit === 38 ? "#f7f4ec" : "#3a3230"));
   if(outfit === 1 || outfit === 20 || outfit === 25 || outfit === 27 || outfit === 32 || outfit === 33 || outfit === 34){
@@ -1213,7 +1225,7 @@ function charSVG(h, used, spec, female, organizer){
   else if(acc === 25) g += '<path d="M22.4,33.6 Q30,41 37.6,33.6" fill="none" stroke="#d9a441" stroke-width="1.5"/><circle cx="30" cy="38.6" r="2.4" fill="#f6c453" stroke="#d9a441" stroke-width="0.7"/>';
   else if(acc === 26) g += '<path d="M18.6,13.4 a12.6,11 0 0 1 22.8,0" fill="none" stroke="#33302c" stroke-width="1.8"/><path d="M19,11 L16.8,3.6 L23.4,7.6 Z" fill="#33302c"/><path d="M41,11 L43.2,3.6 L36.6,7.6 Z" fill="#33302c"/><path d="M19.8,9.4 L18.8,6.2 L21.8,8 Z" fill="#f6c8c8"/><path d="M40.2,9.4 L41.2,6.2 L38.2,8 Z" fill="#f6c8c8"/>';
   else if(acc === 27) g += '<ellipse cx="30" cy="3.4" rx="8.6" ry="2.5" fill="none" stroke="#ffd94d" stroke-width="2.2"/>';
-  if(female){
+  if(female && !ng){
     const SP = [[7,14],[53,10],[4,40],[56,36],[10,66],[51,62]];
     SP.forEach((pt,i)=>{
       g += '<path class="spark" style="animation-delay:' + (i * 0.27) + 's" transform="translate(' + pt[0] + ',' + pt[1] + ')" d="M0,-4.6 L1.2,-1.2 L4.6,0 L1.2,1.2 L0,4.6 L-1.2,1.2 L-4.6,0 L-1.2,-1.2 Z" fill="' + (i % 2 ? '#ffb7d5' : '#ffd94d') + '"/>';
@@ -1221,7 +1233,7 @@ function charSVG(h, used, spec, female, organizer){
   }
   g += '<path class="hold-heart" d="M60,52.4 c-4.2,-3.1 -6.2,-5.1 -6.2,-7.7 c0,-2.1 1.7,-3.5 3.5,-3.5 c1.1,0 2.2,.6 2.7,1.6 c.5,-1 1.6,-1.6 2.7,-1.6 c1.8,0 3.5,1.4 3.5,3.5 c0,2.6 -2,4.6 -6.2,7.7 Z" fill="#f28bb4"/>';
   const wholeCls = organizer ? ' m-organizer' : motion === 5 ? ' m-jump' : motion === 6 ? ' m-sway' : motion === 7 ? ' m-spin' : motion === 8 ? ' m-bow' : motion === 10 ? ' m-dance' : '';
-  return '<svg class="pchar' + wholeCls + (female ? ' female' : '') + '" viewBox="0 0 60 88" aria-hidden="true">' + g + '</svg>';
+  return '<svg class="pchar' + wholeCls + (female ? ' female' : '') + (ng ? ' ng' : '') + '" viewBox="0 0 60 88" aria-hidden="true">' + g + '</svg>';
 }
 function renderGather(list){
   const el = document.getElementById("gatherStatus"); if(!el) return;
@@ -1275,15 +1287,21 @@ function renderParty(list){
     if(isFemaleEntry(e)) d.classList.add("female");
     const org = !e.preview && isOrganizerEntry(e);
     if(org) d.classList.add("organizer");
+    const ng = !e.preview && isNgEntry(e);
+    if(ng) d.classList.add("ng");
     d.dataset.spec = (spec || autoSpecFor(e, h, new Set(used)).idx).join(",");
-    d.innerHTML = '<div class="label" translate="no">' + nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used, spec, isFemaleEntry(e), org);
+    d.innerHTML = '<div class="label" translate="no">' + nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used, spec, isFemaleEntry(e), org, ng);
     if(!e.preview){
       const FALLBACK_LINES = ["よろしくお願いします！", "楽しみにしています！", "当日よろしくね！", "参加予定です！"];
       d.dataset.comment = (e.comment && String(e.comment).trim())
         ? String(e.comment).trim()
         : FALLBACK_LINES[Math.abs(hashStr(e.name || "")) % FALLBACK_LINES.length];
       d.dataset.name = e.name || "";
+      const thRaw = allThreads[e.id];
+      const thText = (typeof thRaw === "string") ? thRaw : ((thRaw && typeof thRaw.text === "string") ? thRaw.text : "");
+      if(thText.trim()) d.dataset.thread = thText.trim();
       if(e.image_thumb) d.dataset.img = e.image_thumb;
+      if(ng) d.dataset.ng = "1";
     }
     if(!e.preview){ d.classList.add("own"); d.onclick = ()=>openCharMenu(e.id); }
     d.title = (e.name||"") + "：" + e.marks.map((m,j)=>SLOTS[j].short+" "+(m||"―")).join(" / ");
@@ -1328,7 +1346,7 @@ function renderAvatarEditor(){
   const h = (hashStr((e && e.name) || "p") >>> 0) + i * 7;
   const pv = document.getElementById("avatarPreview");
   const orgPv = e ? isOrganizerEntry(e) : false;
-  pv.innerHTML = charSVG(h, new Set(), avatarSpec, e ? isFemaleEntry(e) : false, orgPv);
+  pv.innerHTML = charSVG(h, new Set(), avatarSpec, e ? isFemaleEntry(e) : false, orgPv, e ? isNgEntry(e) : false);
   document.getElementById("avatarRows").innerHTML = AVATAR_CATS.map((c,j)=>
     '<div class="av-row"><span class="av-name">' + c.label + '</span>'
     + '<button type="button" class="av-arrow" aria-label="前へ" onclick="avatarStep(' + j + ',-1)">◀</button>'
@@ -1388,21 +1406,56 @@ function rotateBubble(){
   if(!scene || !band || !bub || scene.style.display === "none") return;
   const chars = Array.from(document.querySelectorAll("#partyCast .char[data-comment]"));
   if(!chars.length){ bub.classList.remove("show"); if(line) line.innerHTML = ""; setTimeout(rotateBubble, 900); return; }
-  const names = chars.map(c=>c.dataset.name);
-  if(talkPos >= talkDeck.length || talkDeck.some(n=>names.indexOf(n) < 0) || names.some(n=>talkDeck.indexOf(n) < 0)){
-    const lastName = talkDeck[talkDeck.length - 1];
-    talkDeck = shuffleArr(names.slice());
-    if(talkDeck.length > 1 && talkDeck[0] === lastName){ const t = talkDeck[0]; talkDeck[0] = talkDeck[1]; talkDeck[1] = t; }
+  const items = [];
+  chars.forEach(c=>{
+    items.push(c.dataset.name + "\u0001self");
+    if(c.dataset.thread) items.push(c.dataset.name + "\u0001minna");
+  });
+  if(talkPos >= talkDeck.length || talkDeck.some(n=>items.indexOf(n) < 0) || items.some(n=>talkDeck.indexOf(n) < 0)){
+    const lastName = talkDeck.length ? talkDeck[talkDeck.length - 1].split("\u0001")[0] : null;
+    // 本人セリフをシャッフルして土台にし、「皆より」を本人の隣にならない位置へ差し込む
+    talkDeck = shuffleArr(items.filter(k=>k.split("\u0001")[1] === "self"));
+    shuffleArr(items.filter(k=>k.split("\u0001")[1] === "minna")).forEach(k=>{
+      const nm = k.split("\u0001")[0], cand = [];
+      for(let p = 0; p <= talkDeck.length; p++){
+        const before = p > 0 ? talkDeck[p-1].split("\u0001")[0] : null;
+        const after = p < talkDeck.length ? talkDeck[p].split("\u0001")[0] : null;
+        if(before !== nm && after !== nm) cand.push(p);
+      }
+      const pos = cand.length ? cand[Math.floor(Math.random() * cand.length)] : talkDeck.length;
+      talkDeck.splice(pos, 0, k);
+    });
+    // 前回の一巡の最後の人から始まらないようにする（連続も崩さない範囲で）
+    if(talkDeck.length > 2 && talkDeck[0].split("\u0001")[0] === lastName){
+      for(let r = 1; r < talkDeck.length; r++){
+        const cand = talkDeck.slice(r).concat(talkDeck.slice(0, r));
+        let ok = cand[0].split("\u0001")[0] !== lastName;
+        for(let i = 1; ok && i < cand.length; i++) if(cand[i].split("\u0001")[0] === cand[i-1].split("\u0001")[0]) ok = false;
+        if(ok){ talkDeck = cand; break; }
+      }
+    }
+    if(talkDeck.length > 2 && talkDeck[0].split("\u0001")[0] === lastName){
+      for(let j = 1; j < talkDeck.length; j++){
+        const cand = talkDeck.slice();
+        const t = cand[0]; cand[0] = cand[j]; cand[j] = t;
+        let ok = cand[0].split("\u0001")[0] !== lastName;
+        for(let i = 1; ok && i < cand.length; i++) if(cand[i].split("\u0001")[0] === cand[i-1].split("\u0001")[0]) ok = false;
+        if(ok){ talkDeck = cand; break; }
+      }
+    }
     talkPos = 0;
   }
-  const pickName = talkDeck[talkPos++];
+  const pickKey = talkDeck[talkPos++].split("\u0001");
+  const pickName = pickKey[0], pickMinna = pickKey[1] === "minna";
   const pick = chars.find(c=>c.dataset.name === pickName) || chars[0];
   lastBubbleChar = pick;
   document.querySelectorAll("#partyCast .char.talking").forEach(c=>c.classList.remove("talking"));
   pick.classList.add("talking");
-  const cm = pick.dataset.comment.replace(/\s+/g, " ");
-  bub.innerHTML = (pick.dataset.img? '<img src="' + pick.dataset.img + '" alt="">' : "")
-    + '<span id="talkText"><span class="tb-name">' + esc(pick.dataset.name) + '</span>「' + esc(cm) + '」</span>';
+  let cm = (pickMinna && pick.dataset.thread ? pick.dataset.thread : pick.dataset.comment).replace(/\s+/g, " ");
+  if(cm.length > 200) cm = cm.slice(0, 200) + "…";
+  const dispName = pickMinna ? "皆より " + pick.dataset.name + "さんへ" : pick.dataset.name;
+  bub.innerHTML = (pick.dataset.img? '<img' + (pick.dataset.ng? ' class="ng"' : '') + ' src="' + pick.dataset.img + '" alt="">' : "")
+    + '<span id="talkText"><span class="tb-name">' + esc(dispName) + '</span>「' + esc(cm) + '」</span>';
   bub.style.left = "50%";
   bub.style.whiteSpace = "nowrap";
   bub.classList.add("show");
@@ -2614,22 +2667,33 @@ function fmtJst(ts){
   const d = new Date(ts + 9 * 3600 * 1000);
   return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + " " + String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
 }
+function updatesCommentHtml(c){
+  const v = String(c || "").replace(/\s+/g, " ").trim();
+  if(!v) return "";
+  return "『" + esc(v.length > 150 ? v.slice(0, 150) + "…" : v) + "』";
+}
 function renderUpdates(){
   const box = document.getElementById("updatesBox");
   if(!box) return;
   let items = (updatesItems || []).slice();
   if(!updatesItems){
-    items = (allData || []).map(e => ({ts: new Date(e.created_at).getTime(), kind: "create", name: e.name})).filter(x => x.ts);
+    items = (allData || []).map(e => ({ts: new Date(e.created_at).getTime(), kind: "create", name: e.name, comment: e.comment || ""})).filter(x => x.ts);
+    (allData || []).forEach(e => {
+      const th = (typeof allThreads !== "undefined" && allThreads) ? allThreads[e.id] : null;
+      const text = th && String(th.text || "").trim();
+      const ts = th ? new Date(th.updated).getTime() : 0;
+      if(text && ts) items.push({ts: ts, kind: "thread", name: e.name, comment: text});
+    });
   }
-  items = items.filter(it => it.kind === "create" || it.kind === "update");
+  items = items.filter(it => it.kind === "create" || it.kind === "update" || it.kind === "thread");
   items.sort((a, b) => b.ts - a.ts);
-  items = items.slice(0, 7);
   if(!items.length){ box.style.display = "none"; return; }
   document.getElementById("updatesList").innerHTML = items.map(it => {
     let body = "";
-    if(it.kind === "create") body = "🎉 " + esc(it.name) + "さんが新規登録";
+    if(it.kind === "create") body = "🎉 " + esc(it.name) + "さんが新規登録" + updatesCommentHtml(it.comment);
+    else if(it.kind === "thread") body = "💬 皆より " + esc(it.name) + "さんへ" + updatesCommentHtml(it.comment);
     else if(it.kind === "overseas") body = "🌏 " + esc(COUNTRY_JP[it.country] || it.country) + "からアクセス";
-    else if(it.kind === "update") body = "✏️ " + esc(it.name) + "さんが" + esc((it.what && it.what.length)? it.what.join("と") : "出欠") + "を変更";
+    else if(it.kind === "update") body = "✏️ " + esc(it.name) + "さんが" + esc((it.what && it.what.length)? it.what.join("と") : "出欠") + "を変更" + updatesCommentHtml(it.comment);
     else body = "";
     return "<li><time>" + fmtJst(it.ts) + "</time>" + body + "</li>";
   }).join("");
