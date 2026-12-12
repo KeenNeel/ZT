@@ -450,7 +450,11 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 .char{position:relative}
 .char:hover{z-index:30}
 .char[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:rgba(40,60,30,.94);color:#fff;font-size:12.5px;line-height:1.5;padding:7px 10px;border-radius:9px;width:max-content;max-width:230px;white-space:normal;text-align:left;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-.av-preview svg.pchar.female{filter:drop-shadow(0 0 8px rgba(255,150,190,.85))}
+.av-preview svg.pchar.female{width:150px;filter:drop-shadow(0 0 8px rgba(255,150,190,.85))}
+.av-gender{display:flex;align-items:center;gap:8px;margin-top:10px}
+.av-gender .av-name{flex:0 0 74px;font-size:13.5px;font-weight:700;color:#444}
+.av-gbtn{flex:1;height:42px;font-size:14px;font-weight:700;border:2px solid #cfd4dc;background:#fff;border-radius:10px;cursor:pointer;color:#555}
+.av-gbtn.on{border-color:#e2708a;background:#ffeef4;color:#c2185b}
 /* v117: 参加NGっぽい人（×が○＋△より多い）は白黒ではなく明るいパステル調＋空色・金色の発光で前向きに。名前ラベル下の×だけ小さく薄く伏せる（出欠表・集計表は正確さのため不変） */
 .char.ng svg.pchar,.char.female.ng svg.pchar{filter:brightness(1.14) saturate(1.35) contrast(.96) drop-shadow(0 0 7px rgba(140,210,255,.9)) drop-shadow(0 0 12px rgba(255,214,140,.65))}
 .char.ng .label .mini{align-items:center}
@@ -1331,7 +1335,7 @@ function renderParty(list){
   });
 }
 /* ---------- キャラカスタマイズ ---------- */
-let charMenuTarget = null, avatarTarget = null, avatarSpec = null, avatarIsAuto = false;
+let charMenuTarget = null, avatarTarget = null, avatarSpec = null, avatarIsAuto = false, avatarGender = "";
 function openCharMenu(id){
   const e = allData.find(x=>x.id===id); if(!e) return;
   charMenuTarget = id;
@@ -1345,19 +1349,33 @@ function openCustomizeOwn(){
   if(!own){ alert("まだ出欠の登録が見つかりません。先に出欠を登録すると、自分のキャラクターをカスタマイズできます。\n（登録済みの方は、表の名前かキャラクターをクリックしてください）"); return; }
   openCustomize(own.id);
 }
+function avatarGenderFemale(e){
+  if(avatarGender === "f") return true;
+  if(avatarGender === "m") return false;
+  return isFemaleName(e ? e.name : "");
+}
+function avatarAutoSpec(e, i){
+  const h = (hashStr((e && e.name) || ("p" + i)) >>> 0) + i * 7;
+  const used = new Set();
+  allData.slice(0, i).forEach((o,j)=>{ if(!parseAvatarSpec(allAvatars[o.id])) autoSpecFor(o, (hashStr(o.name||("p"+j)) >>> 0) + j * 7, used); });
+  return avatarGenderFemale(e) ? femaleAutoSpec(h, used).idx.slice() : autoAvatarSpec(h, used).idx.slice();
+}
+function avatarSetGender(g){
+  avatarGender = g;
+  if(avatarIsAuto){
+    const e = allData.find(x=>x.id===avatarTarget);
+    avatarSpec = avatarAutoSpec(e, e ? allData.indexOf(e) : 0);
+  }
+  renderAvatarEditor();
+}
 function openCustomize(id){
   const e = allData.find(x=>x.id===id); if(!e) return;
   avatarTarget = id;
+  avatarGender = allGenders[id] || "";
   const saved = parseAvatarSpec(allAvatars[id]);
   avatarIsAuto = !saved;
   if(saved){ avatarSpec = saved.slice(); }
-  else {
-    const i = allData.indexOf(e);
-    const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
-    const used = new Set();
-    allData.slice(0, i).forEach((o,j)=>{ if(!parseAvatarSpec(allAvatars[o.id])) autoSpecFor(o, (hashStr(o.name||("p"+j)) >>> 0) + j * 7, used); });
-    avatarSpec = autoSpecFor(e, h, used).idx.slice();
-  }
+  else avatarSpec = avatarAutoSpec(e, allData.indexOf(e));
   document.getElementById("avatarTitle").textContent = (e.name || "") + " さんのキャラをカスタマイズ";
   renderAvatarEditor();
   document.getElementById("avatarModal").style.display = "flex";
@@ -1368,8 +1386,13 @@ function renderAvatarEditor(){
   const h = (hashStr((e && e.name) || "p") >>> 0) + i * 7;
   const pv = document.getElementById("avatarPreview");
   const orgPv = e ? isOrganizerEntry(e) : false;
-  pv.innerHTML = charSVG(h, new Set(), avatarSpec, e ? isFemaleEntry(e) : false, orgPv, e ? isNgEntry(e) : false);
-  document.getElementById("avatarRows").innerHTML = AVATAR_CATS.map((c,j)=>
+  pv.innerHTML = charSVG(h, new Set(), avatarSpec, avatarGenderFemale(e), orgPv, e ? isNgEntry(e) : false);
+  const autoF = isFemaleName(e ? e.name : "");
+  const gBtn = (g,label)=>'<button type="button" class="av-gbtn' + (avatarGender === g ? " on" : "") + '" onclick="avatarSetGender(\'' + g + '\')">' + label + '</button>';
+  document.getElementById("avatarRows").innerHTML =
+    '<div class="av-gender"><span class="av-name">性別</span>'
+    + gBtn("", "自動（" + (autoF ? "女性" : "男性") + "）") + gBtn("f", "女性") + gBtn("m", "男性") + '</div>'
+    + AVATAR_CATS.map((c,j)=>
     '<div class="av-row"><span class="av-name">' + c.label + '</span>'
     + '<button type="button" class="av-arrow" aria-label="前へ" onclick="avatarStep(' + j + ',-1)">◀</button>'
     + '<span class="av-pos">' + (avatarSpec[j] + 1) + " / " + c.n + "</span>"
@@ -1389,12 +1412,9 @@ function avatarRandom(){
 }
 function avatarReset(){
   avatarIsAuto = true;
+  avatarGender = "";
   const e = allData.find(x=>x.id===avatarTarget);
-  const i = e ? allData.indexOf(e) : 0;
-  const h = (hashStr((e && e.name) || "p") >>> 0) + i * 7;
-  const used = new Set();
-  allData.slice(0, i).forEach((o,j)=>{ if(!parseAvatarSpec(allAvatars[o.id])) autoSpecFor(o, (hashStr(o.name||("p"+j)) >>> 0) + j * 7, used); });
-  avatarSpec = autoSpecFor(e, h, used).idx.slice();
+  avatarSpec = avatarAutoSpec(e, e ? allData.indexOf(e) : 0);
   renderAvatarEditor();
   toast("自動生成の姿に戻しました。「保存する」で確定します");
 }
@@ -1406,9 +1426,10 @@ async function avatarSave(){
   try {
     const ip = await myIp();
     const meta = {ip, ua: navigator.userAgent, device: deviceType()};
-    const r = await postData(Object.assign({action:"avatar_set", entry_id: avatarTarget, spec: specStr}, meta));
+    const r = await postData(Object.assign({action:"avatar_set", entry_id: avatarTarget, spec: specStr, gender: avatarGender}, meta));
     if(r && r.ok === false){ alert("保存できませんでした（" + (r.error || "") + "）"); return; }
     if(specStr) allAvatars[avatarTarget] = specStr; else delete allAvatars[avatarTarget];
+    if(avatarGender) allGenders[avatarTarget] = avatarGender; else delete allGenders[avatarTarget];
     lastListJson = "";
     saveCache();
     closeModal("avatarModal");
@@ -1632,9 +1653,14 @@ msgs.push({time:new Date().toISOString(), name:d.name, message:d.message, ip:d.i
 localStorage.setItem("zke_tokyo_demo_messages",JSON.stringify(msgs)); pushLog("message","len="+String(d.message||"").length); localStorage.setItem("zke_tokyo_demo_logs",JSON.stringify(logs)); return {ok:true};}
 if(d.action==="thread_set"){ const th=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}"); th[d.entry_id]={text:d.text||"", updated:new Date().toISOString()}; localStorage.setItem("zke_tokyo_demo_threads",JSON.stringify(th)); return {ok:true}; }
 if(d.action==="avatar_set"){ if(!all.some(x=>x.id===d.entry_id)) return {ok:false,error:"entry_not_found"};
+    if(d.gender && d.gender!=="f" && d.gender!=="m") return {ok:false,error:"bad_gender"};
     const av=JSON.parse(localStorage.getItem("zke_tokyo_demo_avatars")||"{}");
     if(d.spec) av[d.entry_id]=String(d.spec); else delete av[d.entry_id];
-    localStorage.setItem("zke_tokyo_demo_avatars",JSON.stringify(av)); return {ok:true};}
+    localStorage.setItem("zke_tokyo_demo_avatars",JSON.stringify(av));
+    if("gender" in d){ const gd=JSON.parse(localStorage.getItem("zke_tokyo_demo_genders")||"{}");
+      if(d.gender) gd[d.entry_id]=d.gender; else delete gd[d.entry_id];
+      localStorage.setItem("zke_tokyo_demo_genders",JSON.stringify(gd)); }
+    return {ok:true};}
 if(d.action==="gender_set"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {ok:false,error:"bad_admin_password"};
     if(d.gender && d.gender!=="f" && d.gender!=="m") return {ok:false,error:"bad_gender"};
     const ge=all.find(x=>x.id===d.entry_id); if(!ge) return {ok:false,error:"entry_not_found"};
@@ -2795,7 +2821,7 @@ document.getElementById("modeNote").textContent = DEMO
     <button class="btn-cancel" onclick="closeModal('avatarModal')">閉じる</button>
     <button class="btn-send" id="avatarSaveBtn" onclick="avatarSave()">保存する</button>
   </div>
-  <p class="note" style="margin:8px 0 0">保存すると、みんなの画面でもこの姿で表示されます。「自動に戻す」を押して保存すると、名前から自動生成される姿に戻ります。</p>
+  <p class="note" style="margin:8px 0 0">性別（自動／女性／男性）もここで指定できます。保存すると、みんなの画面でもこの姿で表示されます。「自動に戻す」を押して保存すると、名前から自動生成される姿に戻ります。</p>
 </div></div>
 <div id="quickDock"><span>イラスト表示 <label class="switch"><input type="checkbox" id="partyToggle" checked onchange="toggleParty()"><i></i></label></span><button class="kanji-btn" onclick="openAdmin()">幹事メニュー</button></div>
 </body>
