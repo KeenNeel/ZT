@@ -1188,25 +1188,41 @@ function charSVG(h, used, spec, female, organizer, ng){
     else if(hs === 17) g += '<g fill="' + hc + '"><circle cx="20.4" cy="13.4" r="4.6"/><circle cx="26" cy="9.6" r="5"/><circle cx="32.4" cy="9.2" r="5"/><circle cx="38.6" cy="12.6" r="4.8"/><circle cx="17.8" cy="19" r="3.8"/><circle cx="42.2" cy="19" r="3.8"/></g>';
     else g += '<rect x="26.8" y="1.6" width="6.4" height="13" rx="3" fill="' + hc + '"/><path d="M17.4,20.6 a12.6,12.6 0 0 1 25.2,0 l-4,-2 a10.6,9.4 0 0 0 -17.2,0 Z" fill="' + hc + '"/>';
   }
-  // 顔
+  // 顔（v124: 全員ニコニコ。にっこり／大笑い／笑い目／ウインクの4種を名前ハッシュで選択）
   if(acc === 13) g += '<ellipse cx="25.3" cy="20.6" rx="3.1" ry="3.9" fill="#33302c"/><ellipse cx="34.7" cy="20.6" rx="3.1" ry="3.9" fill="#33302c"/>';
-  if(acc === 11) g += '<ellipse cx="30" cy="26.4" rx="5" ry="3.6" fill="#efe0c8"/><path d="M28.4,24.8 h3.2 l-1.6,1.9 Z" fill="#5a4232"/>';
-  if(female){
-    g += '<ellipse cx="25.4" cy="20.8" rx="1.55" ry="2.2" fill="#33302c"/><ellipse cx="34.6" cy="20.8" rx="1.55" ry="2.2" fill="#33302c"/>';
-    g += '<circle cx="24.9" cy="20" r="0.55" fill="#ffffff"/><circle cx="34.1" cy="20" r="0.55" fill="#ffffff"/>';
-    g += '<path d="M23.2,18.6 l-1.7,-1.2 M27.6,18.6 l1.7,-1.2 M32.4,18.6 l-1.7,-1.2 M36.8,18.6 l1.7,-1.2" stroke="#33302c" stroke-width="0.9" stroke-linecap="round"/>';
-    g += '<ellipse cx="21" cy="25.2" rx="3" ry="1.8" fill="#f2789f" opacity="0.65"/><ellipse cx="39" cy="25.2" rx="3" ry="1.8" fill="#f2789f" opacity="0.65"/>';
-    if(acc !== 11) g += '<path d="M27.2,26.4 Q30,28.6 32.8,26.4 Q30,27.4 27.2,26.4 Z" fill="#e75480"/>';
-  } else {
-    g += '<ellipse cx="25.4" cy="20.8" rx="1.25" ry="1.8" fill="#33302c"/><ellipse cx="34.6" cy="20.8" rx="1.25" ry="1.8" fill="#33302c"/>';
-    g += '<ellipse cx="21.4" cy="25" rx="2.4" ry="1.4" fill="#f2a0a0" opacity="0.55"/><ellipse cx="38.6" cy="25" rx="2.4" ry="1.4" fill="#f2a0a0" opacity="0.55"/>';
-    if(acc !== 11) g += '<path d="M26.8,26.2 Q30,28.8 33.2,26.2" stroke="#a05a3a" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
-    if((x >>> 15) % 5 === 0 && !hood) g += '<path d="M25,28.4 Q30,33 35,28.4 Q30,30.6 25,28.4 Z" fill="' + hc + '"/>';
+  if(acc === 11) g += '<ellipse cx="30" cy="26.4" rx="5" ry="3.6" fill="#efe0c8"/><path d="M28.4,24.8 h3.2 l-1.6,1.9 Z" fill="#5a4232"/><path d="M30,26.7 v1 M30,27.7 Q27.8,29.4 26.2,28.2 M30,27.7 Q32.2,29.4 33.8,28.2" stroke="#5a4232" stroke-width="0.9" fill="none" stroke-linecap="round"/>';
+  const face = (x >>> 17) % 4;
+  const lipC = female ? "#e75480" : "#b3543a";
+  const mouthC = female ? "#c94f6d" : "#8e4a32";
+  // 頬紅（全員、血色よく明るく）
+  g += '<ellipse cx="20.8" cy="25.4" rx="3.2" ry="1.9" fill="#f2789f" opacity="' + (female ? "0.7" : "0.55") + '"/><ellipse cx="39.2" cy="25.4" rx="3.2" ry="1.9" fill="#f2789f" opacity="' + (female ? "0.7" : "0.55") + '"/>';
+  // 眉（ゆるやかな山なり＝困り眉・下がり眉にしない）
+  g += '<path d="M22.8,17.3 Q25.4,16.1 28,17.3 M32,17.3 Q34.6,16.1 37.2,17.3" stroke="#6b4a35" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.6"/>';
+  const eyeOpen = cx => '<ellipse cx="' + cx + '" cy="20.8" rx="' + (female ? "1.8" : "1.6") + '" ry="2.5" fill="#33302c"/>'
+    + '<circle cx="' + (cx - 0.55) + '" cy="19.9" r="0.65" fill="#ffffff"/><circle cx="' + (cx + 0.55) + '" cy="21.8" r="0.38" fill="#ffffff" opacity="0.9"/>';
+  const eyeSmile = cx => '<path d="M' + (cx - 2.1) + ',21.6 Q' + cx + ',18.7 ' + (cx + 2.1) + ',21.6" stroke="#33302c" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+  const lashes = '<path d="M23.1,18.9 l-1.9,-1.4 M27.7,18.9 l1.9,-1.4 M32.3,18.9 l-1.9,-1.4 M36.9,18.9 l1.9,-1.4" stroke="#33302c" stroke-width="1" stroke-linecap="round"/>';
+  if(face === 1 || face === 2){ g += eyeSmile(25.4) + eyeSmile(34.6); }
+  else if(face === 3){ g += eyeOpen(25.4) + eyeSmile(34.6); }
+  else { g += eyeOpen(25.4) + eyeOpen(34.6); }
+  if(female && face !== 1 && face !== 2) g += lashes;
+  if(acc !== 11){
+    if(face === 1){ // 大笑い: 大きく開いた口＋歯＋舌
+      g += '<path d="M25.2,25.4 Q30,27.2 34.8,25.4 Q34.2,30.6 30,30.8 Q25.8,30.6 25.2,25.4 Z" fill="' + mouthC + '"/>'
+        + '<path d="M25.9,25.9 Q30,27.5 34.1,25.9 L33.7,27.4 Q30,28.7 26.3,27.4 Z" fill="#ffffff"/>'
+        + '<ellipse cx="30" cy="29.7" rx="2.4" ry="1.15" fill="#f28b9b"/>';
+    } else if(face === 2){ // 笑い目＋にっこり開いた口
+      g += '<path d="M25.9,25.7 Q30,29.9 34.1,25.7 Q30,27.3 25.9,25.7 Z" fill="' + mouthC + '"/><ellipse cx="30" cy="28.2" rx="1.9" ry="0.85" fill="#f28b9b"/>';
+    } else { // にっこり／ウインク: 大きな笑顔の弧＋舌のぞき
+      g += '<path d="M25.4,25.5 Q30,30.1 34.6,25.5 Q30,27.6 25.4,25.5 Z" fill="' + mouthC + '"/>'
+        + '<path d="M25.4,25.5 Q30,30.1 34.6,25.5" stroke="' + lipC + '" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
+        + '<ellipse cx="30" cy="28.5" rx="2" ry="0.9" fill="#f28b9b"/>';
+    }
   }
   // アクセサリー
   if(acc === 2) g += '<g fill="none" stroke="#33302c" stroke-width="1.2"><circle cx="25.4" cy="20.8" r="4.1"/><circle cx="34.6" cy="20.8" r="4.1"/><path d="M29.5,20.4 h1 M21.3,20 L17.6,18.8 M38.7,20 L42.4,18.8"/></g>';
   else if(acc === 3) g += '<g fill="none" stroke="#33302c" stroke-width="1.2"><rect x="21.4" y="16.9" width="8" height="7.4" rx="1.4"/><rect x="30.6" y="16.9" width="8" height="7.4" rx="1.4"/><path d="M29.4,19.6 h1.2"/></g>';
-  else if(acc === 4) g += '<g fill="#26262b"><rect x="20.8" y="17.2" width="8.6" height="6.4" rx="2.6"/><rect x="30.6" y="17.2" width="8.6" height="6.4" rx="2.6"/><rect x="28.6" y="19" width="2.8" height="1.7"/></g>';
+  else if(acc === 4) g += '<g fill="#4a4a58" opacity="0.82"><rect x="20.8" y="17.2" width="8.6" height="6.4" rx="2.6"/><rect x="30.6" y="17.2" width="8.6" height="6.4" rx="2.6"/><rect x="28.6" y="19" width="2.8" height="1.7"/></g><path d="M22.6,22.8 L25.6,18 M32.4,22.8 L35.4,18" stroke="#ffffff" stroke-width="1.3" opacity="0.75" stroke-linecap="round"/>';
   else if(acc === 5) g += '<path d="M17.8,15.4 a12.4,10.4 0 0 1 24.4,0 Z" fill="' + ac + '"/><rect x="15.4" y="14.6" width="16" height="3" rx="1.5" fill="' + ac + '"/>';
   else if(acc === 6) g += '<ellipse cx="30" cy="14.8" rx="16.4" ry="3.4" fill="#e3cf8f"/><path d="M21.4,14.6 a8.6,7 0 0 1 17.2,0 Z" fill="#e3cf8f"/><rect x="21.4" y="12.4" width="17.2" height="2.4" fill="#b5546a"/>';
   else if(acc === 7) g += '<path d="M30,0.8 L37.4,15.4 h-14.8 Z" fill="' + ac + '"/><circle cx="30" cy="1.8" r="2" fill="#f4f1ea"/><path d="M25,9.4 h10" stroke="#f4f1ea" stroke-width="1.6"/>';
