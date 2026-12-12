@@ -724,6 +724,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <button class="go" onclick="saveAnnouncement()">案内文を保存する</button>
 </div>
 <div class="card"><h3 style="margin-top:0">参加者から幹事へのメッセージ</h3><div id="adminMsgs"></div><button class="toolbtn" onclick="window.open(ADMIN_MESSENGER_URL,'_blank')">幹部会チャットを開く（転送用）</button></div>
+<div class="card"><h3 style="margin-top:0">動画再生ログ</h3><div id="adminVideoLogs"></div></div>
 <div class="card"><h3 style="margin-top:0">登録者への一斉メール</h3>
 <p class="note">メールアドレスを登録した全員に、<b>BCC</b>で配信します（宛先同士のアドレスは見えません）。</p>
 <p class="note">※メールアドレスは暗号化して保存されており、<b>管理者もアドレスそのものは見られません</b>。配信はGASが内部で復号して行います。</p>
@@ -1921,6 +1922,12 @@ document.getElementById("adminResponses").innerHTML = lastAdminResponses.length?
 document.getElementById("adminLogs").innerHTML=(lastLogs.length>100? '<p class="note" style="margin:0 0 6px">最新100件を表示しています（全'+lastLogs.length+'件）</p>' : "")
 +'<div class="log-scroll">'+tableHtml(["日時","種別","名前","IPアドレス","地域","端末","詳細"],
 lastLogs.slice(0,100).map(l=>[l.ts? new Date(l.ts).toLocaleString("ja-JP"):l.ts, l.kind, l.name||"", l.ip||"", l.region||"", l.device||"", l.detail||""]))+'</div>';
+const videoLogs=lastLogs.filter(l=>l.kind==="video");
+document.getElementById("adminVideoLogs").innerHTML = videoLogs.length
+? '<p class="note" style="margin:0 0 6px">再生回数 <b>'+videoLogs.length+'</b> 回（新しい順）</p>'
+  +'<div class="log-scroll">'+tableHtml(["日時","名前","地域","端末","IPアドレス"],
+  videoLogs.map(l=>[l.ts? new Date(l.ts).toLocaleString("ja-JP"):l.ts, l.name||"(名前不明)", l.region||"", l.device||"", l.ip||""]))+'</div>'
+: '<p class="note">まだ再生されていません</p>';
 renderDailyStats();
 renderCharts();
 }
