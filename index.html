@@ -1805,7 +1805,7 @@ async function submitForm(){
 const e=currentEntry(); e.email = (document.getElementById("email").value || "").trim();
 if(e.name && (!localStorage.getItem("zke_my_name") || normalizeName(localStorage.getItem("zke_my_name")) === normalizeName(e.name))){ localStorage.setItem("zke_my_name", e.name); if(e.email) localStorage.setItem("zke_my_email", e.email); }
 if(!e.name){ formAlert("お名前を入れてください"); return;}
-if(!editing || normalizeName(editing.name||"") !== normalizeName(e.name)){ const nameErr = checkRegistrantName(e.name); if(nameErr){ formAlert(nameErr); return; } }
+if(!editing || normalizeName((allData.find(x=>x.id===editing.id)||{}).name||"") !== normalizeName(e.name)){ const nameErr = checkRegistrantName(e.name); if(nameErr){ formAlert(nameErr); return; } }
 if(e.marks.some(m=>!m)){ formAlert("4つの項目すべてで ○×△ のどれかを押してください"); return;}
 const dupE = dupNameEntry(e.name, editing? editing.id : null);
 if(dupE){ formAlert("同じ名前が登録されています。修正する場合は、出欠表のその名前をクリックしてください。"); return; }
