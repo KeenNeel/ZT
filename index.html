@@ -886,15 +886,12 @@ function renderAll(){
     const showPreview = formOpen && (cur.name || cur.marks.some(m=>m)) && !identical && !nameTaken;
     list = showPreview? [...allData, Object.assign({id:"__preview", preview:true}, cur)] : allData;
   }
-  /* 並び順: 出席○の多い順、同数は登録が早い順（入力中プレビューは最後）。キャラの見た目は名前で決まるため固定 */
+  /* 並び順: 管理画面で設定した順（sort_order）。入力中プレビューは最後 */
   list = [...list].sort((a,b)=>{
     if(!!a.preview !== !!b.preview) return a.preview? 1 : -1;
-    const oa = (a.marks||[]).filter(m=>m==="○").length;
-    const ob = (b.marks||[]).filter(m=>m==="○").length;
-    if(ob !== oa) return ob - oa;
-    const ta = Date.parse(a.created_at||"") || 0, tb = Date.parse(b.created_at||"") || 0;
-    if(ta !== tb) return ta - tb;
-    return (a.sort_order||0) - (b.sort_order||0);
+    const so = (a.sort_order||0) - (b.sort_order||0);
+    if(so !== 0) return so;
+    return (Date.parse(a.created_at||"")||0) - (Date.parse(b.created_at||"")||0);
   });
   const rc = document.getElementById("respCount"); if(rc) rc.textContent = "回答者 " + allData.length + "名";
   const t = document.getElementById("tally");
