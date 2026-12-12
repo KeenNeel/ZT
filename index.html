@@ -426,6 +426,15 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 @keyframes charBow{0%,55%,100%{transform:rotate(0)}25%,40%{transform:rotate(9deg) translateY(2px)}}
 .pchar.m-dance{transform-origin:50% 92%;animation:charDance .62s ease-in-out infinite alternate}
 @keyframes charDance{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-6px)}}
+/* 女性キャラ強調（男性側のデフォルトは従来のまま） */
+.char.female svg.pchar{width:65px;filter:drop-shadow(0 0 6px rgba(255,150,190,.85))}
+#partyCast.t1 .char.female svg.pchar{width:54px}
+#partyCast.t2 .char.female svg.pchar{width:47px}
+#partyCast.t3 .char.female svg.pchar{width:40px}
+.char.female .label{color:#c2185b;text-shadow:0 0 6px rgba(255,170,205,.95)}
+.av-preview svg.pchar.female{filter:drop-shadow(0 0 8px rgba(255,150,190,.85))}
+.pchar .spark{transform-box:fill-box;transform-origin:center;animation:sparkTw 1.6s ease-in-out infinite}
+@keyframes sparkTw{0%,100%{opacity:.25;transform:scale(.7) rotate(0deg)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
 </style>
 </head>
 <body>
@@ -478,7 +487,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
   <div id="gatherStatus">現在の集まり状況を読み込み中…</div>
   <div id="customBar">
     <button type="button" id="customBtn" onclick="openCustomizeOwn()">🎨 キャラをカスタマイズ</button>
-    <span class="cb-note">キャラクターをクリックすると、服装・被り物・動きなどを自分好みにカスタマイズできます（出欠の変更もここからできます）</span>
+    <span class="cb-note">キャラクターをクリックすると、服装・被り物・動きなどを自分好みにカスタマイズできます（出欠の変更もここからできます）。女性のキャラクターは華やかに表示されます✨</span>
   </div>
   <div id="partyScene">
     <div class="venue-deco"><svg viewBox="0 0 720 92" preserveAspectRatio="none" aria-hidden="true">'
@@ -895,8 +904,42 @@ function autoAvatarSpec(h, used){
   if(used) used.add(key);
   return {idx, x};
 }
-function charSVG(h, used, spec){
-  const auto = spec ? null : autoAvatarSpec(h, used);
+/* 女性と判別できる登録者だけ華やかに強調する（それ以外は従来の華やかなデフォルトのまま）。
+   判定は保守的に: 既知の登録者＋女性名らしい末尾のみ。姓だけの登録者は判定しない。 */
+function isFemaleName(name){
+  const t = String(name || "").replace(/[\s　]+/g, "");
+  if(!t) return false;
+  if(["吉田あゆみ", "山岸京子", "高見優子"].indexOf(t) >= 0) return true;
+  const last = t.charAt(t.length - 1);
+  if("郎夫雄彦一二三司也太介平治樹人史典輔助吾浩健明博隆勝茂清正剛進修淳整之傳".indexOf(last) >= 0) return false;
+  if(t.length >= 3 && "子美恵香奈菜花愛咲莉華姫乃音羽雪月江代里穂帆葵凛蘭桜桃菫".indexOf(last) >= 0) return true;
+  if(/^[一-龥]{1,3}[ぁ-ん]{2,}$/.test(t) && "みかねえりこゆ".indexOf(last) >= 0) return true;
+  if(["さくら","あゆみ","ゆかり","かおり","めぐみ","まゆみ","あかり","ひかり","ゆうこ","ようこ"].some(g=>t.length > g.length && t.slice(-g.length) === g)) return true;
+  if(/^[ぁ-ん]+$/.test(t) && ["あゆみ","さくら","ゆかり","みき","ゆき","あきこ","かおり","めぐみ","なおこ","ようこ","えみ","れいこ","まゆみ","ともこ","ひろこ","かずこ"].indexOf(t) >= 0) return true;
+  return false;
+}
+function femaleAutoSpec(h, used){
+  const SK = [5,0,6,0,5,1], HS = [1,15,2,14,11,1,10,3,5,15], HC = [0,1,2,4,11,5,0,1];
+  const OF = [1,1,1,13,12,19,1], OC = [15,10,14,7,11,4,17,15];
+  const AC = [15,14,25,16,27,17,15,14], MO = [0,4,9,6,0,11];
+  let idx, key, tries = 0, x = h;
+  do {
+    x = h + tries * 131;
+    idx = [SK[x % SK.length], HS[(x >>> 3) % HS.length], HC[(x >>> 5) % HC.length],
+           OF[(x >>> 7) % OF.length], OC[(x >>> 9) % OC.length], AC[(x >>> 11) % AC.length],
+           MO[(x >>> 17) % MO.length]];
+    key = idx.slice(0, 6).join("|");
+    tries++;
+  } while (used && used.has(key) && tries < 40);
+  if(used) used.add(key);
+  return {idx, x};
+}
+function autoSpecFor(name, h, used){
+  return isFemaleName(name) ? femaleAutoSpec(h, used) : autoAvatarSpec(h, used);
+}
+function charSVG(h, used, spec, name){
+  const female = isFemaleName(name);
+  const auto = spec ? null : (female ? femaleAutoSpec(h, used) : autoAvatarSpec(h, used));
   const idx = spec || auto.idx;
   const x = spec ? h : auto.x;
   const skin = SKIN_TONES[idx[0] % SKIN_TONES.length];
@@ -906,6 +949,7 @@ function charSVG(h, used, spec){
   const ac = ACC_COLORS[(x >>> 13) % 6];
   const hood = (acc === 10 || acc === 11 || acc === 13);
   let g = "";
+  if(female) g += '<ellipse cx="30" cy="44" rx="27" ry="42" fill="#ffd9e8" opacity="0.55"/><ellipse cx="30" cy="44" rx="21" ry="35" fill="#fff0c9" opacity="0.55"/>';
   // 脚と靴（歩く動き）
   if(outfit === 1){
     g += '<g class="leg-l"><path d="M24,64 h5.4 l0.6,16 h-4.6 l-1.2,-11 Z" fill="' + skin + '"/><ellipse cx="24.6" cy="83" rx="4.6" ry="2.2" fill="#3a3230"/></g>'
@@ -975,10 +1019,18 @@ function charSVG(h, used, spec){
   // 顔
   if(acc === 13) g += '<ellipse cx="25.3" cy="20.6" rx="3.1" ry="3.9" fill="#33302c"/><ellipse cx="34.7" cy="20.6" rx="3.1" ry="3.9" fill="#33302c"/>';
   if(acc === 11) g += '<ellipse cx="30" cy="26.4" rx="5" ry="3.6" fill="#efe0c8"/><path d="M28.4,24.8 h3.2 l-1.6,1.9 Z" fill="#5a4232"/>';
-  g += '<ellipse cx="25.4" cy="20.8" rx="1.25" ry="1.8" fill="#33302c"/><ellipse cx="34.6" cy="20.8" rx="1.25" ry="1.8" fill="#33302c"/>';
-  g += '<ellipse cx="21.4" cy="25" rx="2.4" ry="1.4" fill="#f2a0a0" opacity="0.55"/><ellipse cx="38.6" cy="25" rx="2.4" ry="1.4" fill="#f2a0a0" opacity="0.55"/>';
-  if(acc !== 11) g += '<path d="M26.8,26.2 Q30,28.8 33.2,26.2" stroke="#a05a3a" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
-  if((x >>> 15) % 5 === 0 && !hood) g += '<path d="M25,28.4 Q30,33 35,28.4 Q30,30.6 25,28.4 Z" fill="' + hc + '"/>';
+  if(female){
+    g += '<ellipse cx="25.4" cy="20.8" rx="1.55" ry="2.2" fill="#33302c"/><ellipse cx="34.6" cy="20.8" rx="1.55" ry="2.2" fill="#33302c"/>';
+    g += '<circle cx="24.9" cy="20" r="0.55" fill="#ffffff"/><circle cx="34.1" cy="20" r="0.55" fill="#ffffff"/>';
+    g += '<path d="M23.2,18.6 l-1.7,-1.2 M27.6,18.6 l1.7,-1.2 M32.4,18.6 l-1.7,-1.2 M36.8,18.6 l1.7,-1.2" stroke="#33302c" stroke-width="0.9" stroke-linecap="round"/>';
+    g += '<ellipse cx="21" cy="25.2" rx="3" ry="1.8" fill="#f2789f" opacity="0.65"/><ellipse cx="39" cy="25.2" rx="3" ry="1.8" fill="#f2789f" opacity="0.65"/>';
+    if(acc !== 11) g += '<path d="M27.2,26.4 Q30,28.6 32.8,26.4 Q30,27.4 27.2,26.4 Z" fill="#e75480"/>';
+  } else {
+    g += '<ellipse cx="25.4" cy="20.8" rx="1.25" ry="1.8" fill="#33302c"/><ellipse cx="34.6" cy="20.8" rx="1.25" ry="1.8" fill="#33302c"/>';
+    g += '<ellipse cx="21.4" cy="25" rx="2.4" ry="1.4" fill="#f2a0a0" opacity="0.55"/><ellipse cx="38.6" cy="25" rx="2.4" ry="1.4" fill="#f2a0a0" opacity="0.55"/>';
+    if(acc !== 11) g += '<path d="M26.8,26.2 Q30,28.8 33.2,26.2" stroke="#a05a3a" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
+    if((x >>> 15) % 5 === 0 && !hood) g += '<path d="M25,28.4 Q30,33 35,28.4 Q30,30.6 25,28.4 Z" fill="' + hc + '"/>';
+  }
   // アクセサリー
   if(acc === 2) g += '<g fill="none" stroke="#33302c" stroke-width="1.2"><circle cx="25.4" cy="20.8" r="4.1"/><circle cx="34.6" cy="20.8" r="4.1"/><path d="M29.5,20.4 h1 M21.3,20 L17.6,18.8 M38.7,20 L42.4,18.8"/></g>';
   else if(acc === 3) g += '<g fill="none" stroke="#33302c" stroke-width="1.2"><rect x="21.4" y="16.9" width="8" height="7.4" rx="1.4"/><rect x="30.6" y="16.9" width="8" height="7.4" rx="1.4"/><path d="M29.4,19.6 h1.2"/></g>';
@@ -1003,8 +1055,14 @@ function charSVG(h, used, spec){
   else if(acc === 25) g += '<path d="M22.4,33.6 Q30,41 37.6,33.6" fill="none" stroke="#d9a441" stroke-width="1.5"/><circle cx="30" cy="38.6" r="2.4" fill="#f6c453" stroke="#d9a441" stroke-width="0.7"/>';
   else if(acc === 26) g += '<path d="M18.6,13.4 a12.6,11 0 0 1 22.8,0" fill="none" stroke="#33302c" stroke-width="1.8"/><path d="M19,11 L16.8,3.6 L23.4,7.6 Z" fill="#33302c"/><path d="M41,11 L43.2,3.6 L36.6,7.6 Z" fill="#33302c"/><path d="M19.8,9.4 L18.8,6.2 L21.8,8 Z" fill="#f6c8c8"/><path d="M40.2,9.4 L41.2,6.2 L38.2,8 Z" fill="#f6c8c8"/>';
   else if(acc === 27) g += '<ellipse cx="30" cy="3.4" rx="8.6" ry="2.5" fill="none" stroke="#ffd94d" stroke-width="2.2"/>';
+  if(female){
+    const SP = [[7,14],[53,10],[4,40],[56,36],[10,66],[51,62]];
+    SP.forEach((pt,i)=>{
+      g += '<path class="spark" style="animation-delay:' + (i * 0.27) + 's" transform="translate(' + pt[0] + ',' + pt[1] + ')" d="M0,-4.6 L1.2,-1.2 L4.6,0 L1.2,1.2 L0,4.6 L-1.2,1.2 L-4.6,0 L-1.2,-1.2 Z" fill="' + (i % 2 ? '#ffb7d5' : '#ffd94d') + '"/>';
+    });
+  }
   const wholeCls = motion === 5 ? ' m-jump' : motion === 6 ? ' m-sway' : motion === 7 ? ' m-spin' : motion === 8 ? ' m-bow' : motion === 10 ? ' m-dance' : '';
-  return '<svg class="pchar' + wholeCls + '" viewBox="0 0 60 88" aria-hidden="true">' + g + '</svg>';
+  return '<svg class="pchar' + wholeCls + (female ? ' female' : '') + '" viewBox="0 0 60 88" aria-hidden="true">' + g + '</svg>';
 }
 function renderGather(list){
   const el = document.getElementById("gatherStatus"); if(!el) return;
@@ -1030,8 +1088,9 @@ function renderParty(list){
     const mini = e.marks.map(m=>{ const mm = MARKS.find(x=>x.sym===m); return mm? '<img src="'+mm.img+'" alt="'+m+'">' : '<span style="width:11px;display:inline-block;color:#bbb">―</span>'; }).join("");
     const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
     const spec = e.preview ? null : parseAvatarSpec(allAvatars[e.id]);
-    d.dataset.spec = (spec || autoAvatarSpec(h, new Set(used)).idx).join(",");
-    d.innerHTML = '<div class="label" translate="no">'+nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used, spec);
+    if(isFemaleName(e.name)) d.classList.add("female");
+    d.dataset.spec = (spec || autoSpecFor(e.name, h, new Set(used)).idx).join(",");
+    d.innerHTML = '<div class="label" translate="no">'+nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used, spec, e.name);
     if(!e.preview){
       const FALLBACK_LINES = ["よろしくお願いします！", "楽しみにしています！", "当日よろしくね！", "参加予定です！"];
       d.dataset.comment = (e.comment && String(e.comment).trim())
@@ -1070,8 +1129,8 @@ function openCustomize(id){
     const i = allData.indexOf(e);
     const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
     const used = new Set();
-    allData.slice(0, i).forEach((o,j)=>{ if(!parseAvatarSpec(allAvatars[o.id])) autoAvatarSpec((hashStr(o.name||("p"+j)) >>> 0) + j * 7, used); });
-    avatarSpec = autoAvatarSpec(h, used).idx.slice();
+    allData.slice(0, i).forEach((o,j)=>{ if(!parseAvatarSpec(allAvatars[o.id])) autoSpecFor(o.name, (hashStr(o.name||("p"+j)) >>> 0) + j * 7, used); });
+    avatarSpec = autoSpecFor(e.name, h, used).idx.slice();
   }
   document.getElementById("avatarTitle").textContent = (e.name || "") + " さんのキャラをカスタマイズ";
   renderAvatarEditor();
@@ -1082,7 +1141,7 @@ function renderAvatarEditor(){
   const i = e ? allData.indexOf(e) : 0;
   const h = (hashStr((e && e.name) || "p") >>> 0) + i * 7;
   const pv = document.getElementById("avatarPreview");
-  pv.innerHTML = charSVG(h, new Set(), avatarSpec);
+  pv.innerHTML = charSVG(h, new Set(), avatarSpec, e ? e.name : null);
   document.getElementById("avatarRows").innerHTML = AVATAR_CATS.map((c,j)=>
     '<div class="av-row"><span class="av-name">' + c.label + '</span>'
     + '<button type="button" class="av-arrow" aria-label="前へ" onclick="avatarStep(' + j + ',-1)">◀</button>'
@@ -1107,8 +1166,8 @@ function avatarReset(){
   const i = e ? allData.indexOf(e) : 0;
   const h = (hashStr((e && e.name) || "p") >>> 0) + i * 7;
   const used = new Set();
-  allData.slice(0, i).forEach((o,j)=>{ if(!parseAvatarSpec(allAvatars[o.id])) autoAvatarSpec((hashStr(o.name||("p"+j)) >>> 0) + j * 7, used); });
-  avatarSpec = autoAvatarSpec(h, used).idx.slice();
+  allData.slice(0, i).forEach((o,j)=>{ if(!parseAvatarSpec(allAvatars[o.id])) autoSpecFor(o.name, (hashStr(o.name||("p"+j)) >>> 0) + j * 7, used); });
+  avatarSpec = autoSpecFor(e.name, h, used).idx.slice();
   renderAvatarEditor();
   toast("自動生成の姿に戻しました。「保存する」で確定します");
 }
