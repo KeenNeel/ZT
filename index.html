@@ -498,6 +498,8 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 .pchar .arm-org-r{animation:orgArmR 4.8s ease-in-out infinite}
 @keyframes orgArmL{0%,12%,100%{transform:rotate(48deg)}38%,58%{transform:rotate(108deg)}48%{transform:rotate(92deg)}78%{transform:rotate(48deg)}}
 @keyframes orgArmR{0%,12%,100%{transform:rotate(-48deg)}38%,58%{transform:rotate(-108deg)}48%{transform:rotate(-92deg)}78%{transform:rotate(-48deg)}}
+.latest-flash{outline:3px solid #e8a13a;outline-offset:2px;border-radius:10px;animation:latestPulse 1s ease-in-out 3}
+@keyframes latestPulse{0%,100%{outline-color:#e8a13a}50%{outline-color:#ffd97a}}
 </style>
 </head>
 <body>
@@ -896,7 +898,7 @@ function renderAll(){
   });
   const rc = document.getElementById("respCount"); if(rc) rc.textContent = "回答者 " + allData.length + "名";
   const t = document.getElementById("tally");
-  const personHead = e=>'<th translate="no" class="person-h'+(e.preview?" preview-h":"")+'" '+(e.preview? '' : 'onclick="startEdit(\''+e.id+'\')" title="クリックで変更・削除"')+'>'+(e.preview? "入力中" : esc(e.name) + (e.saved && document.getElementById("formCard").style.display !== "none"? '<span class="svtag">入力済</span>' : ""))+'</th>';
+  const personHead = e=>'<th translate="no" data-id="'+e.id+'" class="person-h'+(e.preview?" preview-h":"")+'" '+(e.preview? '' : 'onclick="startEdit(\''+e.id+'\')" title="クリックで変更・削除"')+'>'+(e.preview? "入力中" : esc(e.name) + (e.saved && document.getElementById("formCard").style.display !== "none"? '<span class="svtag">入力済</span>' : ""))+'</th>';
   if(orient === "h"){
     /* 横表示：行=日程、列=回答者（本家形式） */
     let h = '<table class="grid"><tr><th class="slotname">日程</th>'
@@ -929,6 +931,35 @@ function renderAll(){
   renderParty(list);
   updateCtaLabels();
   syncGridScroll();
+  initialScrollToLatest(list);
+}
+
+let initialScrollDone = false;
+function initialScrollToLatest(list){
+  if(initialScrollDone || !list || !list.length) return;
+  const cand = list.filter(e=>!e.preview && (e.marks||[]).some(m=>m==="○"||m==="△"));
+  if(!cand.length) return;
+  initialScrollDone = true;
+  const latest = cand.reduce((best,e)=>{
+    const t = Date.parse(e.created_at||"") || 0, bt = Date.parse(best.created_at||"") || 0;
+    if(t !== bt) return t > bt ? e : best;
+    return (e.sort_order||0) > (best.sort_order||0) ? e : best;
+  }, cand[0]);
+  setTimeout(()=>{
+    const wrap = document.getElementById("gridWrap");
+    const th = document.querySelector('#tally th[data-id="'+latest.id+'"]');
+    if(wrap && th && orient === "h"){
+      wrap.scrollLeft = Math.max(0, th.offsetLeft - wrap.clientWidth/2 + th.offsetWidth/2);
+      const top = document.getElementById("gridTopbar"); if(top) top.scrollLeft = wrap.scrollLeft;
+      th.classList.add("latest-flash");
+    }
+    const ch = document.querySelector('#partyCast .char[data-id="'+latest.id+'"]');
+    if(ch){
+      ch.classList.add("latest-flash");
+      ch.scrollIntoView({behavior:"smooth", block:"center", inline:"center"});
+      setTimeout(()=>{ ch.classList.remove("latest-flash"); if(th) th.classList.remove("latest-flash"); }, 3200);
+    }
+  }, 700);
 }
 let gridSyncing = false, gridListenersReady = false;
 let gridAtRight = false;
@@ -1341,7 +1372,7 @@ function renderParty(list){
   startHoldCycle();
   const used = new Set();
   list.forEach((e,i)=>{
-    const d = document.createElement("div"); d.className = "char";
+    const d = document.createElement("div"); d.className = "char"; d.dataset.id = e.id;
     const orgPh = !e.preview && isOrganizerEntry(e);
     d.style.setProperty("--ph", orgPh ? "0s" : (-(((hashStr(e.name||("p"+i)) >>> 0) % 900) / 100)) + "s");
     const nm = esc((e.name||"入力中").slice(0,6));
