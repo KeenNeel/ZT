@@ -394,6 +394,51 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 @keyframes armToastL{from{transform:rotate(52deg)}to{transform:rotate(72deg)}}
 .bf-fish img{height:26px;animation:fishHop3 1.7s ease-in-out infinite}
 @keyframes fishHop3{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(5deg)}}
+/* v97: 集まり状況・キャラカスタマイズ */
+#gatherStatus{margin-top:16px;background:#fff8e6;border:1px solid #ecd9a8;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.7;color:#5a4a22;text-align:center}
+#gatherStatus b{color:#3d6212}
+#gatherStatus .gs-slot{white-space:nowrap}
+#customBar{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+#customBar .cb-note{font-size:12.5px;color:#666;line-height:1.5;flex:1 1 220px;text-align:left}
+#customBtn{flex:none;background:#fff;border:2px solid var(--green);color:#3d6212;font-weight:700;font-size:14px;border-radius:999px;padding:9px 16px;cursor:pointer}
+#customBtn:active{transform:translateY(1px)}
+#partyScene{margin-top:8px}
+.av-preview{text-align:center;background:linear-gradient(#fffdf5,#ffefd2);border:1px solid #ecd9a8;border-radius:12px;padding:10px 0 4px}
+.av-preview svg.pchar{width:110px;height:auto}
+.av-preview.female svg.pchar{filter:drop-shadow(0 0 7px rgba(255,170,215,.95)) drop-shadow(0 0 16px rgba(255,215,120,.85))}
+#partyCast .char.female{z-index:2}
+#partyCast .char.female svg.pchar{width:65px;filter:drop-shadow(0 0 6px rgba(255,170,215,.95)) drop-shadow(0 0 13px rgba(255,215,120,.85))}
+#partyCast.t1 .char.female svg.pchar{width:54px}
+#partyCast.t2 .char.female svg.pchar{width:47px}
+#partyCast.t3 .char.female svg.pchar{width:40px}
+#partyCast .char.female .label{color:#c2185b;text-shadow:0 0 6px rgba(255,190,220,.9)}
+#partyCast .char.male-auto svg.pchar{width:50px;filter:saturate(.55) brightness(.96)}
+#partyCast.t1 .char.male-auto svg.pchar{width:42px}
+#partyCast.t2 .char.male-auto svg.pchar{width:37px}
+#partyCast.t3 .char.male-auto svg.pchar{width:31px}
+.pchar .spk{transform-box:fill-box;transform-origin:center;animation:spkTw 1.5s ease-in-out infinite alternate}
+@keyframes spkTw{from{opacity:.25;transform:scale(.65) rotate(0deg)}to{opacity:1;transform:scale(1.15) rotate(25deg)}}
+.av-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.av-row .av-name{flex:0 0 74px;font-size:13.5px;font-weight:700;color:#444}
+.av-row .av-arrow{flex:0 0 46px;height:42px;font-size:17px;border:2px solid #cfd4dc;background:#fff;border-radius:10px;cursor:pointer}
+.av-row .av-arrow:active{background:#eef6e4}
+.av-row .av-pos{flex:1;text-align:center;font-size:13.5px;color:#555}
+.pchar .arm-wave-l{animation:armWaveL .55s ease-in-out infinite alternate}
+@keyframes armWaveL{from{transform:rotate(128deg)}to{transform:rotate(158deg)}}
+.pchar .arm-clap-l{animation:armClapL .38s ease-in-out infinite alternate}
+@keyframes armClapL{from{transform:rotate(38deg)}to{transform:rotate(66deg)}}
+.pchar .arm-clap-r{animation:armClapR .38s ease-in-out infinite alternate}
+@keyframes armClapR{from{transform:rotate(-38deg)}to{transform:rotate(-66deg)}}
+.pchar.m-jump{animation:charJump .7s ease-in-out infinite}
+@keyframes charJump{0%,100%{transform:translateY(0)}45%{transform:translateY(-9px)}}
+.pchar.m-sway{transform-origin:50% 92%;animation:charSway 1.8s ease-in-out infinite}
+@keyframes charSway{0%,100%{transform:rotate(-4.5deg)}50%{transform:rotate(4.5deg)}}
+.pchar.m-spin{transform-origin:50% 55%;animation:charSpin 2.6s ease-in-out infinite}
+@keyframes charSpin{0%{transform:rotateY(0)}50%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.pchar.m-bow{transform-origin:50% 78%;animation:charBow 2.2s ease-in-out infinite}
+@keyframes charBow{0%,55%,100%{transform:rotate(0)}25%,40%{transform:rotate(9deg) translateY(2px)}}
+.pchar.m-dance{transform-origin:50% 92%;animation:charDance .62s ease-in-out infinite alternate}
+@keyframes charDance{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-6px)}}
 </style>
 </head>
 <body>
@@ -443,6 +488,11 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
   <p class="sec-note">・各自の出欠状況を変更するには、表の名前 (または下のキャラクター) をクリックしてください。<br>・表の右端が最新の登録者です。ほかの人は、上下のスクロールバーを左右に動かすか、「表示切替」で縦表示にして確認してください。</p>
   <div class="grid-outer"><div class="grid-topbar" id="gridTopbar"><div id="gridTopSpacer"></div></div><div class="grid-wrap" id="gridWrap"><div id="tally"></div></div><div class="grid-fade-l" id="gridFadeL">◀</div><div class="grid-fade" id="gridFade">▶</div></div>
 
+  <div id="gatherStatus">現在の集まり状況を読み込み中…</div>
+  <div id="customBar">
+    <button type="button" id="customBtn" onclick="openCustomizeOwn()">🎨 キャラをカスタマイズ</button>
+    <span class="cb-note">キャラクターをクリックすると、服装・被り物・動きなどを自分好みにカスタマイズできます（出欠の変更もここからできます）。女性のキャラクターは華やかに表示されます✨</span>
+  </div>
   <div id="partyScene">
     <div class="venue-deco"><svg viewBox="0 0 720 92" preserveAspectRatio="none" aria-hidden="true">'
   + '<path d="M0,6 Q120,34 240,10 Q360,-8 480,10 Q600,30 720,6" fill="none" stroke="#c9a86a" stroke-width="1.6"/>'
@@ -661,6 +711,7 @@ const DEMO =!GAS_URL;
 let answers = [null,null,null,null]; // 最初はどれも押されていない
 let allData = []; // サーバー(またはデモ保存)から読んだ全回答
 let allThreads = {}; // 「皆より」: {回答ID: {text: "皆で書く共有テキスト", updated: 更新日時}}
+let allAvatars = {}; // キャラカスタマイズ: {回答ID: "skin,hs,hc,outfit,oc,acc,motion"}
 let editing = null; // {id, version} 編集中
 let myTokens = JSON.parse(localStorage.getItem("zke_tokyo_tokens")||"{}"); // id -> 編集トークン
 
@@ -825,27 +876,100 @@ function syncGridScroll(){
 }
 /* ---- テーブルを囲むギミック：本家風フラットデザインのキャラがテーブルを囲む ---- */
 function hashStr(str){ let h = 0; const t = String(str||""); for(let i=0;i<t.length;i++){ h = (h * 31 + t.charCodeAt(i)) >>> 0; } return h; }
-const SKIN_TONES = ["#f7d3ac","#f2c08d","#e6ab77","#cf8d58","#a96b3f"];
-const HAIR_COLORS2 = ["#33302c","#5a4232","#8a6844","#b3aa9c","#c96f4a","#6e4a5e","#3f5875","#d9c9a3","#7a3b2e"];
-const OUTFIT_COLORS = [["#7d8ca3","#5d6d84"],["#a26769","#7d4c4e"],["#7a9e7e","#5c7d60"],["#c2a878","#a08654"],["#9785b5","#776799"],["#c07a45","#9c5c2e"],["#5e8f8a","#44706b"],["#b5546a","#93404f"],["#4c4c55","#33333a"],["#d9d4c5","#b0a888"]];
+const SKIN_TONES = ["#f7d3ac","#f2c08d","#e6ab77","#cf8d58","#a96b3f","#fbe3c8","#f0b8a0","#7d4f30"];
+const HAIR_COLORS2 = ["#33302c","#5a4232","#8a6844","#b3aa9c","#c96f4a","#6e4a5e","#3f5875","#d9c9a3","#7a3b2e","#e8e4da","#2e6e5e","#a03a5e","#e08a2e","#4a7ab5","#8e44ad","#1c1c22"];
+const OUTFIT_COLORS = [["#7d8ca3","#5d6d84"],["#a26769","#7d4c4e"],["#7a9e7e","#5c7d60"],["#c2a878","#a08654"],["#9785b5","#776799"],["#c07a45","#9c5c2e"],["#5e8f8a","#44706b"],["#b5546a","#93404f"],["#4c4c55","#33333a"],["#d9d4c5","#b0a888"],["#e74c3c","#b03a2e"],["#f39c12","#c87f0a"],["#27ae60","#1e8449"],["#2980b9","#1f6391"],["#8e44ad","#6c3483"],["#e91e63","#ad1457"],["#00acc1","#007c91"],["#fdd835","#c6a700"],["#6d4c41","#4e342e"],["#eceff1","#b0bec5"]];
 const ACC_COLORS = ["#c0392b","#2471a3","#4a9e4a","#e8a13a","#7d3c98","#333333"];
-function charSVG(h, used){
-  let skin, hs, hc, outfit, oc, acc, key, tries = 0, x = h;
+/* キャラカスタマイズ: spec = [肌,髪型,髪色,服装,服の色,被り物・小物,動き] のインデックス配列。
+   自動生成は従来の範囲のまま（既存キャラの見た目を変えない）。拡張分はカスタマイズでのみ選べる。 */
+const AVATAR_CATS = [
+  {key:"skin",   label:"肌の色",       n:8},
+  {key:"hs",     label:"髪型",         n:18},
+  {key:"hc",     label:"髪の色",       n:16},
+  {key:"outfit", label:"服装",         n:20},
+  {key:"oc",     label:"服の色",       n:20},
+  {key:"acc",    label:"被り物・小物", n:28},
+  {key:"motion", label:"動き",         n:12}
+];
+function parseAvatarSpec(str){
+  if(!str || typeof str !== "string") return null;
+  const a = str.split(",").map(v=>parseInt(v, 10));
+  if(a.length !== AVATAR_CATS.length || a.some(v=>!isFinite(v) || v < 0)) return null;
+  return a.map((v,i)=> v % AVATAR_CATS[i].n);
+}
+function autoAvatarSpec(h, used){
+  let idx, key, tries = 0, x = h;
   do {
     x = h + tries * 131;
-    skin = SKIN_TONES[x % 5];
-    hs = (x >>> 3) % 10;
-    hc = HAIR_COLORS2[(x >>> 5) % 9];
-    outfit = (x >>> 7) % 12;
-    oc = OUTFIT_COLORS[(x >>> 9) % 10];
-    acc = (x >>> 11) % 14;
-    key = [skin, hs, hc, outfit, oc[0], acc].join("|");
+    idx = [x % 5, (x >>> 3) % 10, (x >>> 5) % 9, (x >>> 7) % 12, (x >>> 9) % 10, (x >>> 11) % 14, (x >>> 17) % 4];
+    key = idx.slice(0, 6).join("|");
     tries++;
-  } while (used.has(key) && tries < 40);
-  used.add(key);
+  } while (used && used.has(key) && tries < 40);
+  if(used) used.add(key);
+  return {idx, x};
+}
+/* 女性判定: 名前から女性と分かる場合のみ true（保守的に。姓のみ・不明は false） */
+function isFemaleName(name){
+  const n = String(name || "").normalize("NFKC").replace(/[\s　]/g, "");
+  if(!n) return false;
+  const KNOWN = ["吉田あゆみ","山岸京子","高見優子"];
+  if(KNOWN.indexOf(n) >= 0) return true;
+  // 男性名の末尾は優先して false
+  if(/[郎夫雄彦一二三四五司也太介平治樹人史典輔助吾浩健明博隆勝茂清正剛進修淳整之傳]$/.test(n)) return false;
+  // 漢字の女性名末尾（姓のみの2文字以下は判定しない）
+  if(n.length >= 3 && /[子美恵香奈菜花愛咲莉華姫乃音羽雪月江代里穂帆葵凛蘭桜桃菫]$/.test(n)) return true;
+  // 漢字の姓＋ひらがなの女性名（例: 吉田あゆみ）
+  if(/^[一-龯々]{1,3}[ぁ-ん]{2,}$/.test(n) && /[みかねえりこらゆ]$/.test(n)) return true;
+  // ひらがなのみの既知の女性名
+  const HIRA = ["あゆみ","ゆうこ","きょうこ","さくら","あい","めい","ゆい","あおい","ひまり","つむぎ","はな","ゆき","あかり","みさき","ななみ","えみ","かおり","ゆかり","まり","りえ","ともこ","けいこ","ようこ","なおこ","れいこ","みほ","さおり","ちか","あすか","まゆみ","ひろみ","くみこ","あけみ"];
+  if(HIRA.indexOf(n) >= 0) return true;
+  return false;
+}
+/* 性別に応じた自動生成: 女性は華やかに、男性は地味めに */
+function genderAutoSpec(h, used, female){
+  const pick = (arr, v) => arr[Math.abs(v) % arr.length];
+  let idx, key, tries = 0, x = h;
+  do {
+    x = h + tries * 131;
+    if(female){
+      idx = [
+        pick([5,0,6,1,5,0], x),
+        pick([1,15,2,14,11,1,15,10,12,5], x >>> 3),
+        pick([0,1,2,8,1,0,5,11], x >>> 5),
+        pick([1,1,1,13,19,1,12,10], x >>> 7),
+        pick([15,10,11,14,7,17,16,12,15,1], x >>> 9),
+        pick([15,14,25,16,27,15,14,17,6,25], x >>> 11),
+        pick([0,4,9,3,11,6,0,4], x >>> 17)
+      ];
+    } else {
+      idx = [
+        x % 5,
+        pick([0,4,8,7,3,9,0,8,4,5], x >>> 3),
+        (x >>> 5) % 9,
+        pick([0,8,2,3,0,9,4,6,8,11], x >>> 7),
+        pick([0,8,18,3,2,6,0,8], x >>> 9),
+        pick([0,1,0,2,5,1,0,8,1,3], x >>> 11),
+        pick([2,1,2,0,2,3], x >>> 17)
+      ];
+    }
+    key = idx.slice(0, 6).join("|");
+    tries++;
+  } while (used && used.has(key) && tries < 40);
+  if(used) used.add(key);
+  return {idx, x};
+}
+function charSVG(h, used, spec, female){
+  const auto = spec ? null : genderAutoSpec(h, used, female);
+  const idx = spec || auto.idx;
+  const x = spec ? h : auto.x;
+  const skin = SKIN_TONES[idx[0] % SKIN_TONES.length];
+  const hs = idx[1], hc = HAIR_COLORS2[idx[2] % HAIR_COLORS2.length];
+  const outfit = idx[3], oc = OUTFIT_COLORS[idx[4] % OUTFIT_COLORS.length];
+  const acc = idx[5], motion = idx[6];
   const ac = ACC_COLORS[(x >>> 13) % 6];
   const hood = (acc === 10 || acc === 11 || acc === 13);
   let g = "";
+  if(female) g += '<ellipse cx="30" cy="42" rx="27" ry="40" fill="#ffe9f4" opacity="0.75"/><ellipse cx="30" cy="42" rx="21" ry="33" fill="#fff6d8" opacity="0.8"/>';
   // 脚と靴（歩く動き）
   if(outfit === 1){
     g += '<g class="leg-l"><path d="M24,64 h5.4 l0.6,16 h-4.6 l-1.2,-11 Z" fill="' + skin + '"/><ellipse cx="24.6" cy="83" rx="4.6" ry="2.2" fill="#3a3230"/></g>'
@@ -855,11 +979,12 @@ function charSVG(h, used){
       + '<g class="leg-r"><rect x="31.4" y="62" width="6" height="19" fill="#46536b"/><ellipse cx="35.4" cy="83" rx="4.6" ry="2.2" fill="#3a3230"/></g>';
   }
   // 腕（手を振る／飲み物を持つ／歩く振り）
-  const motion = (x >>> 17) % 4;
   const drinkR = '<g><path d="M40.6,52 h6.6 l-1,6.4 h-4.6 Z" fill="#f6c453" stroke="#d9a441" stroke-width="0.7"/><circle cx="42.6" cy="52" r="1.7" fill="#fff7e0"/><circle cx="45" cy="51.6" r="1.5" fill="#fff7e0"/><rect x="43.4" y="58.4" width="1.2" height="3" fill="#c9c9c9"/></g>';
   const drinkL = '<g><path d="M12.8,52 h6.6 l-1,6.4 h-4.6 Z" fill="#b03a4a" stroke="#8e2f38" stroke-width="0.7"/><path d="M16.1,58.4 v3 M13.6,61.4 h5" stroke="#c9c9c9" stroke-width="1.1"/></g>';
-  g += '<g class="arm-l' + (motion === 3 ? ' arm-toast-l' : '') + '"><rect x="13.4" y="38" width="5.4" height="21" rx="2.6" fill="' + oc[1] + '"/><circle cx="16.1" cy="60.6" r="2.9" fill="' + skin + '"/>' + (motion === 3 ? drinkL : '') + '</g>';
-  g += '<g class="arm-r' + (motion === 0 ? ' arm-wave' : motion === 1 ? ' arm-toast' : '') + '"><rect x="41.2" y="38" width="5.4" height="21" rx="2.6" fill="' + oc[1] + '"/><circle cx="43.9" cy="60.6" r="2.9" fill="' + skin + '"/>' + (motion === 1 ? drinkR : '') + '</g>';
+  const armLCls = motion === 3 || motion === 11 ? ' arm-toast-l' : motion === 4 ? ' arm-wave-l' : motion === 9 ? ' arm-clap-l' : '';
+  const armRCls = motion === 0 || motion === 4 ? ' arm-wave' : motion === 1 || motion === 11 ? ' arm-toast' : motion === 9 ? ' arm-clap-r' : '';
+  g += '<g class="arm-l' + armLCls + '"><rect x="13.4" y="38" width="5.4" height="21" rx="2.6" fill="' + oc[1] + '"/><circle cx="16.1" cy="60.6" r="2.9" fill="' + skin + '"/>' + (motion === 3 || motion === 11 ? drinkL : '') + '</g>';
+  g += '<g class="arm-r' + armRCls + '"><rect x="41.2" y="38" width="5.4" height="21" rx="2.6" fill="' + oc[1] + '"/><circle cx="43.9" cy="60.6" r="2.9" fill="' + skin + '"/>' + (motion === 1 || motion === 11 ? drinkR : '') + '</g>';
   // 胴体 (衣装)
   const T = '<rect x="18" y="35" width="24" height="29" rx="4" fill="C1"/>';
   if(outfit === 0){ g += T.replace("C1", "#3c4048") + '<path d="M26,35 h8 l-4,9 Z" fill="#f4f1ea"/><path d="M29.2,40 h1.6 l-0.8,6 Z" fill="#8e2f38"/><rect x="18" y="35" width="24" height="29" rx="4" fill="none" stroke="#2c2f36" stroke-width="0.7"/>';
@@ -873,6 +998,14 @@ function charSVG(h, used){
   } else if(outfit === 8){ g += T.replace("C1", "#f7f4ec") + '<circle cx="27" cy="44" r="1.1" fill="#8a8a8a"/><circle cx="33" cy="44" r="1.1" fill="#8a8a8a"/><circle cx="27" cy="51" r="1.1" fill="#8a8a8a"/><circle cx="33" cy="51" r="1.1" fill="#8a8a8a"/><path d="M26,35 h8 l-4,4.6 Z" fill="#c0392b"/>';
   } else if(outfit === 9){ g += T.replace("C1", "#31435f") + '<path d="M23,35 h14 l-2.4,5.4 h-9.2 Z" fill="#f4f1ea"/><path d="M28.4,40.4 h3.2 l-1.6,3.8 Z" fill="#c0392b"/>';
   } else if(outfit === 10){ g += T.replace("C1", oc[0]) + '<circle cx="24" cy="45" r="2.2" fill="#f4f1ea" opacity="0.8"/><circle cx="33" cy="52" r="2.2" fill="#f4f1ea" opacity="0.8"/><circle cx="27" cy="59" r="2.2" fill="#f4f1ea" opacity="0.8"/><circle cx="36" cy="43" r="1.7" fill="#e74c3c" opacity="0.85"/>';
+  } else if(outfit === 12){ g += T.replace("C1", oc[0]) + '<g fill="#ffd94d"><path d="M25,43 l1.2,2.6 2.8,0.3 -2.1,1.9 0.6,2.8 -2.5,-1.5 -2.5,1.5 0.6,-2.8 -2.1,-1.9 2.8,-0.3 Z"/><path d="M34,52 l1,2.2 2.4,0.3 -1.8,1.6 0.5,2.4 -2.1,-1.3 -2.1,1.3 0.5,-2.4 -1.8,-1.6 2.4,-0.3 Z"/><circle cx="36" cy="42" r="1.3"/><circle cx="24" cy="57" r="1.3"/></g>';
+  } else if(outfit === 13){ g += T.replace("C1", oc[0]) + '<g fill="#f28bb4"><path d="M30,50 q-5,-4.4 -2.6,-7.6 q1.6,-2 2.6,0 q1,-2 2.6,0 q2.4,3.2 -2.6,7.6 Z"/><circle cx="23.4" cy="57" r="1.4"/><circle cx="36.6" cy="57" r="1.4"/></g>';
+  } else if(outfit === 14){ g += T.replace("C1", oc[0]) + '<rect x="22" y="35" width="5" height="29" fill="' + oc[1] + '"/><rect x="33" y="35" width="5" height="29" fill="' + oc[1] + '"/>';
+  } else if(outfit === 15){ g += T.replace("C1", oc[0]) + '<rect x="18" y="35" width="24" height="29" rx="4" fill="none" stroke="' + ac + '" stroke-width="2.4"/><rect x="24" y="35" width="12" height="4" fill="' + ac + '"/>';
+  } else if(outfit === 16){ g += T.replace("C1", oc[0]) + '<path d="M24,41 l4,4 -4,4 -4,-4 Z M36,41 l4,4 -4,4 -4,-4 Z M30,51 l4,4 -4,4 -4,-4 Z" fill="' + oc[1] + '" opacity="0.85"/>';
+  } else if(outfit === 17){ g += T.replace("C1", oc[0]) + '<path d="M18,64 L42,35 v29 Z" fill="' + oc[1] + '"/>';
+  } else if(outfit === 18){ g += T.replace("C1", oc[0]) + '<rect x="21" y="47" width="7" height="6.4" rx="1" fill="' + oc[1] + '"/><rect x="32" y="47" width="7" height="6.4" rx="1" fill="' + oc[1] + '"/><circle cx="30" cy="41" r="1.2" fill="#f4f1ea"/><circle cx="30" cy="47" r="1.2" fill="#f4f1ea"/><circle cx="30" cy="53" r="1.2" fill="#f4f1ea"/>';
+  } else if(outfit === 19){ g += T.replace("C1", oc[0]) + '<g fill="#f4f1ea" opacity="0.9"><circle cx="24" cy="43" r="3"/><circle cx="35" cy="49" r="3"/><circle cx="25" cy="57" r="3"/><circle cx="37" cy="40" r="2.2"/></g>';
   } else { g += T.replace("C1", oc[0]) + '<rect x="18" y="35" width="4" height="29" fill="#f4f1ea" opacity="0.7"/><rect x="38" y="35" width="4" height="29" fill="#f4f1ea" opacity="0.7"/><rect x="26.4" y="45" width="7.2" height="9" rx="1" fill="#f4f1ea" opacity="0.9"/>'; }
   // 被り物の背面
   if(acc === 10) g += '<circle cx="30" cy="20" r="15.6" fill="#e8a13a"/><path d="M17,10 l-2.4,-7.4 L22,4.6 Z" fill="#e8a13a"/><path d="M43,10 l2.4,-7.4 L38,4.6 Z" fill="#e8a13a"/><path d="M17.6,9 l-1.2,-3.8 L20.6,6 Z" fill="#f6c8c8"/><path d="M42.4,9 l1.2,-3.8 L39.4,6 Z" fill="#f6c8c8"/>';
@@ -893,15 +1026,31 @@ function charSVG(h, used){
     else if(hs === 6) g += '<path d="M17.4,20.6 a12.6,12.6 0 0 1 25.2,0 l-1.8,-4.4 a10.4,9 0 0 0 -21.6,0 Z" fill="' + hc + '"/><circle cx="43.4" cy="12.4" r="4" fill="' + hc + '"/><path d="M43.4,14 q3.4,9 1.6,17 l-4.4,0 q1,-9 0,-16 Z" fill="' + hc + '"/>';
     else if(hs === 7) g += '<ellipse cx="26" cy="11.4" rx="3.4" ry="1.7" fill="#ffffff" opacity="0.35"/>';
     else if(hs === 8) g += '<path d="M17.4,20.6 a12.6,12.6 0 0 1 25.2,0 l-2.6,-3 a10.8,9.6 0 0 0 -20,0 Z" fill="' + hc + '"/><rect x="29.3" y="8.2" width="1.4" height="5" fill="' + skin + '"/>';
+    else if(hs === 10) g += '<path d="M17.4,20.6 a12.6,12.6 0 0 1 25.2,0 l-1.8,-4.8 a10.4,9.4 0 0 0 -21.6,0 Z" fill="' + hc + '"/><circle cx="15.6" cy="15" r="3.4" fill="' + hc + '"/><circle cx="44.4" cy="15" r="3.4" fill="' + hc + '"/><path d="M14,17 q-3,12 0.6,22 l4.6,0 q-1.8,-11 -1,-20 Z" fill="' + hc + '"/><path d="M46,17 q3,12 -0.6,22 l-4.6,0 q1.8,-11 1,-20 Z" fill="' + hc + '"/>';
+    else if(hs === 11) g += '<path d="M17.4,20.6 a12.6,12.6 0 0 1 25.2,0 l-1.8,-4.4 a10.4,9 0 0 0 -21.6,0 Z" fill="' + hc + '"/><g fill="' + hc + '"><circle cx="43" cy="22" r="3.2"/><circle cx="44.4" cy="28" r="3"/><circle cx="43" cy="34" r="2.8"/><circle cx="44.4" cy="40" r="2.5"/></g><rect x="42.6" y="42" width="3.4" height="2.2" rx="1" fill="' + ac + '"/>';
+    else if(hs === 12) g += '<path d="M17.4,20.6 a12.6,12.6 0 0 1 25.2,0 l-1.8,-4.4 a10.4,9 0 0 0 -21.6,0 Z" fill="' + hc + '"/><circle cx="19.4" cy="7.4" r="4.4" fill="' + hc + '"/><circle cx="40.6" cy="7.4" r="4.4" fill="' + hc + '"/>';
+    else if(hs === 13) g += '<g fill="' + hc + '"><circle cx="30" cy="13" r="12.4"/><circle cx="19.6" cy="17" r="7.4"/><circle cx="40.4" cy="17" r="7.4"/></g><circle cx="30" cy="20.6" r="11" fill="' + skin + '"/>';
+    else if(hs === 14) g += '<path d="M16.4,31 a13.6,14 0 0 1 27.2,0 l-2.4,0 a11.4,11 0 0 0 -22.4,0 Z" fill="' + hc + '"/><rect x="15.4" y="19" width="4.6" height="13" rx="2.2" fill="' + hc + '"/><rect x="40" y="19" width="4.6" height="13" rx="2.2" fill="' + hc + '"/>';
+    else if(hs === 15) g += '<rect x="14.6" y="11" width="6.4" height="40" rx="3" fill="' + hc + '"/><rect x="39" y="11" width="6.4" height="40" rx="3" fill="' + hc + '"/><path d="M17.4,19 a12.6,12 0 0 1 25.2,0 l-12.6,-6.4 Z" fill="' + hc + '"/>';
+    else if(hs === 16) g += '<path d="M26.6,14 q0.6,-12 3.4,-13.4 q2.8,1.4 3.4,13.4 q-3.4,-2.6 -6.8,0 Z" fill="' + hc + '"/>';
+    else if(hs === 17) g += '<g fill="' + hc + '"><circle cx="20.4" cy="13.4" r="4.6"/><circle cx="26" cy="9.6" r="5"/><circle cx="32.4" cy="9.2" r="5"/><circle cx="38.6" cy="12.6" r="4.8"/><circle cx="17.8" cy="19" r="3.8"/><circle cx="42.2" cy="19" r="3.8"/></g>';
     else g += '<rect x="26.8" y="1.6" width="6.4" height="13" rx="3" fill="' + hc + '"/><path d="M17.4,20.6 a12.6,12.6 0 0 1 25.2,0 l-4,-2 a10.6,9.4 0 0 0 -17.2,0 Z" fill="' + hc + '"/>';
   }
   // 顔
   if(acc === 13) g += '<ellipse cx="25.3" cy="20.6" rx="3.1" ry="3.9" fill="#33302c"/><ellipse cx="34.7" cy="20.6" rx="3.1" ry="3.9" fill="#33302c"/>';
   if(acc === 11) g += '<ellipse cx="30" cy="26.4" rx="5" ry="3.6" fill="#efe0c8"/><path d="M28.4,24.8 h3.2 l-1.6,1.9 Z" fill="#5a4232"/>';
-  g += '<ellipse cx="25.4" cy="20.8" rx="1.25" ry="1.8" fill="#33302c"/><ellipse cx="34.6" cy="20.8" rx="1.25" ry="1.8" fill="#33302c"/>';
-  g += '<ellipse cx="21.4" cy="25" rx="2.4" ry="1.4" fill="#f2a0a0" opacity="0.55"/><ellipse cx="38.6" cy="25" rx="2.4" ry="1.4" fill="#f2a0a0" opacity="0.55"/>';
-  if(acc !== 11) g += '<path d="M26.8,26.2 Q30,28.8 33.2,26.2" stroke="#a05a3a" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
-  if((x >>> 15) % 5 === 0 && !hood) g += '<path d="M25,28.4 Q30,33 35,28.4 Q30,30.6 25,28.4 Z" fill="' + hc + '"/>';
+  if(female){
+    g += '<ellipse cx="25.4" cy="20.8" rx="1.7" ry="2.4" fill="#33302c"/><ellipse cx="34.6" cy="20.8" rx="1.7" ry="2.4" fill="#33302c"/>';
+    g += '<circle cx="24.9" cy="19.9" r="0.62" fill="#ffffff"/><circle cx="34.1" cy="19.9" r="0.62" fill="#ffffff"/>';
+    g += '<path d="M23.2,19.2 l-1.9,-1.5 M23.7,18.3 l-1.3,-2 M36.8,19.2 l1.9,-1.5 M36.3,18.3 l1.3,-2" stroke="#33302c" stroke-width="0.95" stroke-linecap="round"/>';
+    g += '<ellipse cx="21.2" cy="25" rx="2.9" ry="1.7" fill="#f78fb0" opacity="0.85"/><ellipse cx="38.8" cy="25" rx="2.9" ry="1.7" fill="#f78fb0" opacity="0.85"/>';
+    if(acc !== 11) g += '<path d="M27,26.1 Q30,28.9 33,26.1 Q30,27.3 27,26.1 Z" fill="#e0457b"/>';
+  } else {
+    g += '<ellipse cx="25.4" cy="20.8" rx="1.25" ry="1.8" fill="#33302c"/><ellipse cx="34.6" cy="20.8" rx="1.25" ry="1.8" fill="#33302c"/>';
+    g += '<ellipse cx="21.4" cy="25" rx="2.4" ry="1.4" fill="#f2a0a0" opacity="0.55"/><ellipse cx="38.6" cy="25" rx="2.4" ry="1.4" fill="#f2a0a0" opacity="0.55"/>';
+    if(acc !== 11) g += '<path d="M26.8,26.2 Q30,28.8 33.2,26.2" stroke="#a05a3a" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
+    if((x >>> 15) % 5 === 0 && !hood) g += '<path d="M25,28.4 Q30,33 35,28.4 Q30,30.6 25,28.4 Z" fill="' + hc + '"/>';
+  }
   // アクセサリー
   if(acc === 2) g += '<g fill="none" stroke="#33302c" stroke-width="1.2"><circle cx="25.4" cy="20.8" r="4.1"/><circle cx="34.6" cy="20.8" r="4.1"/><path d="M29.5,20.4 h1 M21.3,20 L17.6,18.8 M38.7,20 L42.4,18.8"/></g>';
   else if(acc === 3) g += '<g fill="none" stroke="#33302c" stroke-width="1.2"><rect x="21.4" y="16.9" width="8" height="7.4" rx="1.4"/><rect x="30.6" y="16.9" width="8" height="7.4" rx="1.4"/><path d="M29.4,19.6 h1.2"/></g>';
@@ -912,9 +1061,39 @@ function charSVG(h, used){
   else if(acc === 8) g += '<rect x="17.6" y="13.4" width="24.8" height="4.4" fill="#f4f1ea"/><rect x="17.6" y="15" width="24.8" height="1.3" fill="#c0392b"/><path d="M41,15.6 q4.6,1.4 4,6.4" stroke="#f4f1ea" stroke-width="2.2" fill="none"/>';
   else if(acc === 9) g += '<g fill="#f7f4ec"><circle cx="23.6" cy="9.6" r="4.6"/><circle cx="30" cy="7" r="5.2"/><circle cx="36.4" cy="9.6" r="4.6"/><rect x="19.6" y="11.4" width="20.8" height="4.4" rx="1.6"/></g>';
   else if(acc === 12) g += '<ellipse cx="21.4" cy="3.6" rx="2.9" ry="6.4" fill="#f2b8c6" transform="rotate(-13 21.4 3.6)"/><ellipse cx="38.6" cy="3.6" rx="2.9" ry="6.4" fill="#f2b8c6" transform="rotate(13 38.6 3.6)"/><ellipse cx="21.4" cy="4" rx="1.3" ry="3.9" fill="#fbe3ea" transform="rotate(-13 21.4 4)"/><ellipse cx="38.6" cy="4" rx="1.3" ry="3.9" fill="#fbe3ea" transform="rotate(13 38.6 4)"/><path d="M18,12.6 a12.4,11 0 0 1 24,0 l0,2.4 a12.4,10 0 0 0 -24,0 Z" fill="#e2708a"/>';
-  return '<svg class="pchar" viewBox="0 0 60 88" aria-hidden="true">' + g + '</svg>';
+  else if(acc === 14) g += '<g fill="' + ac + '"><path d="M38,9 L30.6,12.4 L38,15.8 Z"/><path d="M23,9 L30.4,12.4 L23,15.8 Z"/><circle cx="30.5" cy="12.4" r="2.3"/></g>';
+  else if(acc === 15) g += '<g><g fill="#f28bb4"><circle cx="39.4" cy="7.6" r="2.6"/><circle cx="42.8" cy="10" r="2.6"/><circle cx="41.4" cy="13.4" r="2.6"/><circle cx="38" cy="13" r="2.6"/><circle cx="37.4" cy="9.8" r="2.6"/></g><circle cx="40" cy="10.6" r="2" fill="#ffd94d"/></g>';
+  else if(acc === 16) g += '<path d="M40,5.4 l1.6,3.6 3.9,0.4 -2.9,2.6 0.8,3.8 -3.4,-2 -3.4,2 0.8,-3.8 -2.9,-2.6 3.9,-0.4 Z" fill="#ffd94d" stroke="#d9a441" stroke-width="0.7"/>';
+  else if(acc === 17) g += '<path d="M20,13.4 L19,4.6 L25.4,9.4 L30,2.8 L34.6,9.4 L41,4.6 L40,13.4 Z" fill="#f6c453" stroke="#d9a441" stroke-width="0.8"/><circle cx="30" cy="10.6" r="1.7" fill="#c0392b"/><circle cx="23.6" cy="11" r="1.3" fill="#2471a3"/><circle cx="36.4" cy="11" r="1.3" fill="#27ae60"/>';
+  else if(acc === 18) g += '<ellipse cx="31" cy="11" rx="13.4" ry="5" fill="' + ac + '" transform="rotate(-7 31 11)"/><rect x="29.8" y="4.4" width="2.2" height="3" rx="1" fill="' + ac + '"/>';
+  else if(acc === 19) g += '<rect x="21" y="1.6" width="18" height="12.4" rx="1.4" fill="#26262b"/><rect x="21" y="10.6" width="18" height="3.4" fill="' + ac + '"/><ellipse cx="30" cy="14.6" rx="15" ry="2.6" fill="#26262b"/>';
+  else if(acc === 20) g += '<path d="M18,14.6 a12.4,10 0 0 1 22,-3 q4.6,2 3.4,7.4 q-0.8,3.4 -4.4,2.6 q-2.6,-0.6 -2,-3.4" fill="#d94f4f"/><rect x="17.4" y="13" width="25.2" height="4.6" rx="2.2" fill="#f7f4ec"/><circle cx="40.4" cy="20.6" r="3.2" fill="#f7f4ec"/>';
+  else if(acc === 21) g += '<path d="M16.8,21 a13.4,13.4 0 0 1 26.4,0" fill="none" stroke="#33302c" stroke-width="2.6"/><rect x="13.8" y="18.6" width="6" height="10" rx="2.6" fill="' + ac + '"/><rect x="40.2" y="18.6" width="6" height="10" rx="2.6" fill="' + ac + '"/>';
+  else if(acc === 22) g += '<path d="M16.8,20 a13.4,13.4 0 0 1 26.4,0" fill="none" stroke="' + ac + '" stroke-width="2.2"/><circle cx="16.6" cy="21.4" r="4.6" fill="#f2b8c6"/><circle cx="43.4" cy="21.4" r="4.6" fill="#f2b8c6"/>';
+  else if(acc === 23) g += '<g fill="' + ac + '"><path d="M30,36.4 L21.6,32.6 v7.6 Z"/><path d="M30,36.4 L38.4,32.6 v7.6 Z"/><circle cx="30" cy="36.4" r="2.2"/></g>';
+  else if(acc === 24) g += '<rect x="20" y="31.6" width="20" height="5.6" rx="2.8" fill="' + ac + '"/><path d="M36,36.6 l1.8,11 h-5.4 l-1,-11 Z" fill="' + ac + '"/><path d="M33,44 h5.2" stroke="#f4f1ea" stroke-width="1.4"/>';
+  else if(acc === 25) g += '<path d="M22.4,33.6 Q30,41 37.6,33.6" fill="none" stroke="#d9a441" stroke-width="1.5"/><circle cx="30" cy="38.6" r="2.4" fill="#f6c453" stroke="#d9a441" stroke-width="0.7"/>';
+  else if(acc === 26) g += '<path d="M18.6,13.4 a12.6,11 0 0 1 22.8,0" fill="none" stroke="#33302c" stroke-width="1.8"/><path d="M19,11 L16.8,3.6 L23.4,7.6 Z" fill="#33302c"/><path d="M41,11 L43.2,3.6 L36.6,7.6 Z" fill="#33302c"/><path d="M19.8,9.4 L18.8,6.2 L21.8,8 Z" fill="#f6c8c8"/><path d="M40.2,9.4 L41.2,6.2 L38.2,8 Z" fill="#f6c8c8"/>';
+  else if(acc === 27) g += '<ellipse cx="30" cy="3.4" rx="8.6" ry="2.5" fill="none" stroke="#ffd94d" stroke-width="2.2"/>';
+  if(female){
+    const spk = (cx, cy, r, fill, delay) => '<path class="spk" style="animation-delay:' + delay + 's" d="M' + cx + ',' + (cy - r) + ' L' + (cx + r * 0.28) + ',' + (cy - r * 0.28) + ' L' + (cx + r) + ',' + cy + ' L' + (cx + r * 0.28) + ',' + (cy + r * 0.28) + ' L' + cx + ',' + (cy + r) + ' L' + (cx - r * 0.28) + ',' + (cy + r * 0.28) + ' L' + (cx - r) + ',' + cy + ' L' + (cx - r * 0.28) + ',' + (cy - r * 0.28) + ' Z" fill="' + fill + '"/>';
+    g += spk(8, 14, 4.6, "#ffd94d", 0) + spk(52, 10, 5.4, "#ff9ecb", 0.4) + spk(55, 34, 4, "#ffd94d", 0.8) + spk(5, 40, 3.6, "#ff9ecb", 1.1) + spk(50, 62, 3.4, "#ffd94d", 0.2) + spk(10, 68, 3, "#ff9ecb", 0.6);
+  }
+  const wholeCls = motion === 5 ? ' m-jump' : motion === 6 ? ' m-sway' : motion === 7 ? ' m-spin' : motion === 8 ? ' m-bow' : motion === 10 ? ' m-dance' : '';
+  return '<svg class="pchar' + wholeCls + '" viewBox="0 0 60 88" aria-hidden="true">' + g + '</svg>';
+}
+function renderGather(list){
+  const el = document.getElementById("gatherStatus"); if(!el) return;
+  const real = list.filter(e=>!e.preview);
+  if(!real.length){ el.innerHTML = "<b>現在の集まり状況</b>：まだ回答がありません"; return; }
+  const parts = SLOTS.map((sl,i)=>{
+    const c = sym => real.filter(e=>e.marks[i]===sym).length;
+    return '<span class="gs-slot">' + esc(sl.short) + " ○" + c("○") + " △" + c("△") + " ×" + c("×") + "</span>";
+  });
+  el.innerHTML = "<b>現在の集まり状況</b>：回答 " + real.length + "名｜" + parts.join("｜");
 }
 function renderParty(list){
+  renderGather(list);
   const cast = document.getElementById("partyCast"); if(!cast) return;
   if(!list.length){ cast.innerHTML = '<div class="party-empty">まだ誰もいません ― 最初の登録で、ここにキャラが並びます</div>'; return; }
   cast.innerHTML = "";
@@ -926,7 +1105,12 @@ function renderParty(list){
     const nm = esc((e.name||"入力中").slice(0,6));
     const mini = e.marks.map(m=>{ const mm = MARKS.find(x=>x.sym===m); return mm? '<img src="'+mm.img+'" alt="'+m+'">' : '<span style="width:11px;display:inline-block;color:#bbb">―</span>'; }).join("");
     const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
-    d.innerHTML = '<div class="label" translate="no">'+nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used);
+    const spec = e.preview ? null : parseAvatarSpec(allAvatars[e.id]);
+    const female = isFemaleName(e.name);
+    if(female) d.classList.add("female");
+    else if(!spec) d.classList.add("male-auto");
+    d.dataset.spec = (spec || genderAutoSpec(h, new Set(used), female).idx).join(",");
+    d.innerHTML = '<div class="label" translate="no">'+nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used, spec, female);
     if(!e.preview){
       const FALLBACK_LINES = ["よろしくお願いします！", "楽しみにしています！", "当日よろしくね！", "参加予定です！"];
       d.dataset.comment = (e.comment && String(e.comment).trim())
@@ -935,11 +1119,98 @@ function renderParty(list){
       d.dataset.name = e.name || "";
       if(e.image_thumb) d.dataset.img = e.image_thumb;
     }
-    if(!e.preview){ d.classList.add("own"); d.onclick = ()=>startEdit(e.id); }
+    if(!e.preview){ d.classList.add("own"); d.onclick = ()=>openCharMenu(e.id); }
     d.title = (e.name||"") + "：" + e.marks.map((m,j)=>SLOTS[j].short+" "+(m||"―")).join(" / ");
     cast.appendChild(d);
   });
 }
+/* ---------- キャラカスタマイズ ---------- */
+let charMenuTarget = null, avatarTarget = null, avatarSpec = null, avatarIsAuto = false;
+function openCharMenu(id){
+  const e = allData.find(x=>x.id===id); if(!e) return;
+  charMenuTarget = id;
+  document.getElementById("charMenuTitle").textContent = (e.name || "") + " さん";
+  document.getElementById("charMenuModal").style.display = "flex";
+}
+function charMenuEdit(){ closeModal("charMenuModal"); if(charMenuTarget) startEdit(charMenuTarget); }
+function charMenuCustomize(){ closeModal("charMenuModal"); if(charMenuTarget) openCustomize(charMenuTarget); }
+function openCustomizeOwn(){
+  const own = (typeof recognizedEntry === "function") ? recognizedEntry() : null;
+  if(!own){ alert("まだ出欠の登録が見つかりません。先に出欠を登録すると、自分のキャラクターをカスタマイズできます。\n（登録済みの方は、表の名前かキャラクターをクリックしてください）"); return; }
+  openCustomize(own.id);
+}
+function openCustomize(id){
+  const e = allData.find(x=>x.id===id); if(!e) return;
+  avatarTarget = id;
+  const saved = parseAvatarSpec(allAvatars[id]);
+  avatarIsAuto = !saved;
+  if(saved){ avatarSpec = saved.slice(); }
+  else {
+    const i = allData.indexOf(e);
+    const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
+    const used = new Set();
+    allData.slice(0, i).forEach((o,j)=>{ if(!parseAvatarSpec(allAvatars[o.id])) genderAutoSpec((hashStr(o.name||("p"+j)) >>> 0) + j * 7, used, isFemaleName(o.name)); });
+    avatarSpec = genderAutoSpec(h, used, isFemaleName(e.name)).idx.slice();
+  }
+  document.getElementById("avatarTitle").textContent = (e.name || "") + " さんのキャラをカスタマイズ";
+  renderAvatarEditor();
+  document.getElementById("avatarModal").style.display = "flex";
+}
+function renderAvatarEditor(){
+  const e = allData.find(x=>x.id===avatarTarget);
+  const i = e ? allData.indexOf(e) : 0;
+  const h = (hashStr((e && e.name) || "p") >>> 0) + i * 7;
+  const pvFemale = isFemaleName(e && e.name);
+  const pv = document.getElementById("avatarPreview");
+  pv.classList.toggle("female", pvFemale);
+  pv.innerHTML = charSVG(h, new Set(), avatarSpec, pvFemale);
+  document.getElementById("avatarRows").innerHTML = AVATAR_CATS.map((c,j)=>
+    '<div class="av-row"><span class="av-name">' + c.label + '</span>'
+    + '<button type="button" class="av-arrow" aria-label="前へ" onclick="avatarStep(' + j + ',-1)">◀</button>'
+    + '<span class="av-pos">' + (avatarSpec[j] + 1) + " / " + c.n + "</span>"
+    + '<button type="button" class="av-arrow" aria-label="次へ" onclick="avatarStep(' + j + ',1)">▶</button></div>'
+  ).join("");
+}
+function avatarStep(j, dir){
+  const n = AVATAR_CATS[j].n;
+  avatarSpec[j] = ((avatarSpec[j] + dir) % n + n) % n;
+  avatarIsAuto = false;
+  renderAvatarEditor();
+}
+function avatarRandom(){
+  avatarSpec = AVATAR_CATS.map(c=>Math.floor(Math.random() * c.n));
+  avatarIsAuto = false;
+  renderAvatarEditor();
+}
+function avatarReset(){
+  avatarIsAuto = true;
+  const e = allData.find(x=>x.id===avatarTarget);
+  const i = e ? allData.indexOf(e) : 0;
+  const h = (hashStr((e && e.name) || "p") >>> 0) + i * 7;
+  avatarSpec = genderAutoSpec(h, new Set(), isFemaleName(e && e.name)).idx.slice();
+  renderAvatarEditor();
+  toast("自動生成の姿に戻しました。「保存する」で確定します");
+}
+async function avatarSave(){
+  if(!avatarTarget) return;
+  const specStr = avatarIsAuto ? "" : avatarSpec.join(",");
+  const btn = document.getElementById("avatarSaveBtn");
+  btn.disabled = true;
+  try {
+    const ip = await myIp();
+    const meta = {ip, ua: navigator.userAgent, device: deviceType()};
+    const r = await postData(Object.assign({action:"avatar_set", entry_id: avatarTarget, spec: specStr}, meta));
+    if(r && r.ok === false){ alert("保存できませんでした（" + (r.error || "") + "）"); return; }
+    if(specStr) allAvatars[avatarTarget] = specStr; else delete allAvatars[avatarTarget];
+    lastListJson = "";
+    saveCache();
+    closeModal("avatarModal");
+    renderAll();
+    toast("キャラクターを保存しました");
+    loadAll(true);
+  } finally { btn.disabled = false; }
+}
+
 let bubbleTimer = null, lastBubbleChar = null;
 let talkDeck = [], talkPos = 0;
 function rotateBubble(){
@@ -1077,7 +1348,7 @@ function busyOff(){ busyCount = Math.max(0, busyCount-1); if(!busyCount) documen
 async function postData(d, opts){
 if(DEMO) return demoPost(d);
 const quiet = !!(opts && opts.quiet);
-const busyKind = {create:"書き込み",message:"書き込み",thread_set:"書き込み",save_announcement:"書き込み",update:"更新",remove:"更新",reorder:"更新",merge:"更新",bulk_mail:"送信",mail_to:"送信"}[d.action] || "読み込み";
+const busyKind = {create:"書き込み",message:"書き込み",thread_set:"書き込み",avatar_set:"書き込み",save_announcement:"書き込み",update:"更新",remove:"更新",reorder:"更新",merge:"更新",bulk_mail:"送信",mail_to:"送信"}[d.action] || "読み込み";
 if(!quiet) busyOn(busyKind);
 if(d.region===undefined && myGeoInfo && myGeoInfo.region) d.region=myGeoInfo.region;
 try{ const r=await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d)});
@@ -1090,15 +1361,15 @@ let lastListJson = "", lastAnnounceHtml = "";
 const CACHE_KEY = "zke_cache_v1";
 function saveCache(){
 if(DEMO) return;
-try{ localStorage.setItem(CACHE_KEY, JSON.stringify({responses: allData, threads: allThreads, announcement: lastAnnounceHtml})); }catch(e){}
+try{ localStorage.setItem(CACHE_KEY, JSON.stringify({responses: allData, threads: allThreads, avatars: allAvatars, announcement: lastAnnounceHtml})); }catch(e){}
 }
 function restoreCache(){
 if(DEMO) return false;
 try{
 const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
 if(!c || !Array.isArray(c.responses)) return false;
-allData = c.responses; allThreads = c.threads || {};
-lastListJson = JSON.stringify([allData, allThreads]);
+allData = c.responses; allThreads = c.threads || {}; allAvatars = c.avatars || {};
+lastListJson = JSON.stringify([allData, allThreads, allAvatars]);
 if(c.announcement){ lastAnnounceHtml = c.announcement; document.getElementById("infoBody").innerHTML = c.announcement; }
 return true;
 }catch(e){ return false; }
@@ -1106,11 +1377,11 @@ return true;
 async function loadAll(quiet){
 if(!quiet) busyOn("読み込み");
 try{
-if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]"); allThreads=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}");}
+if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]"); allThreads=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}"); allAvatars=JSON.parse(localStorage.getItem("zke_tokyo_demo_avatars")||"{}");}
 else{ try{ const d=await jsonp(GAS_URL+"?action=list"); if(d.ok){
-const j = JSON.stringify([d.responses, d.threads||{}]);
+const j = JSON.stringify([d.responses, d.threads||{}, d.avatars||{}]);
 if(j === lastListJson){ maybePrefillOwn(); return; }
-lastListJson = j; allData=d.responses; allThreads=d.threads||{}; saveCache();
+lastListJson = j; allData=d.responses; allThreads=d.threads||{}; allAvatars=d.avatars||{}; saveCache();
 }}catch(e){}}
 renderAll(); maybePrefillOwn();
 } finally { if(!quiet) busyOff(); }
@@ -1146,6 +1417,10 @@ if(d.action==="message"){ const msgs=JSON.parse(localStorage.getItem("zke_tokyo_
 msgs.push({time:new Date().toISOString(), name:d.name, message:d.message, ip:d.ip||"", device:d.device||""});
 localStorage.setItem("zke_tokyo_demo_messages",JSON.stringify(msgs)); pushLog("message","len="+String(d.message||"").length); localStorage.setItem("zke_tokyo_demo_logs",JSON.stringify(logs)); return {ok:true};}
 if(d.action==="thread_set"){ const th=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}"); th[d.entry_id]={text:d.text||"", updated:new Date().toISOString()}; localStorage.setItem("zke_tokyo_demo_threads",JSON.stringify(th)); return {ok:true}; }
+if(d.action==="avatar_set"){ if(!all.some(x=>x.id===d.entry_id)) return {ok:false,error:"entry_not_found"};
+    const av=JSON.parse(localStorage.getItem("zke_tokyo_demo_avatars")||"{}");
+    if(d.spec) av[d.entry_id]=String(d.spec); else delete av[d.entry_id];
+    localStorage.setItem("zke_tokyo_demo_avatars",JSON.stringify(av)); return {ok:true};}
 if(d.action==="reorder"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {ok:false,error:"bad_admin_password"};
     d.order.forEach((id,i)=>{ const e=all.find(x=>x.id===id); if(e) e.sort_order=i+1; }); all.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)); localStorage.setItem(KEY,JSON.stringify(all)); return {ok:true};}
   if(d.action==="merge"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {ok:false,error:"bad_admin_password"};
@@ -2170,6 +2445,26 @@ document.getElementById("modeNote").textContent = DEMO
     <button class="btn-send" id="msgSendBtn" onclick="sendAdminMessage()">幹事に送信する</button>
   </div>
   <p class="note" id="msgNote"></p>
+</div></div>
+<div class="modal" id="charMenuModal"><div class="sheet">
+  <h3 id="charMenuTitle">キャラクター</h3>
+  <div class="row" style="margin-top:6px"><button class="btn-send" onclick="charMenuEdit()">✏️ 出欠を変更する</button></div>
+  <div class="row"><button class="btn-send" style="background:#7d5ba6" onclick="charMenuCustomize()">🎨 キャラをカスタマイズする</button></div>
+  <div class="row"><button class="btn-cancel" onclick="closeModal('charMenuModal')">閉じる</button></div>
+</div></div>
+<div class="modal" id="avatarModal"><div class="sheet">
+  <h3 id="avatarTitle">キャラをカスタマイズ</h3>
+  <div class="av-preview" id="avatarPreview"></div>
+  <div id="avatarRows"></div>
+  <div class="row">
+    <button class="btn-cancel" onclick="avatarRandom()">🎲 ランダム</button>
+    <button class="btn-cancel" onclick="avatarReset()">自動に戻す</button>
+  </div>
+  <div class="row">
+    <button class="btn-cancel" onclick="closeModal('avatarModal')">閉じる</button>
+    <button class="btn-send" id="avatarSaveBtn" onclick="avatarSave()">保存する</button>
+  </div>
+  <p class="note" style="margin:8px 0 0">保存すると、みんなの画面でもこの姿で表示されます。「自動に戻す」を押して保存すると、名前から自動生成される姿に戻ります。</p>
 </div></div>
 <div id="quickDock"><span>イラスト表示 <label class="switch"><input type="checkbox" id="partyToggle" checked onchange="toggleParty()"><i></i></label></span><button class="kanji-btn" onclick="openAdmin()">幹事メニュー</button></div>
 </body>
