@@ -1778,10 +1778,34 @@ if(j && j.ip){ const parts=[j.city,j.region,j.country].filter(Boolean).filter((v
 try{ const r=await fetch("https://api.ipify.org?format=json"); const j=await r.json(); myGeoInfo={ip:j.ip||"", region:""}; return myGeoInfo.ip; }catch(e){ myGeoInfo={ip:"", region:""}; return ""; } }
 function formAlert(msg){ const el = document.getElementById("formError"); if(el){ el.textContent = msg; el.style.display = "block"; el.scrollIntoView({behavior:"smooth", block:"center"}); } }
 function clearFormError(){ const el = document.getElementById("formError"); if(el){ el.style.display = "none"; el.textContent = ""; } }
+
+/* 登録名チェック: メンバー名簿の姓を含むか、人名らしい名前かを確認し、いたずら的な偽名登録を防ぐ */
+const MEMBER_SURNAMES = ["三島", "三輪徳昭", "並川", "久米由美", "今村千穂", "住ノ江修", "倉富", "光行", "児玉泰仁", "加勢", "加藤健明", "北田", "千原", "古城", "吉田", "大内", "大野", "小島", "小島史敬", "小西", "小谷", "尾端", "山手和郎", "山荘", "岩本", "平山", "松岡", "桝井", "植村武", "樫野佳訓", "武石", "水越", "池田", "清水", "渡辺", "竹村", "角野晃平", "貴志", "近藤", "里田", "高久保", "高見", "齋藤"];
+function checkRegistrantName(raw){
+  const name = String(raw||"").trim();
+  const core = name.replace(/[（(].*?[）)]/g,"").replace(/[\s　]+/g,"");
+  if(core.length < 2) return "お名前は2文字以上で、本名か皆が分かるニックネームを入れてください。";
+  if(/[0-9０-９!-/:-@\[-`{-~！-／：-＠［-｀｛-～]/.test(core)) return "お名前に数字や記号は使えません。本名か皆が分かるニックネームを入れてください。";
+  if(/^(.)\1+$/.test(core)) return "そのお名前では登録できません。本名か皆が分かるニックネームを入れてください。";
+  const ngWords = ["だけど","なんで","テスト","てすと","名無し","匿名","誰か","だれか","わからない","不明","未定","欠席","出席","参加者","幹事","管理者","本人","こんにちは","ありがとう","よろしく","あいうえお","かきくけこ","さしすせそ","たちつてと","なにぬねの","はひふへほ","まみむめも","やゆよ","らりるれろ","わをん","abcd","asdf","qwerty","test","dummy","sample","unknown","anonymous"];
+  const low = core.toLowerCase();
+  if(ngWords.some(w=>low===w || low.indexOf(w)>=0)) return "そのお名前では登録できません。本名か皆が分かるニックネームを入れてください。";
+  if(/(です|ます|でした|ました|けど|けれど|したい|しない|ください|お願い)$/.test(core)) return "文章ではなく、お名前を入れてください。";
+  const isMember = MEMBER_SURNAMES.some(sn=>core.indexOf(sn)===0) || allData.some(e=>normalizeName(e.name)===normalizeName(name));
+  if(isMember) return "";
+  const hasKanji = /[一-龥]/.test(core);
+  const kanaOnly = /^[ぁ-んァ-ヶー]+$/.test(core);
+  const alphaName = /^[A-Za-z]+([\s　][A-Za-z]+)+$/.test(name.replace(/[（(].*?[）)]/g,"").trim());
+  if(hasKanji && core.length<=10) return "";
+  if(kanaOnly && core.length>=2 && core.length<=8) return "";
+  if(alphaName) return "";
+  return "そのお名前では登録できません。本名か皆が分かるニックネームを入れてください。";
+}
 async function submitForm(){
 const e=currentEntry(); e.email = (document.getElementById("email").value || "").trim();
 if(e.name && (!localStorage.getItem("zke_my_name") || normalizeName(localStorage.getItem("zke_my_name")) === normalizeName(e.name))){ localStorage.setItem("zke_my_name", e.name); if(e.email) localStorage.setItem("zke_my_email", e.email); }
 if(!e.name){ formAlert("お名前を入れてください"); return;}
+if(!editing || normalizeName(editing.name||"") !== normalizeName(e.name)){ const nameErr = checkRegistrantName(e.name); if(nameErr){ formAlert(nameErr); return; } }
 if(e.marks.some(m=>!m)){ formAlert("4つの項目すべてで ○×△ のどれかを押してください"); return;}
 const dupE = dupNameEntry(e.name, editing? editing.id : null);
 if(dupE){ formAlert("同じ名前が登録されています。修正する場合は、出欠表のその名前をクリックしてください。"); return; }
@@ -2851,13 +2875,8 @@ document.getElementById("modeNote").textContent = DEMO
   <h3>「だけど」さんの手がかり情報</h3>
   <ul style="text-align:left;font-size:14px;line-height:1.7;margin:0;padding-left:20px">
     <li>登録日時：2026年12月12日 11時22分</li>
-    <li>iPhoneのLINEアプリから登録（Facebook経由ではありません）</li>
+    <li>iPhoneのLINEアプリから登録</li>
     <li>アクセス元は東京都内、ソフトバンク系の回線です</li>
-    <li>ページを開いて54秒で登録完了。その後の再訪問はありません</li>
-    <li>回答は△○△△（3月13日第2部の懇親会だけ○）、コメントなし</li>
-    <li>直前の10時39分、幹事の高久保さんがFacebookグループへ「△マークでも入れてほしい。FBを使っていない方には声かけを」と投稿。登録はその43分後です</li>
-    <li>投稿を見た誰かが、Facebookを使っていない仲間にLINEでURLを送り、その方がすぐ登録した可能性が高いです</li>
-    <li>名前欄の「だけど」は、入力し間違いの可能性が高いです</li>
   </ul>
   <p style="text-align:left;font-size:14px">心当たりのある方、ご本人は、下の「幹事へ連絡」ボタンからお知らせください。</p>
   <p style="text-align:left;font-size:14px"><a href="dakedo.html" target="_blank" rel="noopener">「だけど」さんが見つからないと当日・・・</a></p>
