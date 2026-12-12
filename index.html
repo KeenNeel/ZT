@@ -516,8 +516,8 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
   <div class="deadline">回答締切：2026/12/20(日) 23:00</div>
   <div id="dakedoNotice" style="background:#fff3cd;border:2px solid #e8a13a;border-radius:10px;padding:12px 14px;margin:10px 0;text-align:center">
     <div style="font-weight:700;font-size:16px;color:#7a4d00">皆さんへ</div>
-    <div style="font-size:14px;margin:6px 0 10px;line-height:1.6">参加者の「だけど」さんが誰か思い当たる方、または「だけど」さんご本人は、下の幹事への連絡ボタンでご連絡ください。</div>
-    <button class="msg-btn" style="font-size:15px;padding:10px 22px" onclick="openDakedoMsg()">幹事に今すぐ送る</button>
+    <div style="font-size:14px;margin:6px 0 10px;line-height:1.6">参加者の「だけど」さんが誰か思い当たる方、または「だけど」さんご本人は、下の「幹事へ連絡」ボタンでご連絡ください。</div>
+    <button class="msg-btn" style="font-size:15px;padding:10px 22px" onclick="openDakedoMsg()">幹事へ連絡</button>
     <div style="margin-top:10px"><a href="#" onclick="openDakedoAnalysis();return false" style="font-size:14px;color:#0b5cad;text-decoration:underline">「だけど」さんの手がかり情報はこちら</a></div>
   </div>
   <div class="updates" id="updatesBox" style="display:none"><div class="updates-head">🆕 更新情報<small id="updatesAsOf"></small></div><ul id="updatesList"></ul></div>
@@ -2666,10 +2666,21 @@ function showDone(isUpdate, e){
 }
 /* ---------- 管理者へのメッセージ ---------- */
 function openDakedoAnalysis(){ document.getElementById("dakedoModal").style.display = "flex"; }
+function dakedoSenderName(){
+  // 送り主の名前をブラウザのキャッシュ（本人認識）から推定する
+  const own = (typeof recognizedEntry === "function") ? recognizedEntry() : null;
+  if(own && own.name && normalizeName(own.name) !== normalizeName("だけど")) return { name: own.name, sure: true };
+  const nm = (localStorage.getItem("zke_my_name") || "").trim();
+  if(nm && normalizeName(nm) !== normalizeName("だけど")) return { name: nm + "？", sure: false };
+  return { name: "だけど？", sure: false };
+}
 function openDakedoMsg(){ openMsg();
-  document.getElementById("msgName").value = "だけど";
+  const sender = dakedoSenderName();
+  document.getElementById("msgName").value = sender.name;
   const t = document.getElementById("msgText");
-  if(!t.value) t.value = "「だけど」で登録しました。本名（または幹事がわかるニックネーム）は「　」です。";
+  if(!t.value) t.value = sender.sure
+    ? "「だけど」さんについて連絡します。心当たりは「　」です。"
+    : "「だけど」で登録しました。本名（または幹事がわかるニックネーム）は「　」です。";
   t.focus(); }
 function openMsg(){ document.getElementById("msgModal").style.display = "flex";
   const nm = localStorage.getItem("zke_my_name"); if(nm && !document.getElementById("msgName").value) document.getElementById("msgName").value = nm;
@@ -2803,8 +2814,8 @@ document.getElementById("modeNote").textContent = DEMO
     <li>投稿を見た誰かが、Facebookを使っていない仲間にLINEでURLを送り、その方がすぐ登録した可能性が高いです</li>
     <li>名前欄の「だけど」は、入力し間違いの可能性が高いです</li>
   </ul>
-  <p style="text-align:left;font-size:14px">心当たりのある方、ご本人は、幹事への連絡ボタンからお知らせください。</p>
-  <div class="row"><button class="btn-cancel" onclick="closeModal('dakedoModal')">閉じる</button></div>
+  <p style="text-align:left;font-size:14px">心当たりのある方、ご本人は、下の「幹事へ連絡」ボタンからお知らせください。</p>
+  <div class="row"><button class="btn-send" onclick="closeModal('dakedoModal');openDakedoMsg()">幹事へ連絡</button><button class="btn-cancel" onclick="closeModal('dakedoModal')">閉じる</button></div>
 </div></div>
 <div id="busyOverlay"><div class="busy-box"><img id="busyMascot" alt="" style="height:130px;display:block;margin:0 auto 4px"><div class="busy-spin"></div><div id="busyLabel" style="font-weight:700;font-size:15px">読み込み中です</div><div style="font-size:12px;color:#667;margin-top:4px">終わるまでボタンを押さないでください。</div></div></div>
 <div class="modal" id="threadModal"><div class="sheet">
