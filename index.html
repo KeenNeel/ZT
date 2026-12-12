@@ -448,11 +448,12 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 #partyCast.t3 .char.female svg.pchar{width:40px}
 .char.female .label{color:#c2185b;text-shadow:0 0 6px rgba(255,170,205,.95)}
 .av-preview svg.pchar.female{filter:drop-shadow(0 0 8px rgba(255,150,190,.85))}
-/* v115: 参加NGっぽい人（×が○＋△より多い）はキャラを白黒に。名前・○×△はカラーのまま */
-.char.ng svg.pchar,.char.female.ng svg.pchar{filter:grayscale(1) contrast(1.05)}
-.char.female.ng .label{text-shadow:none}
-.av-preview svg.pchar.ng,.av-preview svg.pchar.female.ng{filter:grayscale(1) contrast(1.05)}
-#talkBubble img.ng{filter:grayscale(1) contrast(1.05)}
+/* v117: 参加NGっぽい人（×が○＋△より多い）は白黒ではなく明るいパステル調＋空色・金色の発光で前向きに。名前ラベル下の×だけ小さく薄く伏せる（出欠表・集計表は正確さのため不変） */
+.char.ng svg.pchar,.char.female.ng svg.pchar{filter:brightness(1.14) saturate(1.35) contrast(.96) drop-shadow(0 0 7px rgba(140,210,255,.9)) drop-shadow(0 0 12px rgba(255,214,140,.65))}
+.char.ng .label .mini{align-items:center}
+.char.ng .label .mini img.mini-x-soft{width:8px;height:8px;opacity:.35;filter:saturate(.4) brightness(1.3)}
+.av-preview svg.pchar.ng,.av-preview svg.pchar.female.ng{filter:brightness(1.14) saturate(1.35) contrast(.96) drop-shadow(0 0 8px rgba(140,210,255,.9)) drop-shadow(0 0 14px rgba(255,214,140,.65))}
+#talkBubble img.ng{filter:brightness(1.14) saturate(1.35) contrast(.96) drop-shadow(0 0 5px rgba(140,210,255,.85))}
 .pchar .spark{transform-box:fill-box;transform-origin:center;animation:sparkTw 1.6s ease-in-out infinite}
 /* v107: 幹事キャラ（バッジ）。動きは v110 で緩やかなおもてなし動作に変更 */
 .char .org-badge{display:inline-block;background:linear-gradient(#ffd94d,#f0a830);color:#6b4400;font-size:9px;font-weight:800;line-height:1.3;padding:0 6px;border-radius:999px;border:1px solid #d98a1f;box-shadow:0 1px 3px rgba(0,0,0,.25);margin-bottom:1px}
@@ -1050,7 +1051,8 @@ function charSVG(h, used, spec, female, organizer, ng){
   const ac = ACC_COLORS[(x >>> 13) % 6];
   const hood = (acc === 10 || acc === 11 || acc === 13);
   let g = "";
-  if(female && !ng) g += '<ellipse cx="30" cy="44" rx="27" ry="42" fill="#ffd9e8" opacity="0.55"/><ellipse cx="30" cy="44" rx="21" ry="35" fill="#fff0c9" opacity="0.55"/>';
+  if(ng) g += '<ellipse cx="30" cy="44" rx="28" ry="43" fill="#bfe6ff" opacity="0.5"/><ellipse cx="30" cy="44" rx="23" ry="37" fill="#ffe3f1" opacity="0.5"/><ellipse cx="30" cy="44" rx="18" ry="31" fill="#fff3c4" opacity="0.55"/>';
+  else if(female) g += '<ellipse cx="30" cy="44" rx="27" ry="42" fill="#ffd9e8" opacity="0.55"/><ellipse cx="30" cy="44" rx="21" ry="35" fill="#fff0c9" opacity="0.55"/>';
   // 脚と靴（歩く動き）
   const shoeC = outfit === 20 ? "#f2a0b5" : (outfit === 33 || outfit === 34 ? skin : (outfit === 23 || outfit === 24 || outfit === 25 || outfit === 27 || outfit === 32 || outfit === 38 ? "#f7f4ec" : "#3a3230"));
   if(outfit === 1 || outfit === 20 || outfit === 25 || outfit === 27 || outfit === 32 || outfit === 33 || outfit === 34){
@@ -1225,7 +1227,7 @@ function charSVG(h, used, spec, female, organizer, ng){
   else if(acc === 25) g += '<path d="M22.4,33.6 Q30,41 37.6,33.6" fill="none" stroke="#d9a441" stroke-width="1.5"/><circle cx="30" cy="38.6" r="2.4" fill="#f6c453" stroke="#d9a441" stroke-width="0.7"/>';
   else if(acc === 26) g += '<path d="M18.6,13.4 a12.6,11 0 0 1 22.8,0" fill="none" stroke="#33302c" stroke-width="1.8"/><path d="M19,11 L16.8,3.6 L23.4,7.6 Z" fill="#33302c"/><path d="M41,11 L43.2,3.6 L36.6,7.6 Z" fill="#33302c"/><path d="M19.8,9.4 L18.8,6.2 L21.8,8 Z" fill="#f6c8c8"/><path d="M40.2,9.4 L41.2,6.2 L38.2,8 Z" fill="#f6c8c8"/>';
   else if(acc === 27) g += '<ellipse cx="30" cy="3.4" rx="8.6" ry="2.5" fill="none" stroke="#ffd94d" stroke-width="2.2"/>';
-  if(female && !ng){
+  if(female || ng){
     const SP = [[7,14],[53,10],[4,40],[56,36],[10,66],[51,62]];
     SP.forEach((pt,i)=>{
       g += '<path class="spark" style="animation-delay:' + (i * 0.27) + 's" transform="translate(' + pt[0] + ',' + pt[1] + ')" d="M0,-4.6 L1.2,-1.2 L4.6,0 L1.2,1.2 L0,4.6 L-1.2,1.2 L-4.6,0 L-1.2,-1.2 Z" fill="' + (i % 2 ? '#ffb7d5' : '#ffd94d') + '"/>';
@@ -1281,7 +1283,8 @@ function renderParty(list){
     const orgPh = !e.preview && isOrganizerEntry(e);
     d.style.setProperty("--ph", orgPh ? "0s" : (-(((hashStr(e.name||("p"+i)) >>> 0) % 900) / 100)) + "s");
     const nm = esc((e.name||"入力中").slice(0,6));
-    const mini = e.marks.map(m=>{ const mm = MARKS.find(x=>x.sym===m); return mm? '<img src="'+mm.img+'" alt="'+m+'">' : '<span style="width:11px;display:inline-block;color:#bbb">―</span>'; }).join("");
+    const ngMini = !e.preview && isNgEntry(e);
+    const mini = e.marks.map(m=>{ const mm = MARKS.find(x=>x.sym===m); return mm? '<img' + ((ngMini && m === "×") ? ' class="mini-x-soft"' : '') + ' src="'+mm.img+'" alt="'+m+'">' : '<span style="width:11px;display:inline-block;color:#bbb">―</span>'; }).join("");
     const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
     const spec = e.preview ? null : parseAvatarSpec(allAvatars[e.id]);
     if(isFemaleEntry(e)) d.classList.add("female");
@@ -2678,20 +2681,13 @@ function renderUpdates(){
   let items = (updatesItems || []).slice();
   if(!updatesItems){
     items = (allData || []).map(e => ({ts: new Date(e.created_at).getTime(), kind: "create", name: e.name, comment: e.comment || ""})).filter(x => x.ts);
-    (allData || []).forEach(e => {
-      const th = (typeof allThreads !== "undefined" && allThreads) ? allThreads[e.id] : null;
-      const text = th && String(th.text || "").trim();
-      const ts = th ? new Date(th.updated).getTime() : 0;
-      if(text && ts) items.push({ts: ts, kind: "thread", name: e.name, comment: text});
-    });
   }
-  items = items.filter(it => it.kind === "create" || it.kind === "update" || it.kind === "thread");
+  items = items.filter(it => it.kind === "create" || it.kind === "update");
   items.sort((a, b) => b.ts - a.ts);
   if(!items.length){ box.style.display = "none"; return; }
   document.getElementById("updatesList").innerHTML = items.map(it => {
     let body = "";
     if(it.kind === "create") body = "🎉 " + esc(it.name) + "さんが新規登録" + updatesCommentHtml(it.comment);
-    else if(it.kind === "thread") body = "💬 皆より " + esc(it.name) + "さんへ" + updatesCommentHtml(it.comment);
     else if(it.kind === "overseas") body = "🌏 " + esc(COUNTRY_JP[it.country] || it.country) + "からアクセス";
     else if(it.kind === "update") body = "✏️ " + esc(it.name) + "さんが" + esc((it.what && it.what.length)? it.what.join("と") : "出欠") + "を変更" + updatesCommentHtml(it.comment);
     else body = "";
