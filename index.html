@@ -2670,9 +2670,8 @@ function dakedoSenderName(){
   // 送り主の名前をブラウザのキャッシュ（本人認識）から推定する
   const own = (typeof recognizedEntry === "function") ? recognizedEntry() : null;
   if(own && own.name && normalizeName(own.name) !== normalizeName("だけど")) return { name: own.name, sure: true };
-  const nm = (localStorage.getItem("zke_my_name") || "").trim();
-  if(nm && normalizeName(nm) !== normalizeName("だけど")) return { name: nm + "？", sure: false };
-  return { name: "だけど？", sure: false };
+  // 自信がないときは空欄（入力必須）
+  return { name: "", sure: false };
 }
 function openDakedoMsg(){ openMsg();
   const sender = dakedoSenderName();
@@ -2681,7 +2680,7 @@ function openDakedoMsg(){ openMsg();
   if(!t.value) t.value = sender.sure
     ? "「だけど」さんについて連絡します。心当たりは「　」です。"
     : "「だけど」で登録しました。本名（または幹事がわかるニックネーム）は「　」です。";
-  t.focus(); }
+  if(sender.name) t.focus(); else document.getElementById("msgName").focus(); }
 function openMsg(){ document.getElementById("msgModal").style.display = "flex";
   const nm = localStorage.getItem("zke_my_name"); if(nm && !document.getElementById("msgName").value) document.getElementById("msgName").value = nm;
   document.getElementById("msgNote").textContent = ""; }
