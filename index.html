@@ -915,7 +915,7 @@ const AVATAR_CATS = [
   {key:"skin",   label:"肌の色",       n:8},
   {key:"hs",     label:"髪型",         n:18},
   {key:"hc",     label:"髪の色",       n:16},
-  {key:"outfit", label:"服装",         n:20},
+  {key:"outfit", label:"服装",         n:32},
   {key:"oc",     label:"服の色",       n:20},
   {key:"acc",    label:"被り物・小物", n:28},
   {key:"motion", label:"動き",         n:12}
@@ -961,7 +961,7 @@ function isFemaleEntry(e){
 }
 function femaleAutoSpec(h, used){
   const SK = [5,0,6,0,5,1], HS = [1,15,2,14,11,1,10,3,5,15], HC = [0,1,2,4,11,5,0,1];
-  const OF = [1,1,1,13,12,19,1], OC = [15,10,14,7,11,4,17,15];
+  const OF = [1,1,20,13,12,19,1,20], OC = [15,10,14,7,11,4,17,15];
   const AC = [15,14,25,16,27,17,15,14], MO = [0,4,9,6,0,11];
   let idx, key, tries = 0, x = h;
   do {
@@ -991,12 +991,14 @@ function charSVG(h, used, spec, female){
   let g = "";
   if(female) g += '<ellipse cx="30" cy="44" rx="27" ry="42" fill="#ffd9e8" opacity="0.55"/><ellipse cx="30" cy="44" rx="21" ry="35" fill="#fff0c9" opacity="0.55"/>';
   // 脚と靴（歩く動き）
-  if(outfit === 1){
-    g += '<g class="leg-l"><path d="M24,64 h5.4 l0.6,16 h-4.6 l-1.2,-11 Z" fill="' + skin + '"/><ellipse cx="24.6" cy="83" rx="4.6" ry="2.2" fill="#3a3230"/></g>'
-      + '<g class="leg-r"><path d="M30.6,64 h5.4 l-1.2,16 h-4.6 l0.6,-11 Z" fill="' + skin + '"/><ellipse cx="35.4" cy="83" rx="4.6" ry="2.2" fill="#3a3230"/></g>';
+  const shoeC = outfit === 20 ? "#f2a0b5" : (outfit === 23 || outfit === 24 || outfit === 25 || outfit === 27 ? "#f7f4ec" : "#3a3230");
+  if(outfit === 1 || outfit === 20 || outfit === 25 || outfit === 27){
+    g += '<g class="leg-l"><path d="M24,64 h5.4 l0.6,16 h-4.6 l-1.2,-11 Z" fill="' + skin + '"/><ellipse cx="24.6" cy="83" rx="4.6" ry="2.2" fill="' + shoeC + '"/></g>'
+      + '<g class="leg-r"><path d="M30.6,64 h5.4 l-1.2,16 h-4.6 l0.6,-11 Z" fill="' + skin + '"/><ellipse cx="35.4" cy="83" rx="4.6" ry="2.2" fill="' + shoeC + '"/></g>';
   } else {
-    g += '<g class="leg-l"><rect x="22.6" y="62" width="6" height="19" fill="#46536b"/><ellipse cx="24.6" cy="83" rx="4.6" ry="2.2" fill="#3a3230"/></g>'
-      + '<g class="leg-r"><rect x="31.4" y="62" width="6" height="19" fill="#46536b"/><ellipse cx="35.4" cy="83" rx="4.6" ry="2.2" fill="#3a3230"/></g>';
+    const legC = outfit === 23 || outfit === 26 || outfit === 31 ? "#f4f1ea" : outfit === 30 ? "#c0392b" : "#46536b";
+    g += '<g class="leg-l"><rect x="22.6" y="62" width="6" height="19" fill="' + legC + '"/><ellipse cx="24.6" cy="83" rx="4.6" ry="2.2" fill="' + shoeC + '"/></g>'
+      + '<g class="leg-r"><rect x="31.4" y="62" width="6" height="19" fill="' + legC + '"/><ellipse cx="35.4" cy="83" rx="4.6" ry="2.2" fill="' + shoeC + '"/></g>';
   }
   // 腕（手を振る／飲み物を持つ／歩く振り）
   const drinkR = '<g><path d="M40.6,52 h6.6 l-1,6.4 h-4.6 Z" fill="#f6c453" stroke="#d9a441" stroke-width="0.7"/><circle cx="42.6" cy="52" r="1.7" fill="#fff7e0"/><circle cx="45" cy="51.6" r="1.5" fill="#fff7e0"/><rect x="43.4" y="58.4" width="1.2" height="3" fill="#c9c9c9"/></g>';
@@ -1026,6 +1028,49 @@ function charSVG(h, used, spec, female){
   } else if(outfit === 17){ g += T.replace("C1", oc[0]) + '<path d="M18,64 L42,35 v29 Z" fill="' + oc[1] + '"/>';
   } else if(outfit === 18){ g += T.replace("C1", oc[0]) + '<rect x="21" y="47" width="7" height="6.4" rx="1" fill="' + oc[1] + '"/><rect x="32" y="47" width="7" height="6.4" rx="1" fill="' + oc[1] + '"/><circle cx="30" cy="41" r="1.2" fill="#f4f1ea"/><circle cx="30" cy="47" r="1.2" fill="#f4f1ea"/><circle cx="30" cy="53" r="1.2" fill="#f4f1ea"/>';
   } else if(outfit === 19){ g += T.replace("C1", oc[0]) + '<g fill="#f4f1ea" opacity="0.9"><circle cx="24" cy="43" r="3"/><circle cx="35" cy="49" r="3"/><circle cx="25" cy="57" r="3"/><circle cx="37" cy="40" r="2.2"/></g>';
+  } else if(outfit === 20){ // バレリーナ
+    g += '<path d="M22,35 h16 l1.6,15 h-19.2 Z" fill="' + oc[0] + '"/><path d="M24,35 q6,5 12,0 l-1,4 q-5,3 -10,0 Z" fill="' + oc[1] + '"/>'
+      + '<ellipse cx="30" cy="52" rx="16.5" ry="5" fill="' + oc[0] + '" opacity="0.55"/><ellipse cx="30" cy="55" rx="15" ry="4.6" fill="' + oc[0] + '" opacity="0.75"/><ellipse cx="30" cy="58" rx="13" ry="4.2" fill="' + oc[0] + '"/>'
+      + '<path d="M30,47 l-4.6,-2.6 v5.2 Z M30,47 l4.6,-2.6 v5.2 Z" fill="#f28bb4"/><circle cx="30" cy="47" r="1.6" fill="#e2708a"/>';
+  } else if(outfit === 21){ // 塾講師
+    g += T.replace("C1", "#f7f4ec") + '<path d="M18,35 h7 v29 h-7 Z M35,35 h7 v29 h-7 Z" fill="' + oc[0] + '"/><path d="M25,35 h10 l-5,7 Z" fill="#e8e2d2"/>'
+      + '<path d="M29.2,38 h1.6 l1,9 l-1.8,3 l-1.8,-3 Z" fill="' + oc[1] + '"/><rect x="33" y="50" width="8" height="10" rx="1" fill="#33526e" transform="rotate(8 37 55)"/><rect x="34.2" y="51.4" width="5.6" height="1.4" fill="#f4f1ea" transform="rotate(8 37 55)"/><rect x="20" y="52" width="4.6" height="1.8" rx="0.9" fill="#ffffff" stroke="#d9d2c2" stroke-width="0.5"/>';
+  } else if(outfit === 22){ // 音楽家（ミュージシャン）
+    g += T.replace("C1", "#26262b") + '<path d="M25,35 h10 l-5,13 Z" fill="#f7f4ec"/><path d="M30,38 l-4,-2.4 v4.8 Z M30,38 l4,-2.4 v4.8 Z" fill="#8e2f38"/><circle cx="30" cy="38" r="1.3" fill="#6e2230"/>'
+      + '<g transform="rotate(-24 33 54)"><ellipse cx="33" cy="56" rx="6.4" ry="5" fill="#a0522d"/><ellipse cx="33" cy="56" rx="3.4" ry="2.6" fill="#7c3a1d"/><rect x="38" y="53.6" width="9" height="1.8" fill="#5a3421"/></g>'
+      + '<g fill="#ffd94d"><circle cx="22" cy="46" r="1.7"/><rect x="23.3" y="39.4" width="1.1" height="6.6"/><path d="M23.3,39.4 q3,0.6 2.6,3 q-1.2,-1.6 -2.6,-1.6 Z"/><circle cx="39" cy="44" r="1.5"/><rect x="40.2" y="38.2" width="1" height="5.8"/></g>';
+  } else if(outfit === 23){ // 野球
+    g += T.replace("C1", "#f7f4ec") + '<path d="M23,35 v29 M27,35 v29 M33,35 v29 M37,35 v29" stroke="' + oc[0] + '" stroke-width="1.1" opacity="0.7"/><path d="M30,35 v29" stroke="#d9d2c2" stroke-width="1.2"/>'
+      + '<circle cx="30" cy="42" r="1" fill="' + oc[1] + '"/><circle cx="30" cy="48" r="1" fill="' + oc[1] + '"/><rect x="18" y="58" width="24" height="3.4" fill="' + oc[0] + '"/><rect x="27.6" y="58.4" width="4.8" height="2.6" fill="none" stroke="#f6c453" stroke-width="1"/>';
+  } else if(outfit === 24){ // サッカー
+    g += T.replace("C1", oc[0]) + '<path d="M18,44 h24" stroke="#f4f1ea" stroke-width="4"/><path d="M25,35 h10 l-5,5 Z" fill="#f4f1ea"/><rect x="18" y="57" width="24" height="7" fill="' + oc[1] + '"/>'
+      + '<circle cx="30" cy="50" r="3.4" fill="#f7f4ec"/><path d="M30,47.6 l1.6,1.8 l-0.6,2.2 h-2 l-0.6,-2.2 Z" fill="#33302c"/>';
+  } else if(outfit === 25){ // テニス
+    g += '<path d="M20,35 h20 l1,14 h-22 Z" fill="#f7f4ec"/><path d="M25,35 h10 l-5,5 Z" fill="' + oc[0] + '"/><rect x="19" y="46" width="22" height="3" fill="' + oc[0] + '"/>'
+      + '<path d="M19,49 h22 l2.4,13 h-26.8 Z" fill="' + oc[0] + '"/><path d="M24,49 l-1,13 M30,49 v13 M36,49 l1,13" stroke="' + oc[1] + '" stroke-width="1.2"/>'
+      + '<g transform="rotate(18 46 52)"><ellipse cx="46" cy="46" rx="5.4" ry="7" fill="none" stroke="#8a8a8a" stroke-width="1.6"/><path d="M42.4,42 h7.2 M42,46 h8 M42.4,50 h7.2 M44,40 v12 M48,40 v12" stroke="#d9d9d9" stroke-width="0.7"/><rect x="44.9" y="52.6" width="2.2" height="8" rx="1" fill="#8a5a2b"/></g>';
+  } else if(outfit === 26){ // 柔道着
+    g += T.replace("C1", "#f7f4ec") + '<path d="M23,35 L34,52 M37,35 L26,52" stroke="#d9d2c2" stroke-width="2.4" fill="none"/><path d="M23,35 L30,46 L37,35" stroke="#c9c2b2" stroke-width="1.4" fill="none"/>'
+      + '<rect x="18" y="53" width="24" height="4.4" fill="#26262b"/><path d="M28,57.4 l-1.6,6 M32,57.4 l1.6,6" stroke="#26262b" stroke-width="2"/>';
+  } else if(outfit === 27){ // チアリーダー
+    g += '<path d="M20,35 h20 l1,13 h-22 Z" fill="' + oc[0] + '"/><path d="M24,35 h12 l-6,7 Z" fill="#f4f1ea"/><rect x="19" y="45" width="22" height="3" fill="#f4f1ea"/>'
+      + '<path d="M19,48 h22 l3,14 h-28 Z" fill="' + oc[0] + '"/><path d="M23,48 l-2,14 M30,48 v14 M37,48 l2,14" stroke="#f4f1ea" stroke-width="1.6"/>'
+      + '<g fill="' + oc[1] + '"><circle cx="13" cy="58" r="4.6"/><circle cx="10" cy="54" r="3.4"/><circle cx="16" cy="54" r="3.4"/><circle cx="47" cy="58" r="4.6"/><circle cx="44" cy="54" r="3.4"/><circle cx="50" cy="54" r="3.4"/></g><g fill="#f4f1ea" opacity="0.8"><circle cx="13" cy="56" r="2"/><circle cx="47" cy="56" r="2"/></g>';
+  } else if(outfit === 28){ // ピエロ
+    g += '<path d="M18,39 a4,4 0 0 1 4,-4 h8 v29 h-8 a4,4 0 0 1 -4,-4 Z" fill="' + oc[0] + '"/><path d="M30,35 h8 a4,4 0 0 1 4,4 v21 a4,4 0 0 1 -4,4 h-8 Z" fill="' + ac + '"/>'
+      + '<g fill="#f4f1ea"><circle cx="21" cy="37" r="3"/><circle cx="26" cy="35.4" r="3"/><circle cx="31" cy="35.4" r="3"/><circle cx="36" cy="37" r="3"/><circle cx="39" cy="40" r="2.6"/><circle cx="21" cy="40" r="2.6"/></g>'
+      + '<circle cx="30" cy="45" r="2.4" fill="#ffd94d"/><circle cx="30" cy="52" r="2.4" fill="#f28bb4"/><circle cx="30" cy="59" r="2.4" fill="#7ec8e3"/>';
+  } else if(outfit === 29){ // スーパーヒーロー
+    g += '<path d="M19,36 q-7,14 -5,28 l7,-3 Z M41,36 q7,14 5,28 l-7,-3 Z" fill="' + ac + '"/>' + T.replace("C1", oc[0])
+      + '<path d="M30,40 l2,4.4 4.8,0.6 -3.5,3.3 0.9,4.7 -4.2,-2.3 -4.2,2.3 0.9,-4.7 -3.5,-3.3 4.8,-0.6 Z" fill="#ffd94d" stroke="#d9a441" stroke-width="0.7"/>'
+      + '<rect x="18" y="57" width="24" height="4" fill="#26262b"/><rect x="27.4" y="57.4" width="5.2" height="3.2" fill="#f6c453"/>';
+  } else if(outfit === 30){ // サンタ
+    g += T.replace("C1", "#c0392b") + '<rect x="28.4" y="35" width="3.2" height="29" fill="#f7f4ec"/><rect x="18" y="60" width="24" height="4" fill="#f7f4ec"/>'
+      + '<rect x="18" y="50" width="24" height="5" fill="#26262b"/><rect x="26.8" y="50.6" width="6.4" height="3.8" fill="none" stroke="#f6c453" stroke-width="1.4"/>';
+  } else if(outfit === 31){ // 宇宙飛行士
+    g += T.replace("C1", "#eef0f2") + '<rect x="18" y="35" width="24" height="29" rx="4" fill="none" stroke="#c9ccd2" stroke-width="1"/>'
+      + '<rect x="23" y="42" width="14" height="11" rx="1.6" fill="#dfe3e8" stroke="#b9bec7" stroke-width="0.8"/><circle cx="26.4" cy="46" r="1.6" fill="#d94f4f"/><circle cx="30.4" cy="46" r="1.6" fill="#4a9e4a"/><circle cx="34.4" cy="46" r="1.6" fill="#4a7ab5"/><rect x="25" y="49.6" width="10" height="1.8" rx="0.9" fill="#9aa2ae"/>'
+      + '<rect x="19.4" y="37" width="6" height="4.4" fill="' + oc[0] + '"/><path d="M37,53 q6,4 3,10" stroke="#b9bec7" stroke-width="2" fill="none"/><rect x="18" y="58" width="24" height="3" fill="#c9ccd2"/>';
   } else { g += T.replace("C1", oc[0]) + '<rect x="18" y="35" width="4" height="29" fill="#f4f1ea" opacity="0.7"/><rect x="38" y="35" width="4" height="29" fill="#f4f1ea" opacity="0.7"/><rect x="26.4" y="45" width="7.2" height="9" rx="1" fill="#f4f1ea" opacity="0.9"/>'; }
   // 被り物の背面
   if(acc === 10) g += '<circle cx="30" cy="20" r="15.6" fill="#e8a13a"/><path d="M17,10 l-2.4,-7.4 L22,4.6 Z" fill="#e8a13a"/><path d="M43,10 l2.4,-7.4 L38,4.6 Z" fill="#e8a13a"/><path d="M17.6,9 l-1.2,-3.8 L20.6,6 Z" fill="#f6c8c8"/><path d="M42.4,9 l1.2,-3.8 L39.4,6 Z" fill="#f6c8c8"/>';
