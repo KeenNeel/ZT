@@ -1285,7 +1285,7 @@ function renderParty(list){
     const org = !e.preview && isOrganizerEntry(e);
     if(org) d.classList.add("organizer");
     d.dataset.spec = (spec || autoSpecFor(e, h, new Set(used)).idx).join(",");
-    d.innerHTML = '<div class="label" translate="no">' + (org ? '<span class="org-badge">幹事</span><br>' : '') + nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used, spec, isFemaleEntry(e), org);
+    d.innerHTML = '<div class="label" translate="no">' + nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used, spec, isFemaleEntry(e), org);
     if(!e.preview){
       const FALLBACK_LINES = ["よろしくお願いします！", "楽しみにしています！", "当日よろしくね！", "参加予定です！"];
       d.dataset.comment = (e.comment && String(e.comment).trim())
@@ -1337,7 +1337,7 @@ function renderAvatarEditor(){
   const h = (hashStr((e && e.name) || "p") >>> 0) + i * 7;
   const pv = document.getElementById("avatarPreview");
   const orgPv = e ? isOrganizerEntry(e) : false;
-  pv.innerHTML = (orgPv ? '<div><span class="org-badge">幹事</span></div>' : '') + charSVG(h, new Set(), avatarSpec, e ? isFemaleEntry(e) : false, orgPv);
+  pv.innerHTML = charSVG(h, new Set(), avatarSpec, e ? isFemaleEntry(e) : false, orgPv);
   document.getElementById("avatarRows").innerHTML = AVATAR_CATS.map((c,j)=>
     '<div class="av-row"><span class="av-name">' + c.label + '</span>'
     + '<button type="button" class="av-arrow" aria-label="前へ" onclick="avatarStep(' + j + ',-1)">◀</button>'
