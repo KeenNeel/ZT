@@ -400,9 +400,19 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 .bf-fish img{height:26px;animation:fishHop3 1.7s ease-in-out infinite}
 @keyframes fishHop3{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(5deg)}}
 /* v97: 集まり状況・キャラカスタマイズ */
-#gatherStatus{margin-top:16px;background:#fff8e6;border:1px solid #ecd9a8;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.7;color:#5a4a22;text-align:center}
-#gatherStatus b{color:#3d6212}
-#gatherStatus .gs-slot{white-space:nowrap}
+/* v102: 集まり状況を表形式に */
+#gatherStatus{margin-top:16px;background:#fff8e6;border:1px solid #ecd9a8;border-radius:10px;padding:10px 12px 12px;color:#5a4a22}
+#gatherStatus .gs-title{font-size:15px;font-weight:700;color:#3d6212;text-align:center;margin-bottom:8px}
+#gatherStatus table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden}
+#gatherStatus th,#gatherStatus td{border:1px solid #ecd9a8;padding:7px 4px;text-align:center;font-size:14px}
+#gatherStatus thead th{background:#f7ecd2;font-size:15px}
+#gatherStatus th.gs-slot-name{text-align:left;padding-left:10px;font-weight:700;white-space:nowrap}
+#gatherStatus td.gs-num{font-size:19px;font-weight:700;line-height:1.15}
+#gatherStatus td.gs-num small{font-size:11px;font-weight:400;color:#8a7a52;margin-left:1px}
+#gatherStatus .gs-o{background:#e9f5da;color:#3d6212}
+#gatherStatus .gs-t{background:#fdf3c8;color:#8a6d1a}
+#gatherStatus .gs-x{background:#fde3ea;color:#a13a55}
+#gatherStatus .gs-total{background:#f7ecd2;color:#5a4a22}
 #customBar{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
 #customBar .cb-note{font-size:12.5px;color:#666;line-height:1.5;flex:1 1 220px;text-align:left}
 #customBtn{flex:none;background:#fff;border:2px solid var(--green);color:#3d6212;font-weight:700;font-size:14px;border-radius:999px;padding:9px 16px;cursor:pointer}
@@ -1091,12 +1101,18 @@ function charSVG(h, used, spec, female){
 function renderGather(list){
   const el = document.getElementById("gatherStatus"); if(!el) return;
   const real = list.filter(e=>!e.preview);
-  if(!real.length){ el.innerHTML = "<b>現在の集まり状況</b>：まだ回答がありません"; return; }
-  const parts = SLOTS.map((sl,i)=>{
+  const rows = SLOTS.map((sl,i)=>{
     const c = sym => real.filter(e=>e.marks[i]===sym).length;
-    return '<span class="gs-slot">' + esc(sl.short) + " ○" + c("○") + " △" + c("△") + " ×" + c("×") + "</span>";
-  });
-  el.innerHTML = "<b>現在の集まり状況</b>：回答 " + real.length + "名｜" + parts.join("｜");
+    const o = c("○"), t = c("△"), x = c("×");
+    return '<tr><th class="gs-slot-name">' + esc(sl.short) + "</th>"
+      + '<td class="gs-num gs-o">' + o + "<small>人</small></td>"
+      + '<td class="gs-num gs-t">' + t + "<small>人</small></td>"
+      + '<td class="gs-num gs-x">' + x + "<small>人</small></td>"
+      + '<td class="gs-num gs-total">' + (o + t + x) + "<small>人</small></td></tr>";
+  }).join("");
+  el.innerHTML = '<div class="gs-title">現在の集まり状況（回答 ' + real.length + '名）</div>'
+    + '<table><thead><tr><th></th><th class="gs-o">○ 参加</th><th class="gs-t">△ 未定</th><th class="gs-x">× 不参加</th><th class="gs-total">合計</th></tr></thead>'
+    + "<tbody>" + rows + "</tbody></table>";
 }
 function renderParty(list){
   renderGather(list);
