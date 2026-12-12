@@ -447,6 +447,9 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 #partyCast.t2 .char.female svg.pchar{width:74px}
 #partyCast.t3 .char.female svg.pchar{width:64px}
 .char.female .label{color:#c2185b;text-shadow:0 0 6px rgba(255,170,205,.95)}
+.char{position:relative}
+.char:hover{z-index:30}
+.char[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:rgba(40,60,30,.94);color:#fff;font-size:12.5px;line-height:1.5;padding:7px 10px;border-radius:9px;width:max-content;max-width:230px;white-space:normal;text-align:left;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .av-preview svg.pchar.female{filter:drop-shadow(0 0 8px rgba(255,150,190,.85))}
 /* v117: 参加NGっぽい人（×が○＋△より多い）は白黒ではなく明るいパステル調＋空色・金色の発光で前向きに。名前ラベル下の×だけ小さく薄く伏せる（出欠表・集計表は正確さのため不変） */
 .char.ng svg.pchar,.char.female.ng svg.pchar{filter:brightness(1.14) saturate(1.35) contrast(.96) drop-shadow(0 0 7px rgba(140,210,255,.9)) drop-shadow(0 0 12px rgba(255,214,140,.65))}
@@ -1320,7 +1323,9 @@ function renderParty(list){
       if(ng) d.dataset.ng = "1";
     }
     if(!e.preview){ d.classList.add("own"); d.onclick = ()=>openCharMenu(e.id); }
-    d.title = (e.name||"") + "：" + e.marks.map((m,j)=>SLOTS[j].short+" "+(m||"―")).join(" / ");
+    const tipMsg = (e.comment && String(e.comment).trim()) ? String(e.comment).trim() : "";
+    d.dataset.tip = (e.name||"") + (tipMsg ? "「" + tipMsg + "」" : "");
+    d.title = d.dataset.tip + "\n" + e.marks.map((m,j)=>SLOTS[j].short+" "+(m||"―")).join(" / ");
     cast.appendChild(d);
   });
 }
