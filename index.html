@@ -1300,9 +1300,6 @@ function renderParty(list){
         ? String(e.comment).trim()
         : FALLBACK_LINES[Math.abs(hashStr(e.name || "")) % FALLBACK_LINES.length];
       d.dataset.name = e.name || "";
-      const thRaw = allThreads[e.id];
-      const thText = (typeof thRaw === "string") ? thRaw : ((thRaw && typeof thRaw.text === "string") ? thRaw.text : "");
-      if(thText.trim()) d.dataset.thread = thText.trim();
       if(e.image_thumb) d.dataset.img = e.image_thumb;
       if(ng) d.dataset.ng = "1";
     }
@@ -1409,54 +1406,25 @@ function rotateBubble(){
   if(!scene || !band || !bub || scene.style.display === "none") return;
   const chars = Array.from(document.querySelectorAll("#partyCast .char[data-comment]"));
   if(!chars.length){ bub.classList.remove("show"); if(line) line.innerHTML = ""; setTimeout(rotateBubble, 900); return; }
-  const items = [];
-  chars.forEach(c=>{
-    items.push(c.dataset.name + "\u0001self");
-    if(c.dataset.thread) items.push(c.dataset.name + "\u0001minna");
-  });
+  const items = chars.map(c=>c.dataset.name);
   if(talkPos >= talkDeck.length || talkDeck.some(n=>items.indexOf(n) < 0) || items.some(n=>talkDeck.indexOf(n) < 0)){
-    const lastName = talkDeck.length ? talkDeck[talkDeck.length - 1].split("\u0001")[0] : null;
-    // 本人セリフをシャッフルして土台にし、「皆より」を本人の隣にならない位置へ差し込む
-    talkDeck = shuffleArr(items.filter(k=>k.split("\u0001")[1] === "self"));
-    shuffleArr(items.filter(k=>k.split("\u0001")[1] === "minna")).forEach(k=>{
-      const nm = k.split("\u0001")[0], cand = [];
-      for(let p = 0; p <= talkDeck.length; p++){
-        const before = p > 0 ? talkDeck[p-1].split("\u0001")[0] : null;
-        const after = p < talkDeck.length ? talkDeck[p].split("\u0001")[0] : null;
-        if(before !== nm && after !== nm) cand.push(p);
-      }
-      const pos = cand.length ? cand[Math.floor(Math.random() * cand.length)] : talkDeck.length;
-      talkDeck.splice(pos, 0, k);
-    });
-    // 前回の一巡の最後の人から始まらないようにする（連続も崩さない範囲で）
-    if(talkDeck.length > 2 && talkDeck[0].split("\u0001")[0] === lastName){
-      for(let r = 1; r < talkDeck.length; r++){
-        const cand = talkDeck.slice(r).concat(talkDeck.slice(0, r));
-        let ok = cand[0].split("\u0001")[0] !== lastName;
-        for(let i = 1; ok && i < cand.length; i++) if(cand[i].split("\u0001")[0] === cand[i-1].split("\u0001")[0]) ok = false;
-        if(ok){ talkDeck = cand; break; }
-      }
-    }
-    if(talkDeck.length > 2 && talkDeck[0].split("\u0001")[0] === lastName){
-      for(let j = 1; j < talkDeck.length; j++){
-        const cand = talkDeck.slice();
-        const t = cand[0]; cand[0] = cand[j]; cand[j] = t;
-        let ok = cand[0].split("\u0001")[0] !== lastName;
-        for(let i = 1; ok && i < cand.length; i++) if(cand[i].split("\u0001")[0] === cand[i-1].split("\u0001")[0]) ok = false;
-        if(ok){ talkDeck = cand; break; }
-      }
+    const lastName = talkDeck.length ? talkDeck[talkDeck.length - 1] : null;
+    talkDeck = shuffleArr(items.slice());
+    // 前回の一巡の最後の人から始まらないようにする
+    if(talkDeck.length > 1 && talkDeck[0] === lastName){
+      const j = 1 + Math.floor(Math.random() * (talkDeck.length - 1));
+      const t = talkDeck[0]; talkDeck[0] = talkDeck[j]; talkDeck[j] = t;
     }
     talkPos = 0;
   }
-  const pickKey = talkDeck[talkPos++].split("\u0001");
-  const pickName = pickKey[0], pickMinna = pickKey[1] === "minna";
+  const pickName = talkDeck[talkPos++];
   const pick = chars.find(c=>c.dataset.name === pickName) || chars[0];
   lastBubbleChar = pick;
   document.querySelectorAll("#partyCast .char.talking").forEach(c=>c.classList.remove("talking"));
   pick.classList.add("talking");
-  let cm = (pickMinna && pick.dataset.thread ? pick.dataset.thread : pick.dataset.comment).replace(/\s+/g, " ");
+  let cm = pick.dataset.comment.replace(/\s+/g, " ");
   if(cm.length > 200) cm = cm.slice(0, 200) + "…";
-  const dispName = pickMinna ? "皆より " + pick.dataset.name + "さんへ" : pick.dataset.name;
+  const dispName = pick.dataset.name;
   bub.innerHTML = (pick.dataset.img? '<img' + (pick.dataset.ng? ' class="ng"' : '') + ' src="' + pick.dataset.img + '" alt="">' : "")
     + '<span id="talkText"><span class="tb-name">' + esc(dispName) + '</span>「' + esc(cm) + '」</span>';
   bub.style.left = "50%";
