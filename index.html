@@ -449,6 +449,12 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 .char.female .label{color:#c2185b;text-shadow:0 0 6px rgba(255,170,205,.95)}
 .av-preview svg.pchar.female{filter:drop-shadow(0 0 8px rgba(255,150,190,.85))}
 .pchar .spark{transform-box:fill-box;transform-origin:center;animation:sparkTw 1.6s ease-in-out infinite}
+/* v107: 幹事キャラ（両腕振り上げ＋ジャンプ＋バッジ） */
+.pchar.m-organizer{animation:charJumpOrg .55s ease-in-out infinite}
+@keyframes charJumpOrg{0%,100%{transform:translateY(0)}45%{transform:translateY(-13px)}}
+.char .org-badge{display:inline-block;background:linear-gradient(#ffd94d,#f0a830);color:#6b4400;font-size:9px;font-weight:800;line-height:1.3;padding:0 6px;border-radius:999px;border:1px solid #d98a1f;box-shadow:0 1px 3px rgba(0,0,0,.25);margin-bottom:1px}
+.av-preview .org-badge{display:inline-block;background:linear-gradient(#ffd94d,#f0a830);color:#6b4400;font-size:12px;font-weight:800;padding:1px 12px;border-radius:999px;border:1px solid #d98a1f;margin-bottom:2px}
+.gender-row .segbtn.on-org{background:#e08a00;border-color:#e08a00}
 @keyframes sparkTw{0%,100%{opacity:.25;transform:scale(.7) rotate(0deg)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
 </style>
 </head>
@@ -705,6 +711,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 </div>
 <div class="card"><h3 style="margin-top:0">入力された出欠</h3><p class="note" style="margin:0 0 6px">並び替え：番号を書き換えて「この番号に移動」を押すと、その行だけが移動し、他の行は順番を保ったままずれます。</p><div id="adminResponses"></div></div>
 <div class="card"><h3 style="margin-top:0">キャラクターの性別設定</h3><p class="note" style="margin:0 0 6px">名前から判定できない人を女性扱いにできます（女性は華やかに強調表示されます）。「自動」は名前からの判定、「女性」「男性」は手動設定です。</p><div id="adminGenders"></div></div>
+<div class="card"><h3 style="margin-top:0">幹事設定</h3><p class="note" style="margin:0 0 6px">幹事のキャラクターは両腕を振り上げてジャンプし、「幹事」バッジが付きます。「自動」は名前からの判定（高久保・里田・古城・新田）、「幹事」「通常」は手動設定です。</p><div id="adminOrganizers"></div></div>
 <div class="card"><h3 style="margin-top:0">ログ（アクセス・入力・編集・削除）</h3><button class="toolbtn" id="logToggleBtn" onclick="toggleLogs()">ログを表示する</button><div id="adminLogs" style="display:none;margin-top:8px"></div></div>
 </div>
 <a class="admin-link" href="#" onclick="closeAdmin();return false;">← 公開ページに戻る</a>
@@ -741,6 +748,7 @@ let allData = []; // サーバー(またはデモ保存)から読んだ全回答
 let allThreads = {}; // 「皆より」: {回答ID: {text: "皆で書く共有テキスト", updated: 更新日時}}
 let allAvatars = {}; // キャラカスタマイズ: {回答ID: "skin,hs,hc,outfit,oc,acc,motion"}
 let allGenders = {}; // 管理画面の性別設定: {回答ID: "f"|"m"}（なければ名前で自動判定）
+let allOrganizers = {}; // 管理画面の幹事設定: {回答ID: "1"|"0"}（なければ名前で自動判定）
 let editing = null; // {id, version} 編集中
 let myTokens = JSON.parse(localStorage.getItem("zke_tokyo_tokens")||"{}"); // id -> 編集トークン
 
@@ -959,6 +967,18 @@ function isFemaleEntry(e){
   }
   return isFemaleName(e ? e.name : "");
 }
+/* 幹事判定: 管理画面の設定（1/0）があればそれを優先し、なければ名前で判定 */
+function isOrganizerName(name){
+  const t = String(name || "").replace(/[\s　]+/g, "");
+  return ["高久保", "里田", "古城", "新田"].some(k=>t.indexOf(k) >= 0);
+}
+function isOrganizerEntry(e){
+  if(e && e.id){
+    if(allOrganizers[e.id] === "1") return true;
+    if(allOrganizers[e.id] === "0") return false;
+  }
+  return isOrganizerName(e ? e.name : "");
+}
 function femaleAutoSpec(h, used){
   const SK = [5,0,6,0,5,1], HS = [1,15,2,14,11,1,10,3,5,15], HC = [0,1,2,4,11,5,0,1];
   const OF = [1,1,20,13,12,19,1,20], OC = [15,10,14,7,11,4,17,15];
@@ -978,7 +998,7 @@ function femaleAutoSpec(h, used){
 function autoSpecFor(entry, h, used){
   return isFemaleEntry(entry) ? femaleAutoSpec(h, used) : autoAvatarSpec(h, used);
 }
-function charSVG(h, used, spec, female){
+function charSVG(h, used, spec, female, organizer){
   const auto = spec ? null : (female ? femaleAutoSpec(h, used) : autoAvatarSpec(h, used));
   const idx = spec || auto.idx;
   const x = spec ? h : auto.x;
@@ -1003,10 +1023,10 @@ function charSVG(h, used, spec, female){
   // 腕（手を振る／飲み物を持つ／歩く振り）
   const drinkR = '<g><path d="M40.6,52 h6.6 l-1,6.4 h-4.6 Z" fill="#f6c453" stroke="#d9a441" stroke-width="0.7"/><circle cx="42.6" cy="52" r="1.7" fill="#fff7e0"/><circle cx="45" cy="51.6" r="1.5" fill="#fff7e0"/><rect x="43.4" y="58.4" width="1.2" height="3" fill="#c9c9c9"/></g>';
   const drinkL = '<g><path d="M12.8,52 h6.6 l-1,6.4 h-4.6 Z" fill="#b03a4a" stroke="#8e2f38" stroke-width="0.7"/><path d="M16.1,58.4 v3 M13.6,61.4 h5" stroke="#c9c9c9" stroke-width="1.1"/></g>';
-  const armLCls = motion === 3 || motion === 11 ? ' arm-toast-l' : motion === 4 ? ' arm-wave-l' : motion === 9 ? ' arm-clap-l' : '';
-  const armRCls = motion === 0 || motion === 4 ? ' arm-wave' : motion === 1 || motion === 11 ? ' arm-toast' : motion === 9 ? ' arm-clap-r' : '';
-  g += '<g class="arm-l' + armLCls + '"><rect x="13.4" y="38" width="5.4" height="21" rx="2.6" fill="' + oc[1] + '"/><circle cx="16.1" cy="60.6" r="2.9" fill="' + skin + '"/>' + (motion === 3 || motion === 11 ? drinkL : '') + '</g>';
-  g += '<g class="arm-r' + armRCls + '"><rect x="41.2" y="38" width="5.4" height="21" rx="2.6" fill="' + oc[1] + '"/><circle cx="43.9" cy="60.6" r="2.9" fill="' + skin + '"/>' + (motion === 1 || motion === 11 ? drinkR : '') + '</g>';
+  const armLCls = organizer ? ' arm-wave-l' : motion === 3 || motion === 11 ? ' arm-toast-l' : motion === 4 ? ' arm-wave-l' : motion === 9 ? ' arm-clap-l' : '';
+  const armRCls = organizer ? ' arm-wave' : motion === 0 || motion === 4 ? ' arm-wave' : motion === 1 || motion === 11 ? ' arm-toast' : motion === 9 ? ' arm-clap-r' : '';
+  g += '<g class="arm-l' + armLCls + '"><rect x="13.4" y="38" width="5.4" height="21" rx="2.6" fill="' + oc[1] + '"/><circle cx="16.1" cy="60.6" r="2.9" fill="' + skin + '"/>' + (!organizer && (motion === 3 || motion === 11) ? drinkL : '') + '</g>';
+  g += '<g class="arm-r' + armRCls + '"><rect x="41.2" y="38" width="5.4" height="21" rx="2.6" fill="' + oc[1] + '"/><circle cx="43.9" cy="60.6" r="2.9" fill="' + skin + '"/>' + (!organizer && (motion === 1 || motion === 11) ? drinkR : '') + '</g>';
   // 胴体 (衣装)
   const T = '<rect x="18" y="35" width="24" height="29" rx="4" fill="C1"/>';
   if(outfit === 0){ g += T.replace("C1", "#3c4048") + '<path d="M26,35 h8 l-4,9 Z" fill="#f4f1ea"/><path d="M29.2,40 h1.6 l-0.8,6 Z" fill="#8e2f38"/><rect x="18" y="35" width="24" height="29" rx="4" fill="none" stroke="#2c2f36" stroke-width="0.7"/>';
@@ -1146,7 +1166,7 @@ function charSVG(h, used, spec, female){
       g += '<path class="spark" style="animation-delay:' + (i * 0.27) + 's" transform="translate(' + pt[0] + ',' + pt[1] + ')" d="M0,-4.6 L1.2,-1.2 L4.6,0 L1.2,1.2 L0,4.6 L-1.2,1.2 L-4.6,0 L-1.2,-1.2 Z" fill="' + (i % 2 ? '#ffb7d5' : '#ffd94d') + '"/>';
     });
   }
-  const wholeCls = motion === 5 ? ' m-jump' : motion === 6 ? ' m-sway' : motion === 7 ? ' m-spin' : motion === 8 ? ' m-bow' : motion === 10 ? ' m-dance' : '';
+  const wholeCls = organizer ? ' m-organizer' : motion === 5 ? ' m-jump' : motion === 6 ? ' m-sway' : motion === 7 ? ' m-spin' : motion === 8 ? ' m-bow' : motion === 10 ? ' m-dance' : '';
   return '<svg class="pchar' + wholeCls + (female ? ' female' : '') + '" viewBox="0 0 60 88" aria-hidden="true">' + g + '</svg>';
 }
 function renderGather(list){
@@ -1180,8 +1200,10 @@ function renderParty(list){
     const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
     const spec = e.preview ? null : parseAvatarSpec(allAvatars[e.id]);
     if(isFemaleEntry(e)) d.classList.add("female");
+    const org = !e.preview && isOrganizerEntry(e);
+    if(org) d.classList.add("organizer");
     d.dataset.spec = (spec || autoSpecFor(e, h, new Set(used)).idx).join(",");
-    d.innerHTML = '<div class="label" translate="no">'+nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used, spec, isFemaleEntry(e));
+    d.innerHTML = '<div class="label" translate="no">' + (org ? '<span class="org-badge">幹事</span><br>' : '') + nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used, spec, isFemaleEntry(e), org);
     if(!e.preview){
       const FALLBACK_LINES = ["よろしくお願いします！", "楽しみにしています！", "当日よろしくね！", "参加予定です！"];
       d.dataset.comment = (e.comment && String(e.comment).trim())
@@ -1232,7 +1254,8 @@ function renderAvatarEditor(){
   const i = e ? allData.indexOf(e) : 0;
   const h = (hashStr((e && e.name) || "p") >>> 0) + i * 7;
   const pv = document.getElementById("avatarPreview");
-  pv.innerHTML = charSVG(h, new Set(), avatarSpec, e ? isFemaleEntry(e) : false);
+  const orgPv = e ? isOrganizerEntry(e) : false;
+  pv.innerHTML = (orgPv ? '<div><span class="org-badge">幹事</span></div>' : '') + charSVG(h, new Set(), avatarSpec, e ? isFemaleEntry(e) : false, orgPv);
   document.getElementById("avatarRows").innerHTML = AVATAR_CATS.map((c,j)=>
     '<div class="av-row"><span class="av-name">' + c.label + '</span>'
     + '<button type="button" class="av-arrow" aria-label="前へ" onclick="avatarStep(' + j + ',-1)">◀</button>'
@@ -1419,7 +1442,7 @@ function busyOff(){ busyCount = Math.max(0, busyCount-1); if(!busyCount) documen
 async function postData(d, opts){
 if(DEMO) return demoPost(d);
 const quiet = !!(opts && opts.quiet);
-const busyKind = {create:"書き込み",message:"書き込み",thread_set:"書き込み",avatar_set:"書き込み",gender_set:"書き込み",save_announcement:"書き込み",update:"更新",remove:"更新",reorder:"更新",merge:"更新",bulk_mail:"送信",mail_to:"送信"}[d.action] || "読み込み";
+const busyKind = {create:"書き込み",message:"書き込み",thread_set:"書き込み",avatar_set:"書き込み",gender_set:"書き込み",organizer_set:"書き込み",save_announcement:"書き込み",update:"更新",remove:"更新",reorder:"更新",merge:"更新",bulk_mail:"送信",mail_to:"送信"}[d.action] || "読み込み";
 if(!quiet) busyOn(busyKind);
 if(d.region===undefined && myGeoInfo && myGeoInfo.region) d.region=myGeoInfo.region;
 try{ const r=await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d)});
@@ -1432,15 +1455,15 @@ let lastListJson = "", lastAnnounceHtml = "";
 const CACHE_KEY = "zke_cache_v1";
 function saveCache(){
 if(DEMO) return;
-try{ localStorage.setItem(CACHE_KEY, JSON.stringify({responses: allData, threads: allThreads, avatars: allAvatars, genders: allGenders, announcement: lastAnnounceHtml})); }catch(e){}
+try{ localStorage.setItem(CACHE_KEY, JSON.stringify({responses: allData, threads: allThreads, avatars: allAvatars, genders: allGenders, organizers: allOrganizers, announcement: lastAnnounceHtml})); }catch(e){}
 }
 function restoreCache(){
 if(DEMO) return false;
 try{
 const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
 if(!c || !Array.isArray(c.responses)) return false;
-allData = c.responses; allThreads = c.threads || {}; allAvatars = c.avatars || {}; allGenders = c.genders || {};
-lastListJson = JSON.stringify([allData, allThreads, allAvatars, allGenders]);
+allData = c.responses; allThreads = c.threads || {}; allAvatars = c.avatars || {}; allGenders = c.genders || {}; allOrganizers = c.organizers || {};
+lastListJson = JSON.stringify([allData, allThreads, allAvatars, allGenders, allOrganizers]);
 if(c.announcement){ lastAnnounceHtml = c.announcement; document.getElementById("infoBody").innerHTML = c.announcement; }
 return true;
 }catch(e){ return false; }
@@ -1448,14 +1471,14 @@ return true;
 async function loadAll(quiet){
 if(!quiet) busyOn("読み込み");
 try{
-if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]"); allThreads=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}"); allAvatars=JSON.parse(localStorage.getItem("zke_tokyo_demo_avatars")||"{}"); allGenders=JSON.parse(localStorage.getItem("zke_tokyo_demo_genders")||"{}");}
+if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]"); allThreads=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}"); allAvatars=JSON.parse(localStorage.getItem("zke_tokyo_demo_avatars")||"{}"); allGenders=JSON.parse(localStorage.getItem("zke_tokyo_demo_genders")||"{}"); allOrganizers=JSON.parse(localStorage.getItem("zke_tokyo_demo_organizers")||"{}");}
 else{ try{ const d=await jsonp(GAS_URL+"?action=list"); if(d.ok){
-const j = JSON.stringify([d.responses, d.threads||{}, d.avatars||{}, d.genders||{}]);
+const j = JSON.stringify([d.responses, d.threads||{}, d.avatars||{}, d.genders||{}, d.organizers||{}]);
 if(j === lastListJson){ maybePrefillOwn(); return; }
-lastListJson = j; allData=d.responses; allThreads=d.threads||{}; allAvatars=d.avatars||{}; allGenders=d.genders||{}; saveCache();
+lastListJson = j; allData=d.responses; allThreads=d.threads||{}; allAvatars=d.avatars||{}; allGenders=d.genders||{}; allOrganizers=d.organizers||{}; saveCache();
 }}catch(e){}}
 renderAll(); maybePrefillOwn();
-if(document.getElementById("adminMain").style.display === "block") renderGenderAdmin();
+if(document.getElementById("adminMain").style.display === "block"){ renderGenderAdmin(); renderOrganizerAdmin(); }
 } finally { if(!quiet) busyOff(); }
 }
 async function loadAnnouncement(){
@@ -1500,6 +1523,14 @@ if(d.action==="gender_set"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {
     if(d.gender) gd[d.entry_id]=d.gender; else delete gd[d.entry_id];
     localStorage.setItem("zke_tokyo_demo_genders",JSON.stringify(gd));
     pushLog("gender", d.gender==="f" ? "女性扱いに設定" : d.gender==="m" ? "男性扱いに設定" : "性別を自動判定に戻す");
+    localStorage.setItem("zke_tokyo_demo_logs",JSON.stringify(logs)); return {ok:true};}
+if(d.action==="organizer_set"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {ok:false,error:"bad_admin_password"};
+    if(d.flag && d.flag!=="1" && d.flag!=="0") return {ok:false,error:"bad_flag"};
+    const oe=all.find(x=>x.id===d.entry_id); if(!oe) return {ok:false,error:"entry_not_found"};
+    const od=JSON.parse(localStorage.getItem("zke_tokyo_demo_organizers")||"{}");
+    if(d.flag) od[d.entry_id]=d.flag; else delete od[d.entry_id];
+    localStorage.setItem("zke_tokyo_demo_organizers",JSON.stringify(od));
+    pushLog("organizer", d.flag==="1" ? "幹事に設定" : d.flag==="0" ? "通常に設定" : "幹事を自動判定に戻す");
     localStorage.setItem("zke_tokyo_demo_logs",JSON.stringify(logs)); return {ok:true};}
 if(d.action==="reorder"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {ok:false,error:"bad_admin_password"};
     d.order.forEach((id,i)=>{ const e=all.find(x=>x.id===id); if(e) e.sort_order=i+1; }); all.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)); localStorage.setItem(KEY,JSON.stringify(all)); return {ok:true};}
@@ -1646,6 +1677,34 @@ async function adminSetGender(id, gender){
   toast("性別設定を保存しました");
   loadAll(true);
 }
+function renderOrganizerAdmin(){
+  const el = document.getElementById("adminOrganizers"); if(!el) return;
+  if(!allData.length){ el.innerHTML = '<p class="note">データがありません</p>'; return; }
+  el.innerHTML = allData.map(e=>{
+    const set = allOrganizers[e.id] || "";
+    const autoO = isOrganizerName(e.name);
+    const state = set === "1" ? "幹事（手動設定）" : set === "0" ? "通常（手動設定）" : "自動（" + (autoO ? "幹事" : "通常") + "）";
+    const btn = (val, label, cls)=>'<button type="button" class="segbtn' + (set === val ? " on" + (cls || "") : "") + '" onclick="adminSetOrganizer(\'' + e.id + '\',\'' + val + '\')">' + label + '</button>';
+    return '<div class="gender-row"><span class="gname">' + esc(e.name) + '</span>'
+      + '<span class="gstate">現在: ' + state + '</span>'
+      + btn("", "自動（" + (autoO ? "幹事" : "通常") + "）")
+      + btn("1", "幹事", " on-org")
+      + btn("0", "通常")
+      + '</div>';
+  }).join("");
+}
+async function adminSetOrganizer(id, flag){
+  if((allOrganizers[id] || "") === flag) return;
+  const r = await postData({action:"organizer_set", admin_password: adminPass, entry_id: id, flag, ua: navigator.userAgent, device: deviceType(), ip: await myIp()});
+  if(r && r.ok === false){ alert("保存できませんでした（" + (r.error || "") + "）"); return; }
+  if(flag) allOrganizers[id] = flag; else delete allOrganizers[id];
+  lastListJson = "";
+  saveCache();
+  renderAll();
+  renderOrganizerAdmin();
+  toast("幹事設定を保存しました");
+  loadAll(true);
+}
 function openAdmin(){ document.getElementById("publicView").style.display="none"; document.getElementById("adminView").style.display="block";
 document.getElementById("adminLoginNote").textContent = DEMO? "現在はデモ動作です。パスワードは demo です。":""; window.scrollTo(0,0);}
 function closeAdmin(){ document.getElementById("adminView").style.display="none"; document.getElementById("publicView").style.display="block";}
@@ -1673,6 +1732,7 @@ document.getElementById("adminStats").innerHTML=
 document.getElementById("adminMsgs").innerHTML = (r.messages && r.messages.length)? [...r.messages].reverse().map(m=>'<div style="border-bottom:1px solid #eee;padding:6px 0"><b>'+esc(m.name)+'</b> <small>'+esc(String(m.time).replace("T"," ").slice(0,16))+' / '+esc(m.device||"")+'</small><br>'+esc(m.message)+'</div>').join("") : '<p class="note">まだメッセージはありません</p>';
 lastAdminResponses = r.responses||[];
 renderGenderAdmin();
+renderOrganizerAdmin();
 renderMailOneTargets();
 document.getElementById("adminResponses").innerHTML = lastAdminResponses.length? lastAdminResponses.map((e,i)=>
  '<div style="border-bottom:1px solid #eee;padding:7px 0">'
