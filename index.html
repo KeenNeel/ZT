@@ -465,6 +465,11 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
   <div class="meta-row"><span>👥 <span id="respCount">回答者 0名</span></span>
     <span><button class="msg-btn" onclick="openMsg()">幹事にメッセージを送る</button></span></div>
   <div class="deadline">回答締切：2026/12/20(日) 23:00</div>
+  <div id="dakedoNotice" style="background:#fff3cd;border:2px solid #e8a13a;border-radius:10px;padding:12px 14px;margin:10px 0;text-align:center">
+    <div style="font-weight:700;font-size:16px;color:#7a4d00">参加者の「だけど」さん！入力し間違い？</div>
+    <div style="font-size:14px;margin:6px 0 10px">お名前（または幹事がわかるニックネーム）をここから送ってください！</div>
+    <button class="msg-btn" style="font-size:15px;padding:10px 22px" onclick="openDakedoMsg()">幹事に今すぐ送る</button>
+  </div>
   <div class="updates" id="updatesBox" style="display:none"><div class="updates-head">🆕 更新情報<small id="updatesAsOf"></small></div><ul id="updatesList"></ul></div>
   <div class="greeting" id="greeting"></div>
 <div class="poster-wrap">
@@ -2382,6 +2387,11 @@ function showDone(isUpdate, e){
   document.getElementById("doneModal").style.display = "flex";
 }
 /* ---------- 管理者へのメッセージ ---------- */
+function openDakedoMsg(){ openMsg();
+  document.getElementById("msgName").value = "だけど";
+  const t = document.getElementById("msgText");
+  if(!t.value) t.value = "「だけど」で登録しました。本名（または幹事がわかるニックネーム）は「　」です。";
+  t.focus(); }
 function openMsg(){ document.getElementById("msgModal").style.display = "flex";
   const nm = localStorage.getItem("zke_my_name"); if(nm && !document.getElementById("msgName").value) document.getElementById("msgName").value = nm;
   document.getElementById("msgNote").textContent = ""; }
