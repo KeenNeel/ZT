@@ -1108,10 +1108,10 @@ function renderGather(list){
       + '<td class="gs-num gs-o">' + o + "<small>人</small></td>"
       + '<td class="gs-num gs-t">' + t + "<small>人</small></td>"
       + '<td class="gs-num gs-x">' + x + "<small>人</small></td>"
-      + '<td class="gs-num gs-total">' + (o + t + x) + "<small>人</small></td></tr>";
+      + '<td class="gs-num gs-total">' + (o + t) + "<small>人</small></td></tr>";
   }).join("");
   el.innerHTML = '<div class="gs-title">現在の集まり状況（回答 ' + real.length + '名）</div>'
-    + '<table><thead><tr><th></th><th class="gs-o">○ 参加</th><th class="gs-t">△ 未定</th><th class="gs-x">× 不参加</th><th class="gs-total">合計</th></tr></thead>'
+    + '<table><thead><tr><th></th><th class="gs-o">○ 参加</th><th class="gs-t">△ 未定</th><th class="gs-x">× 不参加</th><th class="gs-total">○＋△合計</th></tr></thead>'
     + "<tbody>" + rows + "</tbody></table>";
 }
 function renderParty(list){
