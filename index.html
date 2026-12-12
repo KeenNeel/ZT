@@ -668,6 +668,16 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <label class="fld">添付ファイル（任意）</label><input type="file" id="bmFile">
 <button class="submit" style="margin-top:10px" onclick="adminBulkMail()">一斉メールを送信する</button>
 </div>
+<div class="card" id="mailOneCard"><h3 style="margin-top:0">登録者への個別メール</h3>
+<p class="note">メールアドレスを登録した方へ、1人ずつメールを送れます。※アドレスは暗号化して保存されており、<b>管理者もアドレスそのものは見られません</b>。送信はGASが内部で復号して行います。送信元は送信専用（noreply）で、返信はできません（本文末尾に案内が自動で付きます）。</p>
+<label class="fld">宛先（メール登録のある方のみ）</label><select id="moTarget" style="width:100%;font-size:15px;padding:9px;border-radius:8px;border:1px solid #bbb;background:#fff;color:#111"></select>
+<p class="note" id="moNote" style="display:none">メールアドレスを登録した方はまだいません。</p>
+<label class="fld">件名</label><input type="text" id="moSubject">
+<label class="fld">本文</label><textarea id="moBody" style="min-height:110px"></textarea>
+<label class="fld">URLリンク（任意・本文の最後に付けます）</label><input type="url" id="moUrl" placeholder="https://...">
+<label class="fld">添付ファイル（任意）</label><input type="file" id="moFile">
+<button class="submit" style="margin-top:10px" onclick="sendMailOne()">この人に送信する</button>
+</div>
 <div class="card" id="mailToCard" style="display:none"><h3 style="margin-top:0">個別メール送信</h3>
 <p class="note">宛先: <b id="mtName"></b> さん ※メールアドレスは暗号化して保存されており、管理者もアドレスそのものは見られません。送信はGASが内部で復号して行います。送信元は送信専用（noreply）で、本文末尾に「返信できません」の案内が自動で付きます。</p>
 <label class="fld">件名</label><input type="text" id="mtSubject">
@@ -1596,6 +1606,7 @@ document.getElementById("adminStats").innerHTML=
 document.getElementById("adminMsgs").innerHTML = (r.messages && r.messages.length)? [...r.messages].reverse().map(m=>'<div style="border-bottom:1px solid #eee;padding:6px 0"><b>'+esc(m.name)+'</b> <small>'+esc(String(m.time).replace("T"," ").slice(0,16))+' / '+esc(m.device||"")+'</small><br>'+esc(m.message)+'</div>').join("") : '<p class="note">まだメッセージはありません</p>';
 lastAdminResponses = r.responses||[];
 renderGenderAdmin();
+renderMailOneTargets();
 document.getElementById("adminResponses").innerHTML = lastAdminResponses.length? lastAdminResponses.map((e,i)=>
  '<div style="border-bottom:1px solid #eee;padding:7px 0">'
  +'<input type="number" value="'+(i+1)+'" min="1" max="'+lastAdminResponses.length+'" style="width:54px;padding:3px 4px" onkeydown="if(event.key===\'Enter\')adminRenumber('+i+',this)"> <button class="toolbtn" onclick="adminRenumber('+i+',this.previousElementSibling)">この番号に移動</button> '
@@ -2091,6 +2102,34 @@ async function sendMailTo(){
   if(attachment === "too_big") return;
   const r = await postData({action:"mail_to", admin_password: adminPass, id: mailToTarget, subject, body, url, attachment});
   if(r && r.ok){ alert("送信しました"); document.getElementById("mailToCard").style.display = "none"; }
+  else if(r && r.error === "no_email") alert("この方はメールアドレスが未登録です");
+  else alert("送信できませんでした（"+((r && r.error) || "通信エラー")+"）");
+}
+
+function renderMailOneTargets(){
+  const sel = document.getElementById("moTarget"); if(!sel) return;
+  const cur = sel.value;
+  const targets = lastAdminResponses.filter(e=>e.has_email);
+  sel.innerHTML = targets.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+' さん</option>').join("");
+  if(targets.some(e=>e.id===cur)) sel.value = cur;
+  const note = document.getElementById("moNote");
+  if(note) note.style.display = targets.length? "none" : "block";
+  sel.disabled = !targets.length;
+}
+async function sendMailOne(){
+  const sel = document.getElementById("moTarget");
+  const id = sel? sel.value : "";
+  const e = lastAdminResponses.find(x=>x.id===id);
+  if(!e){ alert("宛先を選んでください（メールアドレスの登録が必要です）"); return; }
+  const subject = document.getElementById("moSubject").value.trim();
+  const body = document.getElementById("moBody").value;
+  const url = document.getElementById("moUrl").value.trim();
+  if(!subject || !body.trim()){ alert("件名と本文を入れてください"); return; }
+  if(!confirm(e.name+" さんにメールを送信します。\n件名: "+subject+"\nよろしいですか？")) return;
+  const attachment = await readAttach(document.getElementById("moFile"));
+  if(attachment === "too_big") return;
+  const r = await postData({action:"mail_to", admin_password: adminPass, id, subject, body, url, attachment});
+  if(r && r.ok){ alert(e.name+" さんに送信しました"); }
   else if(r && r.error === "no_email") alert("この方はメールアドレスが未登録です");
   else alert("送信できませんでした（"+((r && r.error) || "通信エラー")+"）");
 }
