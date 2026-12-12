@@ -449,9 +449,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 .char.female .label{color:#c2185b;text-shadow:0 0 6px rgba(255,170,205,.95)}
 .av-preview svg.pchar.female{filter:drop-shadow(0 0 8px rgba(255,150,190,.85))}
 .pchar .spark{transform-box:fill-box;transform-origin:center;animation:sparkTw 1.6s ease-in-out infinite}
-/* v107: 幹事キャラ（両腕振り上げ＋ジャンプ＋バッジ） */
-.pchar.m-organizer{animation:charJumpOrg .55s ease-in-out infinite}
-@keyframes charJumpOrg{0%,100%{transform:translateY(0)}45%{transform:translateY(-13px)}}
+/* v107: 幹事キャラ（バッジ）。動きは v110 で緩やかなおもてなし動作に変更 */
 .char .org-badge{display:inline-block;background:linear-gradient(#ffd94d,#f0a830);color:#6b4400;font-size:9px;font-weight:800;line-height:1.3;padding:0 6px;border-radius:999px;border:1px solid #d98a1f;box-shadow:0 1px 3px rgba(0,0,0,.25);margin-bottom:1px}
 .av-preview .org-badge{display:inline-block;background:linear-gradient(#ffd94d,#f0a830);color:#6b4400;font-size:12px;font-weight:800;padding:1px 12px;border-radius:999px;border:1px solid #d98a1f;margin-bottom:2px}
 .gender-row .segbtn.on-org{background:#e08a00;border-color:#e08a00}
@@ -485,13 +483,13 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 @keyframes holdClapR{0%,66%,100%{transform:rotate(calc(-1 * var(--hold)))}73%,83%,93%{transform:rotate(-40deg)}78%,88%{transform:rotate(-68deg)}97%{transform:rotate(calc(-1 * var(--hold)))}}
 #partyCast .pchar.m-jump,#partyCast .pchar.m-sway,#partyCast .pchar.m-spin,#partyCast .pchar.m-bow,#partyCast .pchar.m-dance,#partyCast .pchar.m-organizer{animation-duration:9s;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-delay:var(--ph,0s)}
 #partyCast .pchar.m-jump{animation-name:holdJump}
-#partyCast .pchar.m-organizer{animation-name:holdJumpOrg}
+#partyCast .pchar.m-organizer{animation-name:holdWelcome}
 #partyCast .pchar.m-sway{animation-name:holdSway}
 #partyCast .pchar.m-spin{animation-name:holdSpin}
 #partyCast .pchar.m-bow{animation-name:holdBow}
 #partyCast .pchar.m-dance{animation-name:holdDance}
 @keyframes holdJump{0%,66%,74%,86%,96%,100%{transform:translateY(0)}80%,92%{transform:translateY(-9px)}}
-@keyframes holdJumpOrg{0%,66%,72%,82%,92%,100%{transform:translateY(0)}77%,87%{transform:translateY(-13px)}}
+@keyframes holdWelcome{0%,58%,100%{transform:rotate(0deg) translateY(0)}70%,88%{transform:rotate(2.6deg) translateY(2px)}79%{transform:rotate(.6deg) translateY(.6px)}97%{transform:rotate(0deg) translateY(0)}}
 @keyframes holdSway{0%,100%{transform:rotate(-1.6deg)}33%{transform:rotate(1.6deg)}66%{transform:rotate(-1.6deg)}74%,90%{transform:rotate(-4.5deg)}82%{transform:rotate(4.5deg)}96%{transform:rotate(1.6deg)}}
 @keyframes holdSpin{0%,66%{transform:rotateY(0)}92%,100%{transform:rotateY(360deg)}}
 @keyframes holdBow{0%,66%,76%,90%,100%{transform:rotate(0)}71%,85%{transform:rotate(9deg) translateY(2px)}}
@@ -500,6 +498,20 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 @keyframes drinkHold{0%,68%,100%{opacity:0}76%,92%{opacity:1}}
 #partyCast .pchar .hold-heart{transform-box:fill-box;transform-origin:center;animation:heartHold 9s ease-in-out infinite;animation-delay:var(--ph,0s)}
 @keyframes heartHold{0%,66%,100%{opacity:.95;transform:scale(1)}33%{opacity:.95;transform:scale(1.25)}74%,92%{opacity:0;transform:scale(.6)}}
+
+/* v110: 幹事のおもてなし動作（ジャンプなし・全員シンクロ・緩やか） */
+.pchar.m-organizer{transform-origin:50% 92%;animation:orgWelcome 3.6s ease-in-out infinite}
+@keyframes orgWelcome{0%,100%{transform:rotate(0deg) translateY(0)}30%,70%{transform:rotate(2.6deg) translateY(2px)}50%{transform:rotate(.6deg) translateY(.6px)}}
+.pchar .arm-org-l{animation:orgArmL 3.6s ease-in-out infinite}
+.pchar .arm-org-r{animation:orgArmR 3.6s ease-in-out infinite}
+@keyframes orgArmL{0%,100%{transform:rotate(62deg)}30%,70%{transform:rotate(88deg)}50%{transform:rotate(74deg)}}
+@keyframes orgArmR{0%,100%{transform:rotate(-62deg)}30%,70%{transform:rotate(-88deg)}50%{transform:rotate(-74deg)}}
+#partyCast .pchar .arm-org-l{animation-name:holdOrgL}
+#partyCast .pchar .arm-org-r{animation-name:holdOrgR}
+@keyframes holdOrgL{0%,58%,100%{transform:rotate(var(--hold))}70%,88%{transform:rotate(calc(var(--hold) + 20deg))}79%{transform:rotate(calc(var(--hold) + 7deg))}97%{transform:rotate(var(--hold))}}
+@keyframes holdOrgR{0%,58%,100%{transform:rotate(calc(-1 * var(--hold)))}70%,88%{transform:rotate(calc(-20deg - var(--hold)))}79%{transform:rotate(calc(-7deg - var(--hold)))}97%{transform:rotate(calc(-1 * var(--hold)))}}
+#partyCast .char.organizer .hold-heart{animation-name:heartOrg}
+@keyframes heartOrg{0%,58%,100%{opacity:.95;transform:scale(1)}33%{opacity:.95;transform:scale(1.25)}66%,92%{opacity:0;transform:scale(.6)}}
 </style>
 </head>
 <body>
@@ -1067,8 +1079,8 @@ function charSVG(h, used, spec, female, organizer){
   // 腕（手を振る／飲み物を持つ／歩く振り）
   const drinkR = '<g class="drink"><path d="M40.6,52 h6.6 l-1,6.4 h-4.6 Z" fill="#f6c453" stroke="#d9a441" stroke-width="0.7"/><circle cx="42.6" cy="52" r="1.7" fill="#fff7e0"/><circle cx="45" cy="51.6" r="1.5" fill="#fff7e0"/><rect x="43.4" y="58.4" width="1.2" height="3" fill="#c9c9c9"/></g>';
   const drinkL = '<g class="drink"><path d="M12.8,52 h6.6 l-1,6.4 h-4.6 Z" fill="#b03a4a" stroke="#8e2f38" stroke-width="0.7"/><path d="M16.1,58.4 v3 M13.6,61.4 h5" stroke="#c9c9c9" stroke-width="1.1"/></g>';
-  const armLCls = organizer ? ' arm-wave-l' : motion === 3 || motion === 11 ? ' arm-toast-l' : motion === 4 ? ' arm-wave-l' : motion === 9 ? ' arm-clap-l' : '';
-  const armRCls = organizer ? ' arm-wave' : motion === 0 || motion === 4 ? ' arm-wave' : motion === 1 || motion === 11 ? ' arm-toast' : motion === 9 ? ' arm-clap-r' : '';
+  const armLCls = organizer ? ' arm-org-l' : motion === 3 || motion === 11 ? ' arm-toast-l' : motion === 4 ? ' arm-wave-l' : motion === 9 ? ' arm-clap-l' : '';
+  const armRCls = organizer ? ' arm-org-r' : motion === 0 || motion === 4 ? ' arm-wave' : motion === 1 || motion === 11 ? ' arm-toast' : motion === 9 ? ' arm-clap-r' : '';
   g += '<g class="arm-l' + armLCls + '"><rect x="13.4" y="38" width="5.4" height="21" rx="2.6" fill="' + oc[1] + '"/><circle cx="16.1" cy="60.6" r="2.9" fill="' + skin + '"/>' + (!organizer && (motion === 3 || motion === 11) ? drinkL : '') + '</g>';
   g += '<g class="arm-r' + armRCls + '"><rect x="41.2" y="38" width="5.4" height="21" rx="2.6" fill="' + oc[1] + '"/><circle cx="43.9" cy="60.6" r="2.9" fill="' + skin + '"/>' + (!organizer && (motion === 1 || motion === 11) ? drinkR : '') + '</g>';
   // 胴体 (衣装)
@@ -1263,7 +1275,8 @@ function renderParty(list){
   const used = new Set();
   list.forEach((e,i)=>{
     const d = document.createElement("div"); d.className = "char";
-    d.style.setProperty("--ph", (-(((hashStr(e.name||("p"+i)) >>> 0) % 900) / 100)) + "s");
+    const orgPh = !e.preview && isOrganizerEntry(e);
+    d.style.setProperty("--ph", orgPh ? "0s" : (-(((hashStr(e.name||("p"+i)) >>> 0) % 900) / 100)) + "s");
     const nm = esc((e.name||"入力中").slice(0,6));
     const mini = e.marks.map(m=>{ const mm = MARKS.find(x=>x.sym===m); return mm? '<img src="'+mm.img+'" alt="'+m+'">' : '<span style="width:11px;display:inline-block;color:#bbb">―</span>'; }).join("");
     const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
