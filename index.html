@@ -189,6 +189,11 @@ footer{background:#333;color:#ccc;text-align:center;padding:18px 10px;font-size:
 #adminView table{border-collapse:collapse;background:#fff;color:#111;font-size:12px;width:100%}
 #adminView th,#adminView td{border:1px solid #bbb;padding:4px 6px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #adminView .card{background:#1d1d1d;border:1px solid #333;border-radius:12px;padding:16px;margin-top:16px;overflow-x:auto}
+.gender-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;border-bottom:1px solid #333;padding:7px 0}
+.gender-row .gname{font-weight:700;min-width:110px}
+.gender-row .gstate{font-size:12px;color:#bbb;margin-right:6px}
+.gender-row .segbtn{margin-left:0;padding:6px 12px}
+.gender-row .segbtn.on-f{background:#c2185b;border-color:#c2185b}
 #editor{background:#fff;color:#111;min-height:220px;border-radius:8px;padding:12px;line-height:1.8}
 #editor img{max-width:100%;height:auto;cursor:pointer}
 #editor img.img-sel{outline:3px solid #2e7d32;outline-offset:2px}
@@ -673,6 +678,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <button class="toolbtn" onclick="document.getElementById('mailToCard').style.display='none'">閉じる</button>
 </div>
 <div class="card"><h3 style="margin-top:0">入力された出欠</h3><p class="note" style="margin:0 0 6px">並び替え：番号を書き換えて「この番号に移動」を押すと、その行だけが移動し、他の行は順番を保ったままずれます。</p><div id="adminResponses"></div></div>
+<div class="card"><h3 style="margin-top:0">キャラクターの性別設定</h3><p class="note" style="margin:0 0 6px">名前から判定できない人を女性扱いにできます（女性は華やかに強調表示されます）。「自動」は名前からの判定、「女性」「男性」は手動設定です。</p><div id="adminGenders"></div></div>
 <div class="card"><h3 style="margin-top:0">ログ（アクセス・入力・編集・削除）</h3><button class="toolbtn" id="logToggleBtn" onclick="toggleLogs()">ログを表示する</button><div id="adminLogs" style="display:none;margin-top:8px"></div></div>
 </div>
 <a class="admin-link" href="#" onclick="closeAdmin();return false;">← 公開ページに戻る</a>
@@ -708,6 +714,7 @@ let answers = [null,null,null,null]; // 最初はどれも押されていない
 let allData = []; // サーバー(またはデモ保存)から読んだ全回答
 let allThreads = {}; // 「皆より」: {回答ID: {text: "皆で書く共有テキスト", updated: 更新日時}}
 let allAvatars = {}; // キャラカスタマイズ: {回答ID: "skin,hs,hc,outfit,oc,acc,motion"}
+let allGenders = {}; // 管理画面の性別設定: {回答ID: "f"|"m"}（なければ名前で自動判定）
 let editing = null; // {id, version} 編集中
 let myTokens = JSON.parse(localStorage.getItem("zke_tokyo_tokens")||"{}"); // id -> 編集トークン
 
@@ -918,6 +925,14 @@ function isFemaleName(name){
   if(/^[ぁ-ん]+$/.test(t) && ["あゆみ","さくら","ゆかり","みき","ゆき","あきこ","かおり","めぐみ","なおこ","ようこ","えみ","れいこ","まゆみ","ともこ","ひろこ","かずこ"].indexOf(t) >= 0) return true;
   return false;
 }
+/* 性別判定の統一入口: 管理画面の設定（f/m）があればそれを優先し、なければ名前で判定 */
+function isFemaleEntry(e){
+  if(e && e.id){
+    if(allGenders[e.id] === "f") return true;
+    if(allGenders[e.id] === "m") return false;
+  }
+  return isFemaleName(e ? e.name : "");
+}
 function femaleAutoSpec(h, used){
   const SK = [5,0,6,0,5,1], HS = [1,15,2,14,11,1,10,3,5,15], HC = [0,1,2,4,11,5,0,1];
   const OF = [1,1,1,13,12,19,1], OC = [15,10,14,7,11,4,17,15];
@@ -934,11 +949,10 @@ function femaleAutoSpec(h, used){
   if(used) used.add(key);
   return {idx, x};
 }
-function autoSpecFor(name, h, used){
-  return isFemaleName(name) ? femaleAutoSpec(h, used) : autoAvatarSpec(h, used);
+function autoSpecFor(entry, h, used){
+  return isFemaleEntry(entry) ? femaleAutoSpec(h, used) : autoAvatarSpec(h, used);
 }
-function charSVG(h, used, spec, name){
-  const female = isFemaleName(name);
+function charSVG(h, used, spec, female){
   const auto = spec ? null : (female ? femaleAutoSpec(h, used) : autoAvatarSpec(h, used));
   const idx = spec || auto.idx;
   const x = spec ? h : auto.x;
@@ -1088,9 +1102,9 @@ function renderParty(list){
     const mini = e.marks.map(m=>{ const mm = MARKS.find(x=>x.sym===m); return mm? '<img src="'+mm.img+'" alt="'+m+'">' : '<span style="width:11px;display:inline-block;color:#bbb">―</span>'; }).join("");
     const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
     const spec = e.preview ? null : parseAvatarSpec(allAvatars[e.id]);
-    if(isFemaleName(e.name)) d.classList.add("female");
-    d.dataset.spec = (spec || autoSpecFor(e.name, h, new Set(used)).idx).join(",");
-    d.innerHTML = '<div class="label" translate="no">'+nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used, spec, e.name);
+    if(isFemaleEntry(e)) d.classList.add("female");
+    d.dataset.spec = (spec || autoSpecFor(e, h, new Set(used)).idx).join(",");
+    d.innerHTML = '<div class="label" translate="no">'+nm+'<span class="mini">'+mini+'</span><div class="tri">▼</div></div>' + charSVG(h, used, spec, isFemaleEntry(e));
     if(!e.preview){
       const FALLBACK_LINES = ["よろしくお願いします！", "楽しみにしています！", "当日よろしくね！", "参加予定です！"];
       d.dataset.comment = (e.comment && String(e.comment).trim())
@@ -1129,8 +1143,8 @@ function openCustomize(id){
     const i = allData.indexOf(e);
     const h = (hashStr(e.name||("p"+i)) >>> 0) + i * 7;
     const used = new Set();
-    allData.slice(0, i).forEach((o,j)=>{ if(!parseAvatarSpec(allAvatars[o.id])) autoSpecFor(o.name, (hashStr(o.name||("p"+j)) >>> 0) + j * 7, used); });
-    avatarSpec = autoSpecFor(e.name, h, used).idx.slice();
+    allData.slice(0, i).forEach((o,j)=>{ if(!parseAvatarSpec(allAvatars[o.id])) autoSpecFor(o, (hashStr(o.name||("p"+j)) >>> 0) + j * 7, used); });
+    avatarSpec = autoSpecFor(e, h, used).idx.slice();
   }
   document.getElementById("avatarTitle").textContent = (e.name || "") + " さんのキャラをカスタマイズ";
   renderAvatarEditor();
@@ -1141,7 +1155,7 @@ function renderAvatarEditor(){
   const i = e ? allData.indexOf(e) : 0;
   const h = (hashStr((e && e.name) || "p") >>> 0) + i * 7;
   const pv = document.getElementById("avatarPreview");
-  pv.innerHTML = charSVG(h, new Set(), avatarSpec, e ? e.name : null);
+  pv.innerHTML = charSVG(h, new Set(), avatarSpec, e ? isFemaleEntry(e) : false);
   document.getElementById("avatarRows").innerHTML = AVATAR_CATS.map((c,j)=>
     '<div class="av-row"><span class="av-name">' + c.label + '</span>'
     + '<button type="button" class="av-arrow" aria-label="前へ" onclick="avatarStep(' + j + ',-1)">◀</button>'
@@ -1166,8 +1180,8 @@ function avatarReset(){
   const i = e ? allData.indexOf(e) : 0;
   const h = (hashStr((e && e.name) || "p") >>> 0) + i * 7;
   const used = new Set();
-  allData.slice(0, i).forEach((o,j)=>{ if(!parseAvatarSpec(allAvatars[o.id])) autoSpecFor(o.name, (hashStr(o.name||("p"+j)) >>> 0) + j * 7, used); });
-  avatarSpec = autoSpecFor(e.name, h, used).idx.slice();
+  allData.slice(0, i).forEach((o,j)=>{ if(!parseAvatarSpec(allAvatars[o.id])) autoSpecFor(o, (hashStr(o.name||("p"+j)) >>> 0) + j * 7, used); });
+  avatarSpec = autoSpecFor(e, h, used).idx.slice();
   renderAvatarEditor();
   toast("自動生成の姿に戻しました。「保存する」で確定します");
 }
@@ -1328,7 +1342,7 @@ function busyOff(){ busyCount = Math.max(0, busyCount-1); if(!busyCount) documen
 async function postData(d, opts){
 if(DEMO) return demoPost(d);
 const quiet = !!(opts && opts.quiet);
-const busyKind = {create:"書き込み",message:"書き込み",thread_set:"書き込み",avatar_set:"書き込み",save_announcement:"書き込み",update:"更新",remove:"更新",reorder:"更新",merge:"更新",bulk_mail:"送信",mail_to:"送信"}[d.action] || "読み込み";
+const busyKind = {create:"書き込み",message:"書き込み",thread_set:"書き込み",avatar_set:"書き込み",gender_set:"書き込み",save_announcement:"書き込み",update:"更新",remove:"更新",reorder:"更新",merge:"更新",bulk_mail:"送信",mail_to:"送信"}[d.action] || "読み込み";
 if(!quiet) busyOn(busyKind);
 if(d.region===undefined && myGeoInfo && myGeoInfo.region) d.region=myGeoInfo.region;
 try{ const r=await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d)});
@@ -1341,15 +1355,15 @@ let lastListJson = "", lastAnnounceHtml = "";
 const CACHE_KEY = "zke_cache_v1";
 function saveCache(){
 if(DEMO) return;
-try{ localStorage.setItem(CACHE_KEY, JSON.stringify({responses: allData, threads: allThreads, avatars: allAvatars, announcement: lastAnnounceHtml})); }catch(e){}
+try{ localStorage.setItem(CACHE_KEY, JSON.stringify({responses: allData, threads: allThreads, avatars: allAvatars, genders: allGenders, announcement: lastAnnounceHtml})); }catch(e){}
 }
 function restoreCache(){
 if(DEMO) return false;
 try{
 const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
 if(!c || !Array.isArray(c.responses)) return false;
-allData = c.responses; allThreads = c.threads || {}; allAvatars = c.avatars || {};
-lastListJson = JSON.stringify([allData, allThreads, allAvatars]);
+allData = c.responses; allThreads = c.threads || {}; allAvatars = c.avatars || {}; allGenders = c.genders || {};
+lastListJson = JSON.stringify([allData, allThreads, allAvatars, allGenders]);
 if(c.announcement){ lastAnnounceHtml = c.announcement; document.getElementById("infoBody").innerHTML = c.announcement; }
 return true;
 }catch(e){ return false; }
@@ -1357,13 +1371,14 @@ return true;
 async function loadAll(quiet){
 if(!quiet) busyOn("読み込み");
 try{
-if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]"); allThreads=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}"); allAvatars=JSON.parse(localStorage.getItem("zke_tokyo_demo_avatars")||"{}");}
+if(DEMO){ allData=JSON.parse(localStorage.getItem("zke_tokyo_demo")||"[]"); allThreads=JSON.parse(localStorage.getItem("zke_tokyo_demo_threads")||"{}"); allAvatars=JSON.parse(localStorage.getItem("zke_tokyo_demo_avatars")||"{}"); allGenders=JSON.parse(localStorage.getItem("zke_tokyo_demo_genders")||"{}");}
 else{ try{ const d=await jsonp(GAS_URL+"?action=list"); if(d.ok){
-const j = JSON.stringify([d.responses, d.threads||{}, d.avatars||{}]);
+const j = JSON.stringify([d.responses, d.threads||{}, d.avatars||{}, d.genders||{}]);
 if(j === lastListJson){ maybePrefillOwn(); return; }
-lastListJson = j; allData=d.responses; allThreads=d.threads||{}; allAvatars=d.avatars||{}; saveCache();
+lastListJson = j; allData=d.responses; allThreads=d.threads||{}; allAvatars=d.avatars||{}; allGenders=d.genders||{}; saveCache();
 }}catch(e){}}
 renderAll(); maybePrefillOwn();
+if(document.getElementById("adminMain").style.display === "block") renderGenderAdmin();
 } finally { if(!quiet) busyOff(); }
 }
 async function loadAnnouncement(){
@@ -1401,6 +1416,14 @@ if(d.action==="avatar_set"){ if(!all.some(x=>x.id===d.entry_id)) return {ok:fals
     const av=JSON.parse(localStorage.getItem("zke_tokyo_demo_avatars")||"{}");
     if(d.spec) av[d.entry_id]=String(d.spec); else delete av[d.entry_id];
     localStorage.setItem("zke_tokyo_demo_avatars",JSON.stringify(av)); return {ok:true};}
+if(d.action==="gender_set"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {ok:false,error:"bad_admin_password"};
+    if(d.gender && d.gender!=="f" && d.gender!=="m") return {ok:false,error:"bad_gender"};
+    const ge=all.find(x=>x.id===d.entry_id); if(!ge) return {ok:false,error:"entry_not_found"};
+    const gd=JSON.parse(localStorage.getItem("zke_tokyo_demo_genders")||"{}");
+    if(d.gender) gd[d.entry_id]=d.gender; else delete gd[d.entry_id];
+    localStorage.setItem("zke_tokyo_demo_genders",JSON.stringify(gd));
+    pushLog("gender", d.gender==="f" ? "女性扱いに設定" : d.gender==="m" ? "男性扱いに設定" : "性別を自動判定に戻す");
+    localStorage.setItem("zke_tokyo_demo_logs",JSON.stringify(logs)); return {ok:true};}
 if(d.action==="reorder"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {ok:false,error:"bad_admin_password"};
     d.order.forEach((id,i)=>{ const e=all.find(x=>x.id===id); if(e) e.sort_order=i+1; }); all.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)); localStorage.setItem(KEY,JSON.stringify(all)); return {ok:true};}
   if(d.action==="merge"){ if(d.admin_password!==DEMO_ADMIN_PASSWORD) return {ok:false,error:"bad_admin_password"};
@@ -1518,6 +1541,34 @@ function removeCurrent(){ if(!editing) return; removeEntry(editing.id); }
 
 /* ---------- 管理者 ---------- */
 let adminPass="";
+function renderGenderAdmin(){
+  const el = document.getElementById("adminGenders"); if(!el) return;
+  if(!allData.length){ el.innerHTML = '<p class="note">データがありません</p>'; return; }
+  el.innerHTML = allData.map(e=>{
+    const set = allGenders[e.id] || "";
+    const autoF = isFemaleName(e.name);
+    const state = set === "f" ? "女性（手動設定）" : set === "m" ? "男性（手動設定）" : "自動（" + (autoF ? "女性" : "男性") + "）";
+    const btn = (val, label, cls)=>'<button type="button" class="segbtn' + (set === val ? " on" + (cls || "") : "") + '" onclick="adminSetGender(\'' + e.id + '\',\'' + val + '\')">' + label + '</button>';
+    return '<div class="gender-row"><span class="gname">' + esc(e.name) + '</span>'
+      + '<span class="gstate">現在: ' + state + '</span>'
+      + btn("", "自動（" + (autoF ? "女性" : "男性") + "）")
+      + btn("f", "女性", " on-f")
+      + btn("m", "男性")
+      + '</div>';
+  }).join("");
+}
+async function adminSetGender(id, gender){
+  if((allGenders[id] || "") === gender) return;
+  const r = await postData({action:"gender_set", admin_password: adminPass, entry_id: id, gender, ua: navigator.userAgent, device: deviceType(), ip: await myIp()});
+  if(r && r.ok === false){ alert("保存できませんでした（" + (r.error || "") + "）"); return; }
+  if(gender) allGenders[id] = gender; else delete allGenders[id];
+  lastListJson = "";
+  saveCache();
+  renderAll();
+  renderGenderAdmin();
+  toast("性別設定を保存しました");
+  loadAll(true);
+}
 function openAdmin(){ document.getElementById("publicView").style.display="none"; document.getElementById("adminView").style.display="block";
 document.getElementById("adminLoginNote").textContent = DEMO? "現在はデモ動作です。パスワードは demo です。":""; window.scrollTo(0,0);}
 function closeAdmin(){ document.getElementById("adminView").style.display="none"; document.getElementById("publicView").style.display="block";}
@@ -1544,6 +1595,7 @@ document.getElementById("adminStats").innerHTML=
 +'<span class="stat">ユニークIP <b>'+ips+'</b></span>';
 document.getElementById("adminMsgs").innerHTML = (r.messages && r.messages.length)? [...r.messages].reverse().map(m=>'<div style="border-bottom:1px solid #eee;padding:6px 0"><b>'+esc(m.name)+'</b> <small>'+esc(String(m.time).replace("T"," ").slice(0,16))+' / '+esc(m.device||"")+'</small><br>'+esc(m.message)+'</div>').join("") : '<p class="note">まだメッセージはありません</p>';
 lastAdminResponses = r.responses||[];
+renderGenderAdmin();
 document.getElementById("adminResponses").innerHTML = lastAdminResponses.length? lastAdminResponses.map((e,i)=>
  '<div style="border-bottom:1px solid #eee;padding:7px 0">'
  +'<input type="number" value="'+(i+1)+'" min="1" max="'+lastAdminResponses.length+'" style="width:54px;padding:3px 4px" onkeydown="if(event.key===\'Enter\')adminRenumber('+i+',this)"> <button class="toolbtn" onclick="adminRenumber('+i+',this.previousElementSibling)">この番号に移動</button> '
