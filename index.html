@@ -2845,11 +2845,7 @@ document.getElementById("modeNote").textContent = DEMO
   fetchUpdates(); setInterval(updatesTimer, 10 * 60 * 1000);
   setTimeout(loadScreen, 400);
   refreshThumbBtn();
-  if(archiveKey){ loadThumbs(); }
-  else{
-    const t = archiveToken();
-    if(t) archiveAuth({token:t}).then(ok=>{ if(ok) loadThumbs(); });
-  }
+  /* 特別コンテンツは管理者ページからのみ開くため、起動時の自動認証はしない */
   try{ if(new URLSearchParams(location.search).get("k")) history.replaceState(null, "", location.pathname + location.hash); }catch(e){}
   fitLines();
   orient = "h"; // 初期表示は常に横 (スマホでも)
