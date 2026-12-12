@@ -207,7 +207,7 @@ footer{background:#333;color:#ccc;text-align:center;padding:18px 10px;font-size:
 .updates-head{font-weight:700;color:#2e7d32;font-size:14px}
 .updates-head small{color:#789;font-weight:400;font-size:11px;margin-left:6px}
 .updates ul{margin:4px 0 2px;padding-left:2px;padding-right:6px;list-style:none;font-size:13px;line-height:1.75;color:#333;max-height:180px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.updates li time{color:#789;font-size:12px;margin-right:6px;white-space:nowrap}
+.upd-comment{color:#444}.upd-thumb{height:72px;border-radius:8px;margin:4px 0 6px;cursor:pointer;display:block}.updates li time{color:#789;font-size:12px;margin-right:6px;white-space:nowrap}
 .fx-blink,.fx-glow,.fx-shake,.fx-bounce,.fx-spin,.fx-swing,.fx-rainbow,.fx-zoom{display:inline-block}
 .fx-blink{animation:fxBlink 1.1s ease-in-out infinite}
 @keyframes fxBlink{0%,100%{opacity:1}50%{opacity:.12}}
@@ -2673,7 +2673,12 @@ function fmtJst(ts){
 function updatesCommentHtml(c){
   const v = String(c || "").replace(/\s+/g, " ").trim();
   if(!v) return "";
-  return "『" + esc(v.length > 150 ? v.slice(0, 150) + "…" : v) + "』";
+  return "<br><span class=\"upd-comment\">『" + esc(v.length > 150 ? v.slice(0, 150) + "…" : v) + "』</span>";
+}
+function updatesPhotoHtml(name){
+  const e = (allData || []).find(x => x.name === name && x.image_thumb);
+  if(!e) return "";
+  return "<br><img class=\"upd-thumb\" src=\"" + e.image_thumb + "\" onclick=\"openImage('" + e.id + "')\" alt=\"添付写真\">";
 }
 function renderUpdates(){
   const box = document.getElementById("updatesBox");
@@ -2687,9 +2692,9 @@ function renderUpdates(){
   if(!items.length){ box.style.display = "none"; return; }
   document.getElementById("updatesList").innerHTML = items.map(it => {
     let body = "";
-    if(it.kind === "create") body = "🎉 " + esc(it.name) + "さんが新規登録" + updatesCommentHtml(it.comment);
+    if(it.kind === "create") body = "🎉 " + esc(it.name) + "さんが新規登録" + updatesCommentHtml(it.comment) + updatesPhotoHtml(it.name);
     else if(it.kind === "overseas") body = "🌏 " + esc(COUNTRY_JP[it.country] || it.country) + "からアクセス";
-    else if(it.kind === "update") body = "✏️ " + esc(it.name) + "さんが" + esc((it.what && it.what.length)? it.what.join("と") : "出欠") + "を変更" + updatesCommentHtml(it.comment);
+    else if(it.kind === "update") body = "✏️ " + esc(it.name) + "さんが" + esc((it.what && it.what.length)? it.what.join("と") : "出欠") + "を変更" + updatesCommentHtml(it.comment) + updatesPhotoHtml(it.name);
     else body = "";
     return "<li><time>" + fmtJst(it.ts) + "</time>" + body + "</li>";
   }).join("");
