@@ -511,7 +511,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
   <a class="go-link" href="#poll" onclick="openForm()">▼ 出欠表の入力はこちら</a>
   <h1 class="event-title">全関映 大同窓会 東京編<br>〜君たちがいて、ぼくがいる〜</h1>
   <div class="meta-row"><span>👥 <span id="respCount">回答者 0名</span></span>
-    <span><button class="msg-btn" onclick="openMsg()">幹事にメッセージを送る</button></span></div>
+    <span><button class="msg-btn" onclick="openMsg()">幹事へ連絡</button></span></div>
   <div style="text-align:center;font-weight:700;font-size:17px;color:#b5546a;margin:8px 0 2px">🌏 同窓会は、全国・全世界からの参加大歓迎！🎉</div>
   <div class="deadline">回答締切：2026/12/20(日) 23:00</div>
   <div id="dakedoNotice" style="background:#fff3cd;border:2px solid #e8a13a;border-radius:10px;padding:12px 14px;margin:10px 0;text-align:center">
@@ -2677,9 +2677,7 @@ function openDakedoMsg(){ openMsg();
   const sender = dakedoSenderName();
   document.getElementById("msgName").value = sender.name;
   const t = document.getElementById("msgText");
-  if(!t.value) t.value = sender.sure
-    ? "「だけど」さんについて連絡します。心当たりは「　」です。"
-    : "「だけど」で登録しました。本名（または幹事がわかるニックネーム）は「　」です。";
+  t.value = ""; // メッセージは空白で表示（入力必須）
   if(sender.name) t.focus(); else document.getElementById("msgName").focus(); }
 function openMsg(){ document.getElementById("msgModal").style.display = "flex";
   const nm = localStorage.getItem("zke_my_name"); if(nm && !document.getElementById("msgName").value) document.getElementById("msgName").value = nm;
