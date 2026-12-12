@@ -518,7 +518,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
     <div style="font-weight:700;font-size:16px;color:#7a4d00">皆さんへ</div>
     <div style="font-size:14px;margin:6px 0 10px;line-height:1.6">参加者の「だけど」さんが誰か思い当たる方、または「だけど」さんご本人は、下の幹事への連絡ボタンでご連絡ください。</div>
     <button class="msg-btn" style="font-size:15px;padding:10px 22px" onclick="openDakedoMsg()">幹事に今すぐ送る</button>
-    <div style="margin-top:10px"><a href="#" onclick="openDakedoAnalysis();return false" style="font-size:14px;color:#0b5cad;text-decoration:underline">AIによる「だけど」さんが誰かの分析はこちら</a></div>
+    <div style="margin-top:10px"><a href="#" onclick="openDakedoAnalysis();return false" style="font-size:14px;color:#0b5cad;text-decoration:underline">「だけど」さんの手がかり情報はこちら</a></div>
   </div>
   <div class="updates" id="updatesBox" style="display:none"><div class="updates-head">🆕 更新情報<small id="updatesAsOf"></small></div><ul id="updatesList"></ul></div>
   <div class="greeting" id="greeting"></div>
@@ -2792,18 +2792,18 @@ document.getElementById("modeNote").textContent = DEMO
   <div class="row"><button class="btn-cancel" onclick="closeModal('shareModal')">閉じる</button></div>
 </div></div>
 <div class="modal" id="dakedoModal"><div class="sheet">
-  <h3>AIによる「だけど」さんが誰かの分析</h3>
+  <h3>「だけど」さんの手がかり情報</h3>
   <ul style="text-align:left;font-size:14px;line-height:1.7;margin:0;padding-left:20px">
-    <li><b>登録日時</b>：2026年12月12日 11時22分</li>
-    <li><b>端末</b>：iPhone、LINEアプリの内蔵ブラウザから登録（Facebookアプリ経由ではありません）</li>
-    <li><b>アクセス元</b>：東京都内。IPアドレスは 2400:2200:8f4:…（後半は伏せています）。このアドレス帯はソフトバンク系の回線です</li>
-    <li>ページを開いてから54秒で登録完了。その後この端末からの再訪問はありません</li>
-    <li><b>回答</b>：△○△△（3月13日第2部の懇親会だけ○）、コメントなし</li>
-    <li>直前の10時39分に、幹事の高久保さんがFacebookグループへ「△マークでも入れてほしい。FBを使っていない方には声かけを」と投稿していました。登録はその43分後です</li>
-    <li><b>推定</b>：投稿を見た誰かが、Facebookを使っていない仲間にLINEでURLを送り、その方がすぐに登録した可能性が高いです。LINEのグループ名やアカウント名は、ブラウザの情報からは分かりません</li>
-    <li>名前欄の「だけど」は、コメント欄と間違えて書きかけたか、名前を伏せたかったのかもしれません</li>
-    <li>心当たりのある方、ご本人は、幹事への連絡ボタンからお知らせください</li>
+    <li>登録日時：2026年12月12日 11時22分</li>
+    <li>iPhoneのLINEアプリから登録（Facebook経由ではありません）</li>
+    <li>アクセス元は東京都内、ソフトバンク系の回線です</li>
+    <li>ページを開いて54秒で登録完了。その後の再訪問はありません</li>
+    <li>回答は△○△△（3月13日第2部の懇親会だけ○）、コメントなし</li>
+    <li>直前の10時39分、幹事の高久保さんがFacebookグループへ「△マークでも入れてほしい。FBを使っていない方には声かけを」と投稿。登録はその43分後です</li>
+    <li>投稿を見た誰かが、Facebookを使っていない仲間にLINEでURLを送り、その方がすぐ登録した可能性が高いです</li>
+    <li>名前欄の「だけど」は、入力し間違いの可能性が高いです</li>
   </ul>
+  <p style="text-align:left;font-size:14px">心当たりのある方、ご本人は、幹事への連絡ボタンからお知らせください。</p>
   <div class="row"><button class="btn-cancel" onclick="closeModal('dakedoModal')">閉じる</button></div>
 </div></div>
 <div id="busyOverlay"><div class="busy-box"><img id="busyMascot" alt="" style="height:130px;display:block;margin:0 auto 4px"><div class="busy-spin"></div><div id="busyLabel" style="font-weight:700;font-size:15px">読み込み中です</div><div style="font-size:12px;color:#667;margin-top:4px">終わるまでボタンを押さないでください。</div></div></div>
