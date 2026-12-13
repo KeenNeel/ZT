@@ -2300,7 +2300,7 @@ function renderCharts(){
   }
   el.innerHTML = comboChartSvg("アクセス数", labels, accCounts, "#7fb069", "#e65100")
     + comboChartSvg("登録者数", labels, regCounts, "#5b8dd9", "#c2185b")
-    + '<p class="note">アクセス数はMuse確認用とボット等を除いた閲覧数（直近500件のログから集計）。登録者数は現在の登録者の登録日で集計しています。</p>';
+    + '<p class="note">アクセス数はMuse確認用とボット等を除いた閲覧数（全ログ（最初から全部）から集計）。登録者数は現在の登録者の登録日で集計しています。</p>';
 }
 function renderMaps(){
   const el = document.getElementById("adminMaps"); if(!el) return;
@@ -2356,7 +2356,7 @@ function renderMaps(){
     if(n && JP_LABELS[name]) jpLabels += '<text class="jp-num" x="'+JP_LABELS[name][0]+'" y="'+(JP_LABELS[name][1] + 3)+'">'+n+'</text>';
   });
   const jpHtml = '<div class="map-wrap" style="margin-top:10px"><b>日本地図</b> <small style="color:#778">' + (mapMode === "today"? "当日" : "累計") + '：' + period + '</small><svg viewBox="'+JP_VIEW+'" style="width:100%;max-width:620px;display:block;margin:0 auto;background:#f7faf5;border:1px solid #dde5da;border-radius:10px">'+jpPaths+jpLabels+'</svg><div class="maptip"></div></div>';
-  el.innerHTML = worldHtml + jpHtml + '<p class="note">Muse確認用とボット等のアクセスは地図から除いています。表示期間：' + period + '（直近500件のログから集計）。地点はIPアドレスからの推定で、市区町村レベルでずれることがあります。</p>';
+  el.innerHTML = worldHtml + jpHtml + '<p class="note">Muse確認用とボット等のアクセスは地図から除いています。表示期間：' + period + '（全ログ（最初から全部）から集計）。地点はIPアドレスからの推定で、市区町村レベルでずれることがあります。</p>';
   el.querySelectorAll(".map-wrap").forEach(w=>{
     const tip = w.querySelector(".maptip"); if(!tip) return;
     const showTip = g => ev => {
