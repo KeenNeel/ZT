@@ -516,10 +516,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
   <div style="text-align:center;font-weight:700;font-size:17px;color:#b5546a;margin:8px 0 2px">🌏 同窓会は、全国・全世界からの参加大歓迎！🎉</div>
   <div class="deadline">回答締切：2026/12/20(日) 23:00</div>
   <div id="dakedoNotice" style="background:#fffaf0;border:1px solid #e8d9b8;border-radius:8px;padding:7px 10px;margin:8px 0;text-align:center">
-    <div style="font-weight:700;font-size:13px;color:#9a7b3f">皆さんへ</div>
-    <div style="font-size:12px;margin:3px 0 6px;line-height:1.5;color:#665">参加者の「だけど」さんが誰か思い当たる方、または「だけど」さんご本人は、下の「幹事へ連絡」ボタンでご連絡ください。</div>
-    <button class="msg-btn" style="font-size:12px;padding:5px 14px" onclick="openDakedoMsg()">幹事へ連絡</button>
-    <div style="margin-top:5px"><a href="#" onclick="openDakedoAnalysis();return false" style="font-size:12px;color:#0b5cad;text-decoration:underline">「だけど」さんの手がかり情報はこちら</a></div>
+    <div style="font-size:12px;line-height:1.5;color:#665">「だけど」さんから連絡があり、解決しました。</div>
   </div>
   <div class="updates" id="updatesBox" style="display:none"><div class="updates-head">🆕 更新情報<small id="updatesAsOf"></small></div><ul id="updatesList"></ul></div>
   <div class="greeting" id="greeting"></div>
@@ -2722,20 +2719,6 @@ function showDone(isUpdate, e){
   document.getElementById("doneModal").style.display = "flex";
 }
 /* ---------- 管理者へのメッセージ ---------- */
-function openDakedoAnalysis(){ document.getElementById("dakedoModal").style.display = "flex"; }
-function dakedoSenderName(){
-  // 送り主の名前をブラウザのキャッシュ（本人認識）から推定する
-  const own = (typeof recognizedEntry === "function") ? recognizedEntry() : null;
-  if(own && own.name && normalizeName(own.name) !== normalizeName("だけど")) return { name: own.name, sure: true };
-  // 自信がないときは空欄（入力必須）
-  return { name: "", sure: false };
-}
-function openDakedoMsg(){ openMsg();
-  const sender = dakedoSenderName();
-  document.getElementById("msgName").value = sender.name;
-  const t = document.getElementById("msgText");
-  t.value = ""; // メッセージは空白で表示（入力必須）
-  if(sender.name) t.focus(); else document.getElementById("msgName").focus(); }
 function openMsg(){ document.getElementById("msgModal").style.display = "flex";
   const nm = localStorage.getItem("zke_my_name"); if(nm && !document.getElementById("msgName").value) document.getElementById("msgName").value = nm;
   document.getElementById("msgNote").textContent = ""; }
@@ -2803,7 +2786,7 @@ function renderUpdates(){
     let body = "";
     if(it.kind === "create") body = "🎉 " + esc(it.name) + "さんが新規登録" + updatesCommentHtml(it.comment) + updatesPhotoHtml(it.name);
     else if(it.kind === "overseas") body = "🌏 " + esc(COUNTRY_JP[it.country] || it.country) + "からアクセス";
-    else if(it.kind === "update") body = "✏️ " + esc(it.name) + "さんが" + esc((it.what && it.what.length)? it.what.join("と") : "出欠") + "を変更" + updatesCommentHtml(it.comment) + updatesPhotoHtml(it.name);
+    else if(it.kind === "update") body = it.oldName ? ("✏️ 「" + esc(it.oldName) + "」さんが名前を「" + esc(it.name) + "」に変更" + updatesCommentHtml(it.comment) + updatesPhotoHtml(it.name)) : ("✏️ " + esc(it.name) + "さんが" + esc((it.what && it.what.length)? it.what.join("と") : "出欠") + "を変更" + updatesCommentHtml(it.comment) + updatesPhotoHtml(it.name));
     else body = "";
     return "<li><time>" + fmtJst(it.ts) + "</time>" + body + "</li>";
   }).join("");
@@ -2851,17 +2834,6 @@ document.getElementById("modeNote").textContent = DEMO
   <p class="note" style="margin:4px 0 10px">相手のスマホで読み取ってください（公開ページが開きます）</p></div>
   <div class="row" style="margin-top:0"><button class="btn-send" onclick="copyUrl()">URLをコピーする</button></div>
   <div class="row"><button class="btn-cancel" onclick="closeModal('shareModal')">閉じる</button></div>
-</div></div>
-<div class="modal" id="dakedoModal"><div class="sheet">
-  <h3>「だけど」さんの手がかり情報</h3>
-  <ul style="text-align:left;font-size:14px;line-height:1.7;margin:0;padding-left:20px">
-    <li>登録日時：2026年12月12日 11時22分</li>
-    <li>iPhoneのLINEアプリから登録</li>
-    <li>アクセス元は東京都内、ソフトバンク系の回線です</li>
-  </ul>
-  <p style="text-align:left;font-size:14px">心当たりのある方、ご本人は、下の「幹事へ連絡」ボタンからお知らせください。</p>
-  <p style="text-align:left;font-size:14px"><a href="dakedo.html" target="_blank" rel="noopener">「だけど」さんが見つからないと当日・・・</a></p>
-  <div class="row"><button class="btn-send" onclick="closeModal('dakedoModal');openDakedoMsg()">幹事へ連絡</button><button class="btn-cancel" onclick="closeModal('dakedoModal')">閉じる</button></div>
 </div></div>
 <div id="busyOverlay"><div class="busy-box"><img id="busyMascot" alt="" style="height:130px;display:block;margin:0 auto 4px"><div class="busy-spin"></div><div id="busyLabel" style="font-weight:700;font-size:15px">読み込み中です</div><div style="font-size:12px;color:#667;margin-top:4px">終わるまでボタンを押さないでください。</div></div></div>
 <div class="modal" id="threadModal"><div class="sheet">
