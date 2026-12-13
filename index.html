@@ -497,6 +497,8 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 @keyframes orgArmR{0%,12%,100%{transform:rotate(-48deg)}38%,58%{transform:rotate(-108deg)}48%{transform:rotate(-92deg)}78%{transform:rotate(-48deg)}}
 .latest-flash{outline:3px solid #e8a13a;outline-offset:2px;border-radius:10px;animation:latestPulse 1s ease-in-out 3}
 @keyframes latestPulse{0%,100%{outline-color:#e8a13a}50%{outline-color:#ffd97a}}
+.char.tip-left[data-tip]:hover::after{left:0;transform:none}
+.char.tip-right[data-tip]:hover::after{left:auto;right:0;transform:none}
 </style>
 </head>
 <body>
@@ -883,12 +885,21 @@ function renderAll(){
     const showPreview = formOpen && (cur.name || cur.marks.some(m=>m)) && !identical && !nameTaken;
     list = showPreview? [...allData, Object.assign({id:"__preview", preview:true}, cur)] : allData;
   }
-  /* 並び順: 管理画面で設定した順（sort_order）。入力中プレビューは最後 */
+  /* 並び順: 幹事は管理画面の設定順で先頭、それ以外は○△合計の多い順（同数は○の多い順→登録が早い順）。入力中プレビューは最後 */
   list = [...list].sort((a,b)=>{
     if(!!a.preview !== !!b.preview) return a.preview? 1 : -1;
-    const so = (a.sort_order||0) - (b.sort_order||0);
-    if(so !== 0) return so;
-    return (Date.parse(a.created_at||"")||0) - (Date.parse(b.created_at||"")||0);
+    const oa = !a.preview && isOrganizerEntry(a), ob = !b.preview && isOrganizerEntry(b);
+    if(oa !== ob) return oa? -1 : 1;
+    if(oa && ob) return (a.sort_order||0) - (b.sort_order||0);
+    const sa = (a.marks||[]).filter(m=>m==="○"||m==="△").length;
+    const sb = (b.marks||[]).filter(m=>m==="○"||m==="△").length;
+    if(sb !== sa) return sb - sa;
+    const ca = (a.marks||[]).filter(m=>m==="○").length;
+    const cb = (b.marks||[]).filter(m=>m==="○").length;
+    if(cb !== ca) return cb - ca;
+    const ta = Date.parse(a.created_at||"") || 0, tb = Date.parse(b.created_at||"") || 0;
+    if(ta !== tb) return ta - tb;
+    return (a.sort_order||0) - (b.sort_order||0);
   });
   const rc = document.getElementById("respCount"); if(rc) rc.textContent = "回答者 " + allData.length + "名";
   const t = document.getElementById("tally");
@@ -1395,6 +1406,14 @@ function renderParty(list){
     d.dataset.tip = (e.name||"") + (tipMsg ? "「" + tipMsg + "」" : "");
     d.title = d.dataset.tip + "\n" + e.marks.map((m,j)=>SLOTS[j].short+" "+(m||"―")).join(" / ");
     cast.appendChild(d);
+  });
+  requestAnimationFrame(()=>{
+    const castRect = cast.getBoundingClientRect();
+    cast.querySelectorAll(".char").forEach(el=>{
+      const r = el.getBoundingClientRect();
+      el.classList.toggle("tip-left", r.left - castRect.left < 120);
+      el.classList.toggle("tip-right", castRect.right - r.right < 120);
+    });
   });
 }
 /* ---------- キャラカスタマイズ ---------- */
