@@ -936,36 +936,8 @@ function renderAll(){
   renderParty(list);
   updateCtaLabels();
   syncGridScroll();
-  initialScrollToLatest(list);
 }
 
-let initialScrollDone = false;
-function initialScrollToLatest(list){
-  if(initialScrollDone || !list || !list.length) return;
-  const cand = list.filter(e=>!e.preview && (e.marks||[]).some(m=>m==="○"||m==="△"));
-  if(!cand.length) return;
-  initialScrollDone = true;
-  const latest = cand.reduce((best,e)=>{
-    const t = Date.parse(e.created_at||"") || 0, bt = Date.parse(best.created_at||"") || 0;
-    if(t !== bt) return t > bt ? e : best;
-    return (e.sort_order||0) > (best.sort_order||0) ? e : best;
-  }, cand[0]);
-  setTimeout(()=>{
-    const wrap = document.getElementById("gridWrap");
-    const th = document.querySelector('#tally th[data-id="'+latest.id+'"]');
-    if(wrap && th && orient === "h"){
-      wrap.scrollLeft = Math.max(0, th.offsetLeft - wrap.clientWidth/2 + th.offsetWidth/2);
-      const top = document.getElementById("gridTopbar"); if(top) top.scrollLeft = wrap.scrollLeft;
-      th.classList.add("latest-flash");
-    }
-    const ch = document.querySelector('#partyCast .char[data-id="'+latest.id+'"]');
-    if(ch){
-      ch.classList.add("latest-flash");
-      ch.scrollIntoView({behavior:"smooth", block:"center", inline:"center"});
-      setTimeout(()=>{ ch.classList.remove("latest-flash"); if(th) th.classList.remove("latest-flash"); }, 3200);
-    }
-  }, 700);
-}
 let gridSyncing = false, gridListenersReady = false;
 let gridAtRight = false;
 function syncGridScroll(){
