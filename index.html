@@ -656,7 +656,8 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <div class="card"><h3 style="margin-top:0">アクセス・集計状況</h3><div id="adminStats"></div>
 <button class="toolbtn" onclick="downloadLogsCsv()">ログをCSVでダウンロード</button>
 <button class="toolbtn" onclick="loadAdminData()">再読み込み</button></div>
-<div class="card"><h3 style="margin-top:0">人ごとの属性（IPアドレス・端末）</h3><div id="adminPersonAttrs"></div></div>
+<div class="card"><h3 style="margin-top:0">人ごとの属性（IPアドレス・端末）</h3><div id="adminPersonAttrs" style="max-height:420px;overflow-y:auto;border:1px solid #e3e8e0;border-radius:8px;padding:8px 10px"></div></div>
+<div class="card"><h3 style="margin-top:0">アクセス分析（ボット・異常アクセス検知）</h3><div id="adminAccessAnalysis" style="max-height:360px;overflow-y:auto;border:1px solid #e3e8e0;border-radius:8px;padding:8px 10px"></div></div>
 <div class="card"><h3 style="margin-top:0">案内文の編集（文字装飾・画像貼り付け可）</h3>
 <div id="fmtBar">
 <button class="toolbtn" onclick="fmt('bold')"><b>太字</b></button>
@@ -1979,6 +1980,7 @@ document.getElementById("adminVideoLogs").innerHTML = videoLogs.length
 renderDailyStats();
 renderCharts();
 renderPersonAttrs();
+renderAccessAnalysis();
 }
 function renderPersonAttrs(){
   const el = document.getElementById("adminPersonAttrs"); if(!el) return;
@@ -2061,6 +2063,83 @@ function renderPersonAttrs(){
     h += '<div style="margin-top:10px"><b>どの人にも紐づいていないアクセスIP（' + unknown.length + '件、アクセス回数の多い順）</b></div>'
       + unknown.slice(0, 30).map(i=>ipLine(i.ip, "")).join("")
       + (unknown.length > 30? '<p class="note">ほか' + (unknown.length - 30) + '件はログCSVで確認できます。</p>' : "");
+  }
+  el.innerHTML = h;
+}
+function renderAccessAnalysis(){
+  const el = document.getElementById("adminAccessAnalysis"); if(!el) return;
+  const logs = [...lastLogs].reverse(); // 古い順・全ログ
+  const fmtT = ts => ts? new Date(ts).toLocaleString("ja-JP", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"}) : "";
+  const isBot = l => /bot|crawl|spider|facebookexternalhit|headless|python-requests|curl\/|wget|slurp|bingpreview|google-inspectiontool/i.test(l.ua || "") || !(l.ua || "").trim();
+  const isMuse = l => /X11; Linux x86_64/.test(l.ua || "");
+  const acc = logs.filter(l=>l.kind === "access");
+  const bots = acc.filter(l=>isBot(l) && !isMuse(l));
+  const claudeAcc = acc.filter(isMuse);
+  const overseas = acc.filter(l=>l.region && !/Japan$/.test(l.region.trim()) && !isMuse(l));
+  const byCountry = {};
+  overseas.forEach(l=>{ const c = l.region.split(",").pop().trim(); byCountry[c] = (byCountry[c] || 0) + 1; });
+  // IP集計
+  const ipAcc = {}, ipNight = {}, ipNames = {}, ipAdmin = {};
+  acc.forEach(l=>{
+    if(!l.ip || isMuse(l)) return;
+    ipAcc[l.ip] = (ipAcc[l.ip] || 0) + 1;
+    const h = new Date(new Date(l.ts).getTime() + 9 * 3600 * 1000).getUTCHours();
+    if(h >= 0 && h < 5) ipNight[l.ip] = (ipNight[l.ip] || 0) + 1;
+  });
+  logs.forEach(l=>{
+    if(l.ip && l.name && ["create","update","message"].includes(l.kind)){
+      (ipNames[l.ip] = ipNames[l.ip] || new Set()).add(l.name);
+    }
+    if(l.kind === "admin_view" && l.ip) ipAdmin[l.ip] = (ipAdmin[l.ip] || 0) + 1;
+  });
+  const highFreq = Object.entries(ipAcc).filter(([,n])=>n >= 30).sort((a,b)=>b[1]-a[1]);
+  const nightHeavy = Object.entries(ipNight).filter(([,n])=>n >= 10).sort((a,b)=>b[1]-a[1]);
+  const multiName = Object.entries(ipNames).filter(([,s])=>s.size >= 3);
+  const deletes = logs.filter(l=>l.kind === "delete");
+  const line = (icon, text) => '<div style="border-bottom:1px solid #f0f0f0;padding:4px 0;word-break:break-all">' + icon + ' ' + text + '</div>';
+  let h = '<div style="margin-bottom:6px">'
+    + '<span class="stat">全ログ <b>' + logs.length + '</b>件</span>'
+    + '<span class="stat">アクセス <b>' + acc.length + '</b>件</span>'
+    + '<span class="stat">🤖ボットらしい <b>' + bots.length + '</b>件</span>'
+    + '<span class="stat">🌏海外 <b>' + overseas.length + '</b>件</span>'
+    + '<span class="stat">🔁高頻度IP <b>' + highFreq.length + '</b>件</span>'
+    + '<span class="stat">Muse確認用 <b>' + claudeAcc.length + '</b>件</span></div>';
+  const warnings = [];
+  if(bots.length) warnings.push("検索エンジン等のボットが来ています（通常は無害です）");
+  if(overseas.length) warnings.push("海外からのアクセスがあります（参加者の海外在住・出張・VPNの可能性もあります）");
+  if(highFreq.length) warnings.push("アクセス回数の多いIPがあります（幹事・登録者の再読み込みの可能性が高いです）");
+  if(multiName.length) warnings.push("1つのIPから複数名の入力があります（代行入力・共有回線の可能性）");
+  h += '<p class="note" style="margin:0 0 6px">' + (warnings.length? "⚠ 注意点：" + warnings.join("／") : "✅ 目立った異常は検知されませんでした") + '</p>';
+  if(bots.length){
+    h += '<b>🤖 ボット・クローラーらしいアクセス（' + bots.length + '件）</b>'
+      + bots.map(l=>line("🤖", fmtT(l.ts) + ' <code style="font-size:11px">' + esc(l.ip || "") + '</code> ' + esc(l.region || "") + '<br><small style="color:#778">' + esc((l.ua || "(UAなし)").slice(0, 110)) + '</small>')).join("");
+  }
+  if(overseas.length){
+    h += '<b>🌏 海外からのアクセス（' + overseas.length + '件：' + esc(Object.entries(byCountry).map(([c,n])=>c + " " + n).join("、")) + '）</b>'
+      + overseas.map(l=>line("🌏", fmtT(l.ts) + ' ' + esc(l.region || "") + ' <code style="font-size:11px">' + esc(l.ip || "") + '</code> <small style="color:#778">' + esc(l.device || "") + '</small>')).join("");
+  }
+  if(highFreq.length){
+    h += '<b>🔁 アクセス回数の多いIP（30回以上）</b>'
+      + highFreq.map(([ip,n])=>line("🔁", '<code style="font-size:11px">' + esc(ip) + '</code> ' + n + '回'
+        + (ipNames[ip]? ' <small style="color:#2e7d32">入力名：' + esc([...ipNames[ip]].join("・")) + '</small>' : ' <small style="color:#c2185b">入力名との紐づけなし</small>')
+        + (ipAdmin[ip]? ' <small>管理画面' + ipAdmin[ip] + '回</small>' : ""))).join("");
+  }
+  if(nightHeavy.length){
+    h += '<b>🌙 深夜（0〜5時）のアクセスが多いIP（10回以上）</b>'
+      + nightHeavy.map(([ip,n])=>line("🌙", '<code style="font-size:11px">' + esc(ip) + '</code> 深夜' + n + '回／全' + (ipAcc[ip] || 0) + '回')).join("");
+  }
+  if(multiName.length){
+    h += '<b>👤 1つのIPから3名以上の入力</b>'
+      + multiName.map(([ip,s])=>line("👤", '<code style="font-size:11px">' + esc(ip) + '</code> ' + esc([...s].join("・")))).join("");
+  }
+  if(deletes.length){
+    h += '<b>🗑 削除イベント（' + deletes.length + '件）</b>'
+      + deletes.map(l=>line("🗑", fmtT(l.ts) + ' ' + esc(l.name || "(名前なし)") + ' <code style="font-size:11px">' + esc(l.ip || "") + '</code>')).join("");
+  }
+  const adminList = Object.entries(ipAdmin).sort((a,b)=>b[1]-a[1]);
+  if(adminList.length){
+    h += '<b>🔑 管理画面を開いたIP</b>'
+      + adminList.map(([ip,n])=>line("🔑", '<code style="font-size:11px">' + esc(ip) + '</code> ' + n + '回')).join("");
   }
   el.innerHTML = h;
 }
