@@ -656,6 +656,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <div class="card"><h3 style="margin-top:0">アクセス・集計状況</h3><div id="adminStats"></div>
 <button class="toolbtn" onclick="downloadLogsCsv()">ログをCSVでダウンロード</button>
 <button class="toolbtn" onclick="loadAdminData()">再読み込み</button></div>
+<div class="card"><h3 style="margin-top:0">人ごとの属性（IPアドレス・端末）</h3><div id="adminPersonAttrs"></div></div>
 <div class="card"><h3 style="margin-top:0">案内文の編集（文字装飾・画像貼り付け可）</h3>
 <div id="fmtBar">
 <button class="toolbtn" onclick="fmt('bold')"><b>太字</b></button>
@@ -1977,6 +1978,91 @@ document.getElementById("adminVideoLogs").innerHTML = videoLogs.length
 : '<p class="note">まだ再生されていません</p>';
 renderDailyStats();
 renderCharts();
+renderPersonAttrs();
+}
+function renderPersonAttrs(){
+  const el = document.getElementById("adminPersonAttrs"); if(!el) return;
+  const logs = [...lastLogs].reverse(); // 古い順
+  // 名前変更の旧名→新名
+  const alias = {};
+  logs.forEach(l=>{
+    if(l.kind !== "update") return;
+    const m = String(l.detail || "").match(/oldName=(\S+)/);
+    if(m){ try{ alias[decodeURIComponent(m[1])] = l.name; }catch(e){ alias[m[1]] = l.name; } }
+  });
+  const canon = n => { let x = n, guard = 0; while(alias[x] && guard++ < 10) x = alias[x]; return x; };
+  // IPごとの全ログ集計（アクセス回数・最終日時・地域・端末）
+  const ipInfo = {};
+  logs.forEach(l=>{
+    if(!l.ip) return;
+    const i = ipInfo[l.ip] || (ipInfo[l.ip] = {ip:l.ip, access:0, total:0, regions:new Set(), devices:new Set(), last:l.ts, kinds:{}});
+    i.total++; i.kinds[l.kind] = (i.kinds[l.kind] || 0) + 1;
+    if(l.kind === "access") i.access++;
+    if(l.region) i.regions.add(l.region);
+    if(l.device) i.devices.add(l.device);
+    i.last = l.ts;
+  });
+  // 人→IP（登録時・本人更新・幹事メッセージのみ。代行入力や管理操作の対象名は混ぜない）
+  const personIps = {}; // name -> Map ip -> Set(根拠)
+  const addIp = (name, ip, why)=>{
+    if(!name || !ip) return;
+    const n = canon(name);
+    const m = personIps[n] || (personIps[n] = new Map());
+    if(!m.has(ip)) m.set(ip, new Set());
+    m.get(ip).add(why);
+  };
+  logs.forEach(l=>{
+    if(l.kind === "create") addIp(l.name, l.ip, "登録時");
+    else if(l.kind === "update" && /owner=1/.test(l.detail || "")) addIp(l.name, l.ip, "本人更新");
+    else if(l.kind === "message") addIp(l.name, l.ip, "幹事へ連絡");
+  });
+  (lastAdminResponses || []).forEach(e=>{ if(e.ip) addIp(e.name, e.ip, "現在の登録IP"); });
+  // IP→人（共通IP判定）
+  const ipPersons = {};
+  Object.keys(personIps).forEach(n=>personIps[n].forEach((why, ip)=>{
+    (ipPersons[ip] = ipPersons[ip] || []).push(n);
+  }));
+  const fmtT = ts => ts? new Date(ts).toLocaleString("ja-JP", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"}) : "";
+  const ipLine = (ip, why)=>{
+    const i = ipInfo[ip] || {access:0, regions:new Set(), devices:new Set(), last:""};
+    const shared = (ipPersons[ip] || []).length > 1 ? ' <span style="color:#c2185b">⚠' + esc(ipPersons[ip].join("・")) + 'と共通</span>' : "";
+    return '<div style="margin:2px 0 2px 12px;word-break:break-all"><code style="font-size:12px">' + esc(ip) + '</code>'
+      + (why? ' <small style="color:#2e7d32">' + esc(why) + '</small>' : "")
+      + '<br><small style="color:#667">' + esc([...i.devices].join(" / ") || "端末不明") + '・' + esc([...i.regions].join(" / ") || "地域不明")
+      + '・アクセス' + i.access + '回・最終 ' + fmtT(i.last) + '</small>' + shared + '</div>';
+  };
+  let h = '<p class="note" style="margin:0 0 8px">登録時・本人更新・幹事へ連絡のIPから人と端末を紐づけています。別の端末・回線のIPも、本人更新や連絡があれば同じ人のものとして増えていきます。代行入力の場合は入力した人のIPになります。</p>';
+  const names = (lastAdminResponses || []).map(e=>e.name);
+  names.forEach(n=>{
+    const m = personIps[canon(n)];
+    h += '<div style="border-bottom:1px solid #eee;padding:6px 0"><b>' + esc(n) + '</b>'
+      + (m && m.size? [...m.entries()].map(([ip, why])=>ipLine(ip, [...why].join("・"))).join("") : '<div style="margin-left:12px"><small style="color:#999">IPの記録なし</small></div>')
+      + '</div>';
+  });
+  // 登録者以外で名前の付いたIP（削除済み・テスト等）
+  const others = Object.keys(personIps).filter(n=>!names.includes(n));
+  if(others.length){
+    h += '<div style="margin-top:10px"><b>登録者以外（削除済み・テスト等）</b></div>';
+    others.forEach(n=>{
+      h += '<div style="border-bottom:1px solid #eee;padding:6px 0"><b>' + esc(n) + '</b>'
+        + [...personIps[n].entries()].map(([ip, why])=>ipLine(ip, [...why].join("・"))).join("") + '</div>';
+    });
+  }
+  // 管理画面を開いたIP（管理者の端末候補）
+  const adminIps = Object.values(ipInfo).filter(i=>i.kinds.admin_view).sort((a,b)=>b.kinds.admin_view - a.kinds.admin_view);
+  if(adminIps.length){
+    h += '<div style="margin-top:10px"><b>管理画面を開いたIP（管理者の端末）</b></div>'
+      + adminIps.map(i=>ipLine(i.ip, "管理画面" + i.kinds.admin_view + "回")).join("");
+  }
+  // どの人にも紐づいていないアクセスIP
+  const unknown = Object.values(ipInfo).filter(i=>i.access > 0 && !ipPersons[i.ip] && !i.kinds.admin_view)
+    .sort((a,b)=>b.access - a.access);
+  if(unknown.length){
+    h += '<div style="margin-top:10px"><b>どの人にも紐づいていないアクセスIP（' + unknown.length + '件、アクセス回数の多い順）</b></div>'
+      + unknown.slice(0, 30).map(i=>ipLine(i.ip, "")).join("")
+      + (unknown.length > 30? '<p class="note">ほか' + (unknown.length - 30) + '件はログCSVで確認できます。</p>' : "");
+  }
+  el.innerHTML = h;
 }
 function renderDailyStats(){
   renderMaps();
