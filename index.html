@@ -655,6 +655,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <button class="toolbtn" onclick="loadAdminData()">再読み込み</button></div>
 <div class="card"><h3 style="margin-top:0">人ごとの属性（IPアドレス・端末）</h3><div id="adminPersonAttrs" style="max-height:420px;overflow-y:auto;border:1px solid #e3e8e0;border-radius:8px;padding:8px 10px"></div></div>
 <div class="card"><h3 style="margin-top:0">アクセス分析（ボット・異常アクセス検知）</h3><div id="adminAccessAnalysis" style="max-height:360px;overflow-y:auto;border:1px solid #e3e8e0;border-radius:8px;padding:8px 10px"></div></div>
+<div class="card"><h3 style="margin-top:0">キャラカスタマイズ状況</h3><div id="adminCustomize" style="max-height:360px;overflow-y:auto;border:1px solid #e3e8e0;border-radius:8px;padding:8px 10px"></div></div>
 <div class="card"><h3 style="margin-top:0">案内文の編集（文字装飾・画像貼り付け可）</h3>
 <div id="fmtBar">
 <button class="toolbtn" onclick="fmt('bold')"><b>太字</b></button>
@@ -1978,6 +1979,7 @@ renderDailyStats();
 renderCharts();
 renderPersonAttrs();
 renderAccessAnalysis();
+renderCustomizeAdmin();
 }
 function renderPersonAttrs(){
   const el = document.getElementById("adminPersonAttrs"); if(!el) return;
@@ -2139,6 +2141,40 @@ function renderAccessAnalysis(){
       + adminList.map(([ip,n])=>line("🔑", '<code style="font-size:11px">' + esc(ip) + '</code> ' + n + '回')).join("");
   }
   el.innerHTML = h;
+}
+function renderCustomizeAdmin(){
+  const el = document.getElementById("adminCustomize"); if(!el) return;
+  const fmtT = ts => ts? new Date(ts).toLocaleString("ja-JP", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"}) : "";
+  // キャラ変更ログ（名前→最後の変更日時・回数）
+  const evByName = {};
+  [...lastLogs].reverse().forEach(l=>{
+    if(l.kind !== "avatar" || !l.name) return;
+    const e = evByName[l.name] || (evByName[l.name] = {count:0, last:"", detail:""});
+    e.count++; e.last = l.ts; e.detail = l.detail || "";
+  });
+  const list = lastAdminResponses || [];
+  const done = list.filter(e=>parseAvatarSpec(allAvatars[e.id]));
+  let h = '<div style="margin-bottom:6px"><span class="stat">カスタマイズ済み <b>' + done.length + '</b>名</span>'
+    + '<span class="stat">自動生成のまま <b>' + (list.length - done.length) + '</b>名</span>'
+    + '<span class="stat">回答者 <b>' + list.length + '</b>名</span></div>';
+  h += list.map((e,i)=>{
+    const spec = parseAvatarSpec(allAvatars[e.id]);
+    const ev = evByName[e.name];
+    const gender = allGenders[e.id] ? (allGenders[e.id] === "f" ? "女性" : "男性") : "";
+    let preview = "";
+    if(spec){
+      const hh = (hashStr(e.name || ("p" + i)) >>> 0) + i * 7;
+      preview = '<span style="display:inline-block;width:40px;vertical-align:middle">' + charSVG(hh, new Set(), spec, isFemaleEntry(e), isOrganizerEntry(e), isNgEntry(e)) + '</span> ';
+    }
+    return '<div style="border-bottom:1px solid #eee;padding:5px 0">' + preview
+      + '<b>' + esc(e.name) + '</b> '
+      + (spec? '<span style="color:#2e7d32;font-weight:700">🎨 カスタマイズ済み</span>'
+             : '<span style="color:#999">自動生成のまま</span>')
+      + (gender? ' <small>性別指定：' + gender + '</small>' : "")
+      + (ev? '<br><small style="color:#667">キャラ変更 ' + ev.count + '回・最後 ' + fmtT(ev.last) + (ev.detail? '（' + esc(ev.detail) + '）' : "") + '</small>' : "")
+      + '</div>';
+  }).join("");
+  el.innerHTML = h || '<p class="note">データがありません</p>';
 }
 function renderDailyStats(){
   renderMaps();
