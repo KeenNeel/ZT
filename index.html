@@ -3027,6 +3027,8 @@ document.getElementById("modeNote").textContent = DEMO
   if(!hadCache && !DEMO){ const t = document.getElementById("tally"); if(t) t.textContent = "読み込み中…"; }
   loadAnnouncement();
   loadAll(true);
+  /* v165: ?archive=1 でアーカイブ一覧のパスワード画面を直接開く */
+  try{ if(new URLSearchParams(location.search).has("archive") || location.hash === "#archive") openThumbs(); }catch(e){}
   myIp().then(ip=>{ postData({action:"access", ip, ua:navigator.userAgent, device:deviceType()}, {quiet:true}); });
   if(!DEMO) setInterval(()=>loadAll(true), 20000); // 20秒ごとに最新化（裏側更新ではダイアログを出さない）
 })();
