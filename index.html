@@ -627,7 +627,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <button class="toolbtn" onclick="closeThumbs()">← 戻る</button>
 <div style="display:inline-block;background:#c62828;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 12px;margin-top:8px">参加者特別コンテンツ</div>
 <h2 style="margin:6px 0 4px">サムネイル一覧</h2>
-<p class="note" id="thumbNote" style="margin:0 0 12px">大同窓会 東京編の出欠登録をしてくれた方だけの特別コンテンツです。作品を押すと全関映アーカイブへ移動します。</p>
+<p class="note" id="thumbNote" style="margin:0 0 12px">同窓会 第1部 上映作品アンケートの投票ページです。投票期間中は視聴リンクを一時非表示にしています（同窓会のあとに戻します）。</p>
 </div>
 <div id="viewerBar" style="display:none;max-width:900px;margin:0 auto 10px" class="note"></div>
 <div id="thumbGate" style="display:none;max-width:520px;margin:10px auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.15)">
@@ -1802,7 +1802,7 @@ const e=currentEntry(); e.email = (document.getElementById("email").value || "")
 if(e.name && (!localStorage.getItem("zke_my_name") || normalizeName(localStorage.getItem("zke_my_name")) === normalizeName(e.name))){ localStorage.setItem("zke_my_name", e.name); if(e.email) localStorage.setItem("zke_my_email", e.email); }
 if(!e.name){ formAlert("お名前を入れてください"); return;}
 if(!editing || normalizeName((allData.find(x=>x.id===editing.id)||{}).name||"") !== normalizeName(e.name)){ const nameErr = checkRegistrantName(e.name); if(nameErr){ formAlert(nameErr); return; } }
-if(e.marks.some(m=>!m)){ formAlert("4つの項目すべてで ○×△ のどれかを押してください"); return;}
+if(e.marks.slice(0,2).some(m=>!m)){ formAlert("2つの項目すべてで ○×△ のどれかを押してください"); return;}
 const dupE = dupNameEntry(e.name, editing? editing.id : null);
 if(dupE){ formAlert("同じ名前が登録されています。修正する場合は、出欠表のその名前をクリックしてください。"); return; }
 suppressWelcome = true;
@@ -2341,7 +2341,7 @@ function screenNext(ev){
 }
 function screenClick(){
   const w = window._fsCurrent;
-  if(archiveKey && w){
+  if(false && archiveKey && w){ /* v167: 投票期間中は視聴リンク一時非表示 */
     window.open("https://keenneel.github.io/Z/#" + w.id, "_blank", "noopener");
   }else{
     window._pendingWork = w ? w.id : null;
@@ -2368,7 +2368,7 @@ function showThumbGrid(){
   bar.style.display = "block";
   bar.innerHTML = 'ようこそ' + (archiveName? "、" + esc(archiveName) + "さん" : "") + '！参加者特別コンテンツです🎬 <button class="toolbtn" onclick="resetViewer()">入れ直す</button>';
   const note = document.getElementById("thumbNote");
-  if(note && archivePass) note.innerHTML = '大同窓会 東京編の出欠登録をしてくれた方だけの特別コンテンツです。作品を押すと全関映アーカイブへ移動します。<br>アーカイブを初めて開くときのパスワードは <b>' + esc(archivePass) + '</b> です。';
+  if(note) note.innerHTML = '同窓会 第1部 上映作品アンケートの投票ページです。投票期間中は視聴リンクを一時非表示にしています（同窓会のあとに戻します）。';
   if(window.ZKE_THUMBS){ renderThumbs(); loadVotes(); }
   else { g.innerHTML = '<p class="note">読み込み中…</p>'; loadThumbs(renderThumbs); }
 }
@@ -2433,13 +2433,12 @@ const THUMB_GROUPS = [
   ["6", "高久保浩ムービー集"]
 ];
 function thumbCard(w){
-  return '<div class="thumb-card" style="cursor:pointer" onclick="openGoArchive(\'' + w.id + '\', this)">'
+  return '<div class="thumb-card">'
     + '<img loading="lazy" src="' + w.img + '" alt="">'
     + '<div class="tc-no">No.' + esc(w.no) + (w.y && w.y !== "―"? "　" + esc(w.y) : "") + (w.len && w.len !== "―"? "　" + esc(w.len) : "") + '</div>'
     + '<div class="tc-title">' + esc(w.t) + '</div>'
     + (w.c? '<div class="tc-credit">' + esc(w.c) + '</div>' : "")
     + (w.note? '<div class="tc-note">' + esc(w.note) + '</div>' : "")
-    + '<div class="tc-btns"><span class="tc-btn arc">アーカイブで視聴</span></div>'
     + '<div class="tc-btns" style="margin-top:6px"><span class="tc-btn vote" data-vote="' + w.id + '" onclick="event.stopPropagation();toggleVote(\'' + w.id + '\')">🎬 これが見てみたい <span data-votecount="' + w.id + '"></span></span></div>'
     + '<div class="tc-voters" data-voters="' + w.id + '"></div>'
     + '</div>';
