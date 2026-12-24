@@ -2524,8 +2524,8 @@ function guideStep2(){
 }
 function guideUpdate(){
   const mine=myVotes.filter(id=>!isWantId(id)).length;
-  if(mine>=3) guideAssistant('🎉 <b>③ おしまい！</b> 3つ選べました。投票ありがとうございます！ <button type="button" onclick="guideAssistant(null)" style="float:right;font-size:18px;border:0;border-radius:8px;padding:4px 14px;cursor:pointer">閉じる</button>');
-  else guideAssistant('👉 <span style="background:#fff;color:#e53935;border-radius:8px;padding:1px 10px">② ここを押す</span> 見たい作品の「🎬 これ！」を押してください（あと<b>'+(3-mine)+'つ</b>）');
+  if(mine>=5) guideAssistant('🎉 <b>③ おしまい！</b> 5つ選べました。投票ありがとうございます！ <button type="button" onclick="guideAssistant(null)" style="float:right;font-size:18px;border:0;border-radius:8px;padding:4px 14px;cursor:pointer">閉じる</button>');
+  else guideAssistant('👉 <span style="background:#fff;color:#e53935;border-radius:8px;padding:1px 10px">② ここを押す</span> 見たい作品の「🎬 これ！」を押してください（あと<b>'+(5-mine)+'つ</b>）');
 }
 
 function toggleViewSort(){ voteSortByViews=!voteSortByViews; renderThumbs(); }
@@ -2575,15 +2575,15 @@ function updateVoteUI(){
     const curNameEl = document.getElementById("voteName");
     const savedName = (curNameEl && curNameEl.value) || (function(){ try{ return localStorage.getItem("zke_voter_name") || ""; }catch(e){ return ""; } })();
     const picked = myVotes.filter(x=>!isWantId(x)).length;
-    const hearts = [0,1,2].map(i=> i < picked ? "🎬" : "🤍").join(" ");
+    const hearts = [0,1,2,3,4].map(i=> i < picked ? "🎬" : "🤍").join(" ");
     rank.innerHTML = '<div style="text-align:center"><img src="poster.jpg" alt="大同窓会 東京編" style="width:180px;max-width:60%;border-radius:10px"></div>'
       + '<div style="text-align:center;padding:8px 0"><div style="font-size:30px;font-weight:bold;color:#ffb74d">🎬 上映作品アンケート</div>'
-      + '<div style="font-size:19px;margin-top:6px">2027年3月13日（土）第1部で上映してほしい作品を、<b>3つ</b>選んでください</div></div>'
-      + '<div class="vote-steps" style="text-align:center"><span class="guide-red">① 名前を入れる</span> → <span class="guide-red">② 「🎬 これ！」を3つ押す</span> → <span class="guide-red">③ おしまい</span></div>'
+      + '<div style="font-size:19px;margin-top:6px">2027年3月13日（土）第1部で上映してほしい作品を、<b>5つ</b>選んでください</div></div>'
+      + '<div class="vote-steps" style="text-align:center"><span class="guide-red">① 名前を入れる</span> → <span class="guide-red">② 「🎬 これ！」を5つ押す</span> → <span class="guide-red">③ おしまい</span></div>'
       + '<div style="text-align:center;margin:14px 0"><div style="font-size:20px;font-weight:bold;margin-bottom:6px">① お名前・ニックネーム</div><input id="voteName" type="text" maxlength="30" placeholder="例：新田" value="' + esc(savedName) + '" onclick="event.stopPropagation()" style="width:min(420px,90%);text-align:center"></div>'
       + '<div style="text-align:center;font-size:22px">' + hearts + '</div>'
-      + '<div style="text-align:center;font-size:19px;color:#ffcf87;margin-bottom:8px">' + (picked >= 3 ? "③ 3つ選べました！ありがとうございます🎉" : "② 下の作品から、あと " + (3 - picked) + " つ選んでください") + '</div>'
-      + '<div style="font-size:15px;color:#ccc">参加しない方も投票できます。誰がどれに入れたか表示されます。20分を超える作品は対象外ですが「対象外だけど観たい！」で気持ちを伝えられます（3つの枠とは別）。結果の通り上映されるとは限りません。</div>'
+      + '<div style="text-align:center;font-size:19px;color:#ffcf87;margin-bottom:8px">' + (picked >= 5 ? "③ 5つ選べました！ありがとうございます🎉" : "② 下の作品から、あと " + (5 - picked) + " つ選んでください") + '</div>'
+      + '<div style="font-size:15px;color:#ccc">参加しない方も投票できます。誰がどれに入れたか表示されます。20分を超える作品は対象外ですが「対象外だけど観たい！」で気持ちを伝えられます（5つの枠とは別で、いくつでも押せます）。結果の通り上映されるとは限りません。</div>'
       + '<div style="text-align:right;margin-top:8px"><button type="button" class="vote-pick" onclick="toggleViewSort()">👁 視聴回数順／グループ順</button> <button type="button" class="vote-pick" onclick="toggleVoteSort()">票数順／いつもの順</button></div>'
       + (function(){
           const totalVotes = Object.keys(voteCounts).filter(k=>!isWantId(k)).reduce((s,k)=>s+(voteCounts[k]||0),0);
@@ -2608,7 +2608,7 @@ async function toggleVote(id){
   if(!voterName){ try{ voterName = localStorage.getItem("zke_voter_name") || ""; }catch(e){} }
   if(on && !voterName){ alert("先に上のお名前・ニックネーム欄に名前を入れてください（誰が入れたか表示されます）。"); if(nameEl) nameEl.focus(); return; }
   if(voterName){ try{ localStorage.setItem("zke_voter_name", voterName); }catch(e){} }
-  if(on && !isWantId(id) && myVotes.filter(x=>!isWantId(x)).length >= 3){ alert("投票は1人3票までです。別の作品に入れたいときは、入れた票をもう一度押して取り消してください。"); return; }
+  if(on && !isWantId(id) && myVotes.filter(x=>!isWantId(x)).length >= 5){ alert("投票は1人5票までです。別の作品に入れたいときは、入れた票をもう一度押して取り消してください。"); return; }
   if(on){ myVotes.push(id); voteCounts[id] = (voteCounts[id] || 0) + 1; (voteVoters[id] = voteVoters[id] || []).push(voterName); }
   else { myVotes = myVotes.filter(x=>x !== id); voteCounts[id] = Math.max(0, (voteCounts[id] || 0) - 1); voteVoters[id] = (voteVoters[id] || []).filter(n=>n !== voterName); }
   saveMyVotes(); updateVoteUI();
