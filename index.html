@@ -135,6 +135,9 @@ table.grid td.cmt img.thumb{float:left;margin:0 6px 3px 0}
 .vote-pick.want.voted{background:#2e7d32;color:#fff;border-color:#2e7d32}
 .thumb-group-title{font-size:19px}
 #voteName{background:#121212;color:#fff}
+#thumbGate{color:#222;font-size:18px}
+#thumbGate .note{color:#555}
+@media (max-width:520px){.vote-row{flex-wrap:wrap}.vote-row img{width:52px;height:40px}.vote-pick{margin-left:auto}}
 .tc-voters{font-size:11px;color:#8a6d2f;margin:5px 8px 0;line-height:1.5}
 .tc-voters:empty{display:none}
 #voteName{font-size:14px;padding:6px 8px;border:1px solid #f0cf8a;border-radius:8px;width:170px;max-width:60%}
@@ -2527,10 +2530,10 @@ function updateVoteUI(){
     const picked = myVotes.filter(x=>!isWantId(x)).length;
     const hearts = [0,1,2].map(i=> i < picked ? "🎬" : "🤍").join(" ");
     rank.innerHTML = '<div class="vote-steps"><b>投票の手順</b><br>① 下にお名前・ニックネームを入れる<br>② 見たい作品の「🎬 これ！」を押して、<b>3つまで</b>選ぶ（押した時点で投票完了です。もう一度押すと取り消せます）<br>③ 3つ選んだらおしまい。ありがとうございます！<br>※20分を超える作品は対象外ですが、「対象外だけど観たい！」ボタンで気持ちを伝えられます（3つの枠とは別です）。</div>'
-      + '<div style="text-align:center;padding:6px 0 2px"><div style="font-size:26px;font-weight:bold;color:#8a4b00">🎬 どれが見たい？</div>'
+      + '<div style="text-align:center;padding:6px 0 2px"><div style="font-size:28px;font-weight:bold;color:#ffb74d">🎬 どれが見たい？</div>'
       + '<div style="font-size:15px;margin-top:4px">2027年3月13日（土）第1部で上映してほしい作品、<b>おいしいのを3つ</b>選んでください！</div>'
       + '<div style="font-size:20px;letter-spacing:4px;margin-top:6px">' + hearts + '</div>'
-      + '<div style="font-size:13px;color:#8a4b00">' + (picked >= 3 ? "3つ選べました！ありがとうございます🎉（もう一度押すと取り消して選び直せます）" : "あと " + (3 - picked) + " つ選べます") + '</div></div>'
+      + '<div style="font-size:16px;color:#ffcf87">' + (picked >= 3 ? "3つ選べました！ありがとうございます🎉（もう一度押すと取り消して選び直せます）" : "あと " + (3 - picked) + " つ選べます") + '</div></div>'
       + '<div style="text-align:center;margin:8px 0">お名前・ニックネーム：<input id="voteName" type="text" maxlength="30" placeholder="例：新田" value="' + esc(savedName) + '" onclick="event.stopPropagation()" style="font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid #d9b96a"></div>'
       + "同窓会に参加しない方も投票できます。誰がどれに入れたかも表示されます。20分を超える作品は投票対象外です。『豪華絢爛タカクボ・スペシャル』は中身が短編4本なので、1本ずつ分けて投票対象にしています。<br>"
       + "※アンケート結果の通り上映されるとは限りません！上映時間や作品の状態などで、幹事が決めさせていただきます。"
