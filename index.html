@@ -2488,10 +2488,13 @@ function thumbCard(w){
       : '<button type="button" class="vote-pick" data-vote="' + w.id + '" onclick="event.stopPropagation();toggleVote(\'' + w.id + '\')">🎬 これ！ <span data-votecount="' + w.id + '"></span></button>')
     + '</div>';
 }
+let voteSortByVotes=false;
+function toggleVoteSort(){ voteSortByVotes=!voteSortByVotes; renderThumbs(); }
 function renderThumbs(){
   const g = document.getElementById("thumbGrid"); if(!g || !window.ZKE_THUMBS) return;
   g.innerHTML = '<div id="voteRank"></div>' + THUMB_GROUPS.map(([key, label]) => {
-    const works = voteWorks().filter(w => w.id.split("-")[1] === key);
+    let works = voteWorks().filter(w => w.id.split("-")[1] === key);
+    if(voteSortByVotes) works = works.slice().sort((a,b)=>((voteCounts[b.id]||voteCounts[wantId(b.id)]||0)-(voteCounts[a.id]||voteCounts[wantId(a.id)]||0)));
     if(!works.length) return "";
     return '<h3 class="thumb-group-title">' + esc(label) + '（' + works.length + '作品）</h3>'
       + works.map(thumbCard).join("");
@@ -2529,7 +2532,7 @@ function updateVoteUI(){
     const savedName = (curNameEl && curNameEl.value) || (function(){ try{ return localStorage.getItem("zke_voter_name") || ""; }catch(e){ return ""; } })();
     const picked = myVotes.filter(x=>!isWantId(x)).length;
     const hearts = [0,1,2].map(i=> i < picked ? "🎬" : "🤍").join(" ");
-    rank.innerHTML = '<img src="poster.jpg" alt="大同窓会 東京編" style="width:100%;border-radius:10px;display:block;margin:0 0 12px">' + '<div class="vote-steps"><b>投票の手順</b><br>① 下にお名前・ニックネームを入れる<br>② 見たい作品の「🎬 これ！」を押して、<b>3つまで</b>選ぶ（押した時点で投票完了です。もう一度押すと取り消せます）<br>③ 3つ選んだらおしまい。ありがとうございます！<br>※20分を超える作品は対象外ですが、「対象外だけど観たい！」ボタンで気持ちを伝えられます（3つの枠とは別です）。</div>'
+    rank.innerHTML = '<img src="poster.jpg" alt="大同窓会 東京編" style="width:100%;border-radius:10px;display:block;margin:0 0 12px">' + '<div class="vote-steps"><b>投票の手順</b><br>① 下にお名前・ニックネームを入れる<br>② 見たい作品の「🎬 これ！」を押して、<b>3つまで</b>選ぶ（押した時点で投票完了です。もう一度押すと取り消せます）<br>③ 3つ選んだらおしまい。ありがとうございます！<br><button type="button" class="vote-pick" onclick="toggleVoteSort()">並び替え：票数順／いつもの順</button><br>※20分を超える作品は対象外ですが、「対象外だけど観たい！」ボタンで気持ちを伝えられます（3つの枠とは別です）。</div>'
       + '<div style="text-align:center;padding:6px 0 2px"><div style="font-size:28px;font-weight:bold;color:#ffb74d">🎬 どれが見たい？</div>'
       + '<div style="font-size:15px;margin-top:4px">2027年3月13日（土）第1部で上映してほしい作品、<b>おいしいのを3つ</b>選んでください！</div>'
       + '<div style="font-size:20px;letter-spacing:4px;margin-top:6px">' + hearts + '</div>'
