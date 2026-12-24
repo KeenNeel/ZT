@@ -110,6 +110,16 @@ table.grid td.cmt img.thumb{float:left;margin:0 6px 3px 0}
 .tc-btn.vote.voted{background:#f59e0b;color:#fff;border-color:#f59e0b}
 #voteRank{background:#fff7e6;border:1px solid #f0cf8a;border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:13px;line-height:1.7}
 #voteRank b{color:#b26a00}
+.vote-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e5e0d0;border-radius:10px;padding:8px 10px;margin:0 0 6px}
+.vote-row img{width:64px;height:48px;object-fit:cover;border-radius:6px;background:#222;flex:none}
+.vote-row .vr-main{flex:1;min-width:0}
+.vote-row .vr-title{font-weight:bold;font-size:15px}
+.vote-row .vr-sub{font-size:12px;color:#777}
+.vote-row .vr-voters{font-size:12px;color:#8a4b00}
+.vote-pick{flex:none;border:2px solid #d9b96a;background:#fff7e6;color:#8a4b00;border-radius:999px;padding:8px 12px;font-size:14px;font-weight:bold;cursor:pointer}
+.vote-pick.voted{background:#ff8f00;border-color:#ff8f00;color:#fff}
+.vote-row.out{opacity:.55}
+.vote-steps{background:#fff;border:1px solid #f0cf8a;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:14px;line-height:1.9}
 .tc-voters{font-size:11px;color:#8a6d2f;margin:5px 8px 0;line-height:1.5}
 .tc-voters:empty{display:none}
 #voteName{font-size:14px;padding:6px 8px;border:1px solid #f0cf8a;border-radius:8px;width:170px;max-width:60%}
@@ -627,7 +637,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <button class="toolbtn" onclick="closeThumbs()">← 戻る</button>
 <div style="display:inline-block;background:#c62828;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 12px;margin-top:8px">参加者特別コンテンツ</div>
 <h2 style="margin:6px 0 4px">サムネイル一覧</h2>
-<p class="note" id="thumbNote" style="margin:0 0 12px">同窓会 第1部 上映作品アンケートの投票ページです。投票期間中は視聴リンクを一時非表示にしています（同窓会のあとに戻します）。</p>
+<p class="note" id="thumbNote" style="margin:0 0 12px">同窓会 第1部 上映作品アンケートの投票ページです。投票期間中は「アーカイブで視聴」を一時非表示にしています。同窓会が終わったら表示を戻して、視聴できるようにします。</p>
 </div>
 <div id="viewerBar" style="display:none;max-width:900px;margin:0 auto 10px" class="note"></div>
 <div id="thumbGate" style="display:none;max-width:520px;margin:10px auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 6px rgba(0,0,0,.15)">
@@ -2369,7 +2379,7 @@ function showThumbGrid(){
   bar.style.display = "block";
   bar.innerHTML = 'ようこそ' + (archiveName? "、" + esc(archiveName) + "さん" : "") + '！参加者特別コンテンツです🎬 <button class="toolbtn" onclick="resetViewer()">入れ直す</button>';
   const note = document.getElementById("thumbNote");
-  if(note) note.innerHTML = '同窓会 第1部 上映作品アンケートの投票ページです。投票期間中は視聴リンクを一時非表示にしています（同窓会のあとに戻します）。';
+  if(note) note.innerHTML = '同窓会 第1部 上映作品アンケートの投票ページです。投票期間中は「アーカイブで視聴」を一時非表示にしています。同窓会が終わったら表示を戻して、視聴できるようにします。';
   if(window.ZKE_THUMBS){ renderThumbs(); loadVotes(); }
   else { g.innerHTML = '<p class="note">読み込み中…</p>'; loadThumbs(renderThumbs); }
 }
@@ -2446,16 +2456,15 @@ function voteWorks(){
   return out;
 }
 function thumbCard(w){
-  return '<div class="thumb-card">'
+  const out = (lenSec(w.len)||0) > 1200;
+  return '<div class="vote-row' + (out ? ' out' : '') + '">'
     + '<img loading="lazy" src="' + w.img + '" alt="">'
-    + '<div class="tc-no">No.' + esc(w.no) + (w.y && w.y !== "―"? "　" + esc(w.y) : "") + (w.len && w.len !== "―"? "　" + esc(w.len) : "") + '</div>'
-    + '<div class="tc-title">' + esc(w.t) + '</div>'
-    + (w.c? '<div class="tc-credit">' + esc(w.c) + '</div>' : "")
-    + (w.note? '<div class="tc-note">' + esc(w.note) + '</div>' : "")
-    + ((lenSec(w.len)||0) > 1200
-      ? '<div class="tc-btns" style="margin-top:6px"><span class="tc-btn" style="opacity:.55">20分を超えるため投票対象外</span></div>'
-      : '<div class="tc-btns" style="margin-top:6px"><span class="tc-btn vote" data-vote="' + w.id + '" onclick="event.stopPropagation();toggleVote(\'' + w.id + '\')">🎬 これが見てみたい <span data-votecount="' + w.id + '"></span></span></div>')
-    + '<div class="tc-voters" data-voters="' + w.id + '"></div>'
+    + '<div class="vr-main"><div class="vr-title">' + esc(w.t) + '</div>'
+    + '<div class="vr-sub">No.' + esc(w.no) + (w.y && w.y !== "―"? "　" + esc(w.y) : "") + (w.len && w.len !== "―"? "　" + esc(w.len) : "") + (w.c? "　" + esc(w.c) : "") + (w.note? "<br>" + esc(w.note) : "") + '</div>'
+    + '<div class="vr-voters" data-voters="' + w.id + '"></div></div>'
+    + (out
+      ? '<span class="vote-pick" style="cursor:default">20分超・対象外</span>'
+      : '<button type="button" class="vote-pick" data-vote="' + w.id + '" onclick="event.stopPropagation();toggleVote(\'' + w.id + '\')">🎬 これ！ <span data-votecount="' + w.id + '"></span></button>')
     + '</div>';
 }
 function renderThumbs(){
@@ -2464,7 +2473,7 @@ function renderThumbs(){
     const works = voteWorks().filter(w => w.id.split("-")[1] === key);
     if(!works.length) return "";
     return '<h3 class="thumb-group-title">' + esc(label) + '（' + works.length + '作品）</h3>'
-      + '<div class="thumb-group-grid">' + works.map(thumbCard).join("") + '</div>';
+      + works.map(thumbCard).join("");
   }).join("");
   updateVoteUI(); loadVotes();
 }
@@ -2498,7 +2507,8 @@ function updateVoteUI(){
     const curNameEl = document.getElementById("voteName");
     const savedName = (curNameEl && curNameEl.value) || (function(){ try{ return localStorage.getItem("zke_voter_name") || ""; }catch(e){ return ""; } })();
     const hearts = [0,1,2].map(i=> i < myVotes.length ? "🎬" : "🤍").join(" ");
-    rank.innerHTML = '<div style="text-align:center;padding:6px 0 2px"><div style="font-size:26px;font-weight:bold;color:#8a4b00">🎬 どれが見たい？</div>'
+    rank.innerHTML = '<div class="vote-steps"><b>投票の手順</b><br>① 下にお名前・ニックネームを入れる<br>② 見たい作品の「🎬 これ！」を押して、<b>3つまで</b>選ぶ（押した時点で投票完了です。もう一度押すと取り消せます）<br>③ 3つ選んだらおしまい。ありがとうございます！</div>'
+      + '<div style="text-align:center;padding:6px 0 2px"><div style="font-size:26px;font-weight:bold;color:#8a4b00">🎬 どれが見たい？</div>'
       + '<div style="font-size:15px;margin-top:4px">2027年3月13日（土）第1部で上映してほしい作品、<b>おいしいのを3つ</b>選んでください！</div>'
       + '<div style="font-size:20px;letter-spacing:4px;margin-top:6px">' + hearts + '</div>'
       + '<div style="font-size:13px;color:#8a4b00">' + (myVotes.length >= 3 ? "3つ選べました！ありがとうございます🎉（もう一度押すと取り消して選び直せます）" : "あと " + (3 - myVotes.length) + " つ選べます") + '</div></div>'
