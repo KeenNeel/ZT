@@ -2462,6 +2462,7 @@ const THUMB_GROUPS = [
   ["5", "記録のみ（関西学生映画祭など）"],
   ["6", "高久保浩ムービー集"]
 ];
+const VIEW_COUNTS={"work-1-1": 260, "work-1-2": 237, "work-1-3": 248, "work-1-4": 289, "work-1-5": 140, "work-1-6": 137, "work-1-7": 186, "work-1-8": 119, "work-1-9": 225, "work-1-10": 197, "work-1-11": 385, "work-1-12": 169, "work-1-13": 286, "work-1-14": 275, "work-1-15": 352, "work-1-16": 105, "work-1-17": 469, "work-1-18": 349, "work-1-19": 258, "work-1-21": 254, "work-1-22": 161, "work-1-23": 289, "work-1-24": 270, "work-1-25": 468, "work-1-35": 301, "work-1-36": 205, "work-1-37": 323, "work-1-38": 419, "work-1-39": 340, "work-2-1": 43, "work-2-2": 43, "work-2-4": 7, "work-2-5": 610, "work-3-1": 9, "work-3-2": 15, "work-3-3": 56, "work-3-4": 38, "work-3-5": 51, "work-3-6": 66};
 function wantId(id){ const p=id.split('-'); return 'work-9'+p[1]+'-'+p[2]; }
 function isWantId(id){ return /^work-9\d+-/.test(id); }
 function lenSec(len){ const m=String(len||"").match(/^(?:(\d+):)?(\d+):(\d+)$/); return m? (+(m[1]||0))*3600+(+m[2])*60+(+m[3]) : null; }
@@ -2481,24 +2482,29 @@ function thumbCard(w){
   return '<div class="vote-row' + (out ? ' out' : '') + '">'
     + '<img loading="lazy" src="' + w.img + '" alt="">'
     + '<div class="vr-main"><div class="vr-title">' + esc(w.t) + '</div>'
-    + '<div class="vr-sub">No.' + esc(w.no) + (w.y && w.y !== "―"? "　" + esc(w.y) : "") + (w.len && w.len !== "―"? "　" + esc(w.len) : "") + (w.c? "　" + esc(w.c) : "") + (w.note? "<br>" + esc(w.note) : "") + '</div>'
+    + '<div class="vr-sub">No.' + esc(w.no) + (w.y && w.y !== "―"? "　" + esc(w.y) : "") + (w.len && w.len !== "―"? "　" + esc(w.len) : "") + (w.c? "　" + esc(w.c) : "") + (VIEW_COUNTS[w.id] ? "<br>👁 視聴回数 " + VIEW_COUNTS[w.id] + "回" : "") + (w.note? "<br>" + esc(w.note) : "") + '</div>'
     + '<div class="vr-voters" data-voters="' + (out ? wantId(w.id) : w.id) + '">' + (out ? '20分超のため3つの投票対象外です。' : '') + '</div></div>'
     + (out
       ? '<button type="button" class="vote-pick want" data-vote="' + wantId(w.id) + '" onclick="event.stopPropagation();toggleVote(\'' + wantId(w.id) + '\')">対象外だけど観たい！ <span data-votecount="' + wantId(w.id) + '"></span></button>'
       : '<button type="button" class="vote-pick" data-vote="' + w.id + '" onclick="event.stopPropagation();toggleVote(\'' + w.id + '\')">🎬 これ！ <span data-votecount="' + w.id + '"></span></button>')
     + '</div>';
 }
-let voteSortByVotes=false;
+let voteSortByVotes=false; let voteSortByViews=true;
+function toggleViewSort(){ voteSortByViews=!voteSortByViews; renderThumbs(); }
 function toggleVoteSort(){ voteSortByVotes=!voteSortByVotes; renderThumbs(); }
 function renderThumbs(){
   const g = document.getElementById("thumbGrid"); if(!g || !window.ZKE_THUMBS) return;
-  g.innerHTML = '<div id="voteRank"></div>' + THUMB_GROUPS.map(([key, label]) => {
-    let works = voteWorks().filter(w => w.id.split("-")[1] === key);
-    if(voteSortByVotes) works = works.slice().sort((a,b)=>((voteCounts[b.id]||voteCounts[wantId(b.id)]||0)-(voteCounts[a.id]||voteCounts[wantId(a.id)]||0)));
-    if(!works.length) return "";
-    return '<h3 class="thumb-group-title">' + esc(label) + '（' + works.length + '作品）</h3>'
-      + works.map(thumbCard).join("");
-  }).join("");
+  if(voteSortByViews){
+    const works = voteWorks().slice().sort((a,b)=>((VIEW_COUNTS[b.id]||0)-(VIEW_COUNTS[a.id]||0)));
+    g.innerHTML = '<div id="voteRank"></div><h3 class="thumb-group-title">👁 視聴回数順（Facebook・YouTube、2026-12-25調べ）</h3>' + works.map(thumbCard).join("");
+  }else{
+    g.innerHTML = '<div id="voteRank"></div>' + THUMB_GROUPS.map(([key, label]) => {
+      let works = voteWorks().filter(w => w.id.split("-")[1] === key);
+      if(voteSortByVotes) works = works.slice().sort((a,b)=>((voteCounts[b.id]||voteCounts[wantId(b.id)]||0)-(voteCounts[a.id]||voteCounts[wantId(a.id)]||0)));
+      if(!works.length) return "";
+      return '<h3 class="thumb-group-title">' + esc(label) + '（' + works.length + '作品）</h3>' + works.map(thumbCard).join("");
+    }).join("");
+  }
   updateVoteUI(); loadVotes();
 }
 /* ---------- 「これが見てみたい」投票 (v166, 1人3票まで) ---------- */
@@ -2532,7 +2538,7 @@ function updateVoteUI(){
     const savedName = (curNameEl && curNameEl.value) || (function(){ try{ return localStorage.getItem("zke_voter_name") || ""; }catch(e){ return ""; } })();
     const picked = myVotes.filter(x=>!isWantId(x)).length;
     const hearts = [0,1,2].map(i=> i < picked ? "🎬" : "🤍").join(" ");
-    rank.innerHTML = '<img src="poster.jpg" alt="大同窓会 東京編" style="width:100%;border-radius:10px;display:block;margin:0 0 12px">' + '<div class="vote-steps"><b>投票の手順</b><br>① 下にお名前・ニックネームを入れる<br>② 見たい作品の「🎬 これ！」を押して、<b>3つまで</b>選ぶ（押した時点で投票完了です。もう一度押すと取り消せます）<br>③ 3つ選んだらおしまい。ありがとうございます！<br><button type="button" class="vote-pick" onclick="toggleVoteSort()">並び替え：票数順／いつもの順</button><br>※20分を超える作品は対象外ですが、「対象外だけど観たい！」ボタンで気持ちを伝えられます（3つの枠とは別です）。</div>'
+    rank.innerHTML = '<img src="poster.jpg" alt="大同窓会 東京編" style="width:100%;border-radius:10px;display:block;margin:0 0 12px">' + '<div class="vote-steps"><b>投票の手順</b><br>① 下にお名前・ニックネームを入れる<br>② 見たい作品の「🎬 これ！」を押して、<b>3つまで</b>選ぶ（押した時点で投票完了です。もう一度押すと取り消せます）<br>③ 3つ選んだらおしまい。ありがとうございます！<br><button type="button" class="vote-pick" onclick="toggleVoteSort()">並び替え：票数順／いつもの順</button> <button type="button" class="vote-pick" onclick="toggleViewSort()">👁 視聴回数順／グループ順</button><br>※20分を超える作品は対象外ですが、「対象外だけど観たい！」ボタンで気持ちを伝えられます（3つの枠とは別です）。</div>'
       + '<div style="text-align:center;padding:6px 0 2px"><div style="font-size:28px;font-weight:bold;color:#ffb74d">🎬 どれが見たい？</div>'
       + '<div style="font-size:15px;margin-top:4px">2027年3月13日（土）第1部で上映してほしい作品、<b>おいしいのを3つ</b>選んでください！</div>'
       + '<div style="font-size:20px;letter-spacing:4px;margin-top:6px">' + hearts + '</div>'
