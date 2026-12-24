@@ -2466,6 +2466,7 @@ function renderThumbs(){
     return '<h3 class="thumb-group-title">' + esc(label) + '（' + works.length + '作品）</h3>'
       + '<div class="thumb-group-grid">' + works.map(thumbCard).join("") + '</div>';
   }).join("");
+  updateVoteUI(); loadVotes();
 }
 /* ---------- 「これが見てみたい」投票 (v166, 1人3票まで) ---------- */
 let voteCounts = {}, voteVoters = {};
