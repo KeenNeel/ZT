@@ -2543,7 +2543,7 @@ function renderThumbs(){
       return '<h3 class="thumb-group-title">' + esc(label) + '（' + works.length + '作品）</h3>' + works.map(thumbCard).join("");
     }).join("");
   }
-  updateVoteUI(); loadVotes();
+  updateVoteUI(); loadVotes(); if(!window._guideShown){window._guideShown=true; openGuide();}
 }
 /* ---------- 「これが見てみたい」投票 (v166, 1人3票まで) ---------- */
 let voteCounts = {}, voteVoters = {};
@@ -2576,23 +2576,22 @@ function updateVoteUI(){
     const savedName = (curNameEl && curNameEl.value) || (function(){ try{ return localStorage.getItem("zke_voter_name") || ""; }catch(e){ return ""; } })();
     const picked = myVotes.filter(x=>!isWantId(x)).length;
     const hearts = [0,1,2].map(i=> i < picked ? "🎬" : "🤍").join(" ");
-    rank.innerHTML = '<img src="poster.jpg" alt="大同窓会 東京編" style="width:100%;border-radius:10px;display:block;margin:0 0 12px">' + '<div class="vote-steps"><b>投票の手順（この順番にやるだけです）</b> <button type="button" class="guide-red" style="border:0;cursor:pointer" onclick="openGuide()">▶ ガイドを開く</button><br><span class="guide-red">① ここを入力</span> 下の赤い枠にお名前・ニックネームを入れてください<br><span class="guide-red">② ここを押す</span> 見たい作品の「🎬 これ！」ボタンを押してください（<b>3つまで</b>）<br><span class="guide-red">③ おしまい</span> 押した時点で投票完了です。3つ選んだら終わりです。もう一度押すと取り消せます<br><button type="button" class="vote-pick" onclick="toggleVoteSort()">並び替え：票数順／いつもの順</button> <button type="button" class="vote-pick" onclick="toggleViewSort()">👁 視聴回数順／グループ順</button><br>※20分を超える作品は対象外ですが、「対象外だけど観たい！」ボタンで気持ちを伝えられます（3つの枠とは別です）。</div>'
-      + '<div style="text-align:center;padding:6px 0 2px"><div style="font-size:28px;font-weight:bold;color:#ffb74d">🎬 どれが見たい？</div>'
-      + '<div style="font-size:15px;margin-top:4px">2027年3月13日（土）第1部で上映してほしい作品、<b>おいしいのを3つ</b>選んでください！</div>'
-      + '<div style="font-size:20px;letter-spacing:4px;margin-top:6px">' + hearts + '</div>'
-      + '<div style="font-size:16px;color:#ffcf87">' + (picked >= 3 ? "3つ選べました！ありがとうございます🎉（もう一度押すと取り消して選び直せます）" : "あと " + (3 - picked) + " つ選べます") + '</div></div>'
-      + '<div style="text-align:center;margin:8px 0"><span class="guide-red">① ここを入力</span> お名前・ニックネーム：<input id="voteName" type="text" maxlength="30" placeholder="例：新田" value="' + esc(savedName) + '" onclick="event.stopPropagation()" style="font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid #d9b96a"></div>'
-      + "同窓会に参加しない方も投票できます。誰がどれに入れたかも表示されます。20分を超える作品は投票対象外です。『豪華絢爛タカクボ・スペシャル』は中身が短編4本なので、1本ずつ分けて投票対象にしています。<br>"
-      + "※アンケート結果の通り上映されるとは限りません！上映時間や作品の状態などで、幹事が決めさせていただきます。"
+    rank.innerHTML = '<div style="text-align:center"><img src="poster.jpg" alt="大同窓会 東京編" style="width:180px;max-width:60%;border-radius:10px"></div>'
+      + '<div style="text-align:center;padding:8px 0"><div style="font-size:30px;font-weight:bold;color:#ffb74d">🎬 上映作品アンケート</div>'
+      + '<div style="font-size:19px;margin-top:6px">2027年3月13日（土）第1部で上映してほしい作品を、<b>3つ</b>選んでください</div></div>'
+      + '<div class="vote-steps" style="text-align:center"><span class="guide-red">① 名前を入れる</span> → <span class="guide-red">② 「🎬 これ！」を3つ押す</span> → <span class="guide-red">③ おしまい</span></div>'
+      + '<div style="text-align:center;margin:14px 0"><div style="font-size:20px;font-weight:bold;margin-bottom:6px">① お名前・ニックネーム</div><input id="voteName" type="text" maxlength="30" placeholder="例：新田" value="' + esc(savedName) + '" onclick="event.stopPropagation()" style="width:min(420px,90%);text-align:center"></div>'
+      + '<div style="text-align:center;font-size:22px">' + hearts + '</div>'
+      + '<div style="text-align:center;font-size:19px;color:#ffcf87;margin-bottom:8px">' + (picked >= 3 ? "③ 3つ選べました！ありがとうございます🎉" : "② 下の作品から、あと " + (3 - picked) + " つ選んでください") + '</div>'
+      + '<div style="font-size:15px;color:#ccc">参加しない方も投票できます。誰がどれに入れたか表示されます。20分を超える作品は対象外ですが「対象外だけど観たい！」で気持ちを伝えられます（3つの枠とは別）。結果の通り上映されるとは限りません。</div>'
+      + '<div style="text-align:right;margin-top:8px"><button type="button" class="vote-pick" onclick="toggleViewSort()">👁 視聴回数順／グループ順</button> <button type="button" class="vote-pick" onclick="toggleVoteSort()">票数順／いつもの順</button></div>'
       + (function(){
           const totalVotes = Object.keys(voteCounts).filter(k=>!isWantId(k)).reduce((s,k)=>s+(voteCounts[k]||0),0);
-          const wantVotes = Object.keys(voteCounts).filter(k=>isWantId(k)).reduce((s,k)=>s+(voteCounts[k]||0),0);
           const voters = new Set(); Object.values(voteVoters).forEach(ns=>ns.forEach(n=>voters.add(n)));
-          let s = '<div style="text-align:center;margin-top:10px;font-size:16px">📊 これまでの実績：投票 <b>' + totalVotes + '票</b>／投票した人 <b>' + voters.size + '人</b>' + (wantVotes ? '／「対象外だけど観たい！」 <b>' + wantVotes + '票</b>' : '') + '</div>';
-          if(top.length){
-            const medals = ["🥇","🥈","🥉","4位","5位"];
-            s += '<div style="margin-top:8px"><b>🏆 いまの上位作品</b>' + top.map((x,i)=>'<div style="font-size:' + (i===0?20:17) + 'px;padding:3px 0">' + medals[i] + ' ' + esc(x[0].t) + '（' + x[1] + '票）</div>').join("") + '</div>';
-          }else s += "<br>まだ票はありません。最初の1票を入れて、盛り上げてください！🎉";
+          let s = '<div style="text-align:center;margin-top:10px;font-size:16px">📊 これまで 投票 <b>' + totalVotes + '票</b>／<b>' + voters.size + '人</b></div>';
+          if(top.length){ const medals=["🥇","🥈","🥉","4位","5位"];
+            s += '<div style="margin-top:6px"><b>🏆 いまの上位</b>' + top.map((x,i)=>'<div style="font-size:17px;padding:2px 0">' + medals[i] + ' ' + esc(x[0].t) + '（' + x[1] + '票）</div>').join("") + '</div>';
+          }
           return s;
         })();
   }
