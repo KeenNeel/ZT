@@ -2433,6 +2433,18 @@ const THUMB_GROUPS = [
   ["5", "記録のみ（関西学生映画祭など）"],
   ["6", "高久保浩ムービー集"]
 ];
+function lenSec(len){ const m=String(len||"").match(/^(?:(\d+):)?(\d+):(\d+)$/); return m? (+(m[1]||0))*3600+(+m[2])*60+(+m[3]) : null; }
+function voteWorks(){
+  const out=[];
+  (window.ZKE_THUMBS||[]).forEach(w=>{
+    if(w.id==="work-1-19"){
+      ["烈！南斗萬亡拳","家庭教はつらいよ","原始猿人オテモヤン","ZIGZAG"].forEach((t,i)=>{
+        out.push(Object.assign({},w,{id:"work-1-19"+(i+1),no:"1-19-"+(i+1),t:t,len:"―",note:"『豪華絢爛タカクボ・スペシャル』短編"+(i+1)+"/4"}));
+      });
+    }else out.push(w);
+  });
+  return out;
+}
 function thumbCard(w){
   return '<div class="thumb-card">'
     + '<img loading="lazy" src="' + w.img + '" alt="">'
@@ -2440,14 +2452,16 @@ function thumbCard(w){
     + '<div class="tc-title">' + esc(w.t) + '</div>'
     + (w.c? '<div class="tc-credit">' + esc(w.c) + '</div>' : "")
     + (w.note? '<div class="tc-note">' + esc(w.note) + '</div>' : "")
-    + '<div class="tc-btns" style="margin-top:6px"><span class="tc-btn vote" data-vote="' + w.id + '" onclick="event.stopPropagation();toggleVote(\'' + w.id + '\')">🎬 これが見てみたい <span data-votecount="' + w.id + '"></span></span></div>'
+    + ((lenSec(w.len)||0) > 1200
+      ? '<div class="tc-btns" style="margin-top:6px"><span class="tc-btn" style="opacity:.55">20分を超えるため投票対象外</span></div>'
+      : '<div class="tc-btns" style="margin-top:6px"><span class="tc-btn vote" data-vote="' + w.id + '" onclick="event.stopPropagation();toggleVote(\'' + w.id + '\')">🎬 これが見てみたい <span data-votecount="' + w.id + '"></span></span></div>')
     + '<div class="tc-voters" data-voters="' + w.id + '"></div>'
     + '</div>';
 }
 function renderThumbs(){
   const g = document.getElementById("thumbGrid"); if(!g || !window.ZKE_THUMBS) return;
   g.innerHTML = '<div id="voteRank"></div>' + THUMB_GROUPS.map(([key, label]) => {
-    const works = window.ZKE_THUMBS.filter(w => w.id.split("-")[1] === key);
+    const works = voteWorks().filter(w => w.id.split("-")[1] === key);
     if(!works.length) return "";
     return '<h3 class="thumb-group-title">' + esc(label) + '（' + works.length + '作品）</h3>'
       + '<div class="thumb-group-grid">' + works.map(thumbCard).join("") + '</div>';
@@ -2479,11 +2493,11 @@ function updateVoteUI(){
   });
   const rank = document.getElementById("voteRank");
   if(rank && window.ZKE_THUMBS){
-    const top = window.ZKE_THUMBS.map(w=>[w, voteCounts[w.id] || 0]).filter(x=>x[1] > 0).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const top = voteWorks().map(w=>[w, voteCounts[w.id] || 0]).filter(x=>x[1] > 0).sort((a,b)=>b[1]-a[1]).slice(0,5);
     const curNameEl = document.getElementById("voteName");
     const savedName = (curNameEl && curNameEl.value) || (function(){ try{ return localStorage.getItem("zke_voter_name") || ""; }catch(e){ return ""; } })();
     rank.innerHTML = "<b>🎬 同窓会 第1部 上映作品アンケート</b><br>"
-      + "2027年3月13日（土）第1部で上映してほしい作品に投票してください（1人3票まで、もう一度押すと取り消し）。同窓会に参加しない方も投票できます。誰がどれに入れたかも表示されます。<br>"
+      + "2027年3月13日（土）第1部で上映してほしい作品に投票してください（1人3票まで、もう一度押すと取り消し）。同窓会に参加しない方も投票できます。誰がどれに入れたかも表示されます。20分を超える作品は投票対象外です。『豪華絢爛タカクボ・スペシャル』は短編4本に分けて投票できます。<br>"
       + "※アンケート結果の通り上映されるとは限りません！上映時間や作品の状態などで、幹事が決めさせていただきます。<br>"
       + 'お名前：<input id="voteName" type="text" maxlength="30" placeholder="例：新田" value="' + esc(savedName) + '" onclick="event.stopPropagation()"> あなたは ' + myVotes.length + "/3 票"
       + (top.length ? "<br>いまの上位：" + top.map((x,i)=>(i+1) + "位 " + esc(x[0].t) + "（" + x[1] + "票）").join(" ／ ") : "<br>まだ票はありません。見てみたい作品に投票してください。");
