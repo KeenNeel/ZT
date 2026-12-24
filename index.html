@@ -664,7 +664,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 <div style="max-width:900px;margin:0 auto">
 <button class="toolbtn" onclick="closeThumbs()">← 戻る</button>
 <div style="display:inline-block;background:#c62828;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 12px;margin-top:8px">参加者特別コンテンツ</div>
-<h2 style="margin:6px 0 4px">サムネイル一覧</h2>
+<h2 style="margin:6px 0 4px">🎬 上映作品アンケート</h2>
 <p class="note" id="thumbNote" style="margin:0 0 12px">同窓会 第1部 上映作品アンケートの投票ページです。投票期間中は「アーカイブで視聴」を一時非表示にしています。同窓会が終わったら表示を戻して、視聴できるようにします。</p>
 </div>
 <div id="viewerBar" style="display:none;max-width:900px;margin:0 auto 10px" class="note"></div>
@@ -2405,9 +2405,9 @@ function showThumbGrid(){
   g.style.display = "grid";
   const bar = document.getElementById("viewerBar");
   bar.style.display = "block";
-  bar.innerHTML = 'ようこそ' + (archiveName? "、" + esc(archiveName) + "さん" : "") + '！参加者特別コンテンツです🎬 <button class="toolbtn" onclick="resetViewer()">入れ直す</button>';
+  bar.innerHTML = '<button class="toolbtn" onclick="resetViewer()">入れ直す</button>';
   const note = document.getElementById("thumbNote");
-  if(note) note.innerHTML = '同窓会 第1部 上映作品アンケートの投票ページです。投票期間中は「アーカイブで視聴」を一時非表示にしています。同窓会が終わったら表示を戻して、視聴できるようにします。';
+  if(note) note.innerHTML = 'にします。';
   if(window.ZKE_THUMBS){ renderThumbs(); loadVotes(); }
   else { g.innerHTML = '<p class="note">読み込み中…</p>'; loadThumbs(renderThumbs); }
 }
