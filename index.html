@@ -120,6 +120,21 @@ table.grid td.cmt img.thumb{float:left;margin:0 6px 3px 0}
 .vote-pick.voted{background:#ff8f00;border-color:#ff8f00;color:#fff}
 .vote-row.out{opacity:.55}
 .vote-steps{background:#fff;border:1px solid #f0cf8a;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:14px;line-height:1.9}
+#thumbView{background:#121212;color:#f2f2f2;font-family:"Noto Sans JP",sans-serif;font-size:18px}
+#thumbView .note{color:#ccc;font-size:16px}
+#thumbView h2{color:#fff}
+#voteRank{background:#1e1a12;border-color:#8a6d2f;color:#f2e8d5;font-size:17px}
+.vote-steps{background:#1e1e1e;border-color:#8a6d2f;color:#f2f2f2;font-size:17px}
+.vote-row{background:#1e1e1e;border-color:#3a3a3a;color:#f2f2f2;padding:12px}
+.vote-row .vr-title{font-size:19px}
+.vote-row .vr-sub{font-size:15px;color:#bbb}
+.vote-row .vr-voters{font-size:15px;color:#ffcf87}
+.vote-pick{font-size:17px;padding:10px 16px;background:#2a2415;color:#ffcf87;border-color:#8a6d2f}
+.vote-pick.voted{background:#ff8f00;color:#fff;border-color:#ff8f00}
+.vote-pick.want{background:#1d2b1d;color:#a5d6a7;border-color:#4a7a4a}
+.vote-pick.want.voted{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.thumb-group-title{font-size:19px}
+#voteName{background:#121212;color:#fff}
 .tc-voters{font-size:11px;color:#8a6d2f;margin:5px 8px 0;line-height:1.5}
 .tc-voters:empty{display:none}
 #voteName{font-size:14px;padding:6px 8px;border:1px solid #f0cf8a;border-radius:8px;width:170px;max-width:60%}
@@ -517,6 +532,7 @@ table.grid td img.thumb{width:64px;height:auto;border-radius:6px;cursor:pointer;
 .char.tip-left[data-tip]:hover::after{left:0;transform:none}
 .char.tip-right[data-tip]:hover::after{left:auto;right:0;transform:none}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="topbar"><div class="topbar-in"><span class="logo"><b>調</b>調整ちゃんZ</span><small>カンタン出欠管理、日程調整ツール。<br>効率よくスケジュールを決めましょう。</small></div></div>
@@ -2443,6 +2459,8 @@ const THUMB_GROUPS = [
   ["5", "記録のみ（関西学生映画祭など）"],
   ["6", "高久保浩ムービー集"]
 ];
+function wantId(id){ const p=id.split('-'); return 'work-9'+p[1]+'-'+p[2]; }
+function isWantId(id){ return /^work-9\d+-/.test(id); }
 function lenSec(len){ const m=String(len||"").match(/^(?:(\d+):)?(\d+):(\d+)$/); return m? (+(m[1]||0))*3600+(+m[2])*60+(+m[3]) : null; }
 function voteWorks(){
   const out=[];
@@ -2461,9 +2479,9 @@ function thumbCard(w){
     + '<img loading="lazy" src="' + w.img + '" alt="">'
     + '<div class="vr-main"><div class="vr-title">' + esc(w.t) + '</div>'
     + '<div class="vr-sub">No.' + esc(w.no) + (w.y && w.y !== "―"? "　" + esc(w.y) : "") + (w.len && w.len !== "―"? "　" + esc(w.len) : "") + (w.c? "　" + esc(w.c) : "") + (w.note? "<br>" + esc(w.note) : "") + '</div>'
-    + '<div class="vr-voters" data-voters="' + w.id + '"></div></div>'
+    + '<div class="vr-voters" data-voters="' + (out ? wantId(w.id) : w.id) + '">' + (out ? '20分超のため3つの投票対象外です。' : '') + '</div></div>'
     + (out
-      ? '<span class="vote-pick" style="cursor:default">20分超・対象外</span>'
+      ? '<button type="button" class="vote-pick want" data-vote="' + wantId(w.id) + '" onclick="event.stopPropagation();toggleVote(\'' + wantId(w.id) + '\')">対象外だけど観たい！ <span data-votecount="' + wantId(w.id) + '"></span></button>'
       : '<button type="button" class="vote-pick" data-vote="' + w.id + '" onclick="event.stopPropagation();toggleVote(\'' + w.id + '\')">🎬 これ！ <span data-votecount="' + w.id + '"></span></button>')
     + '</div>';
 }
@@ -2506,14 +2524,15 @@ function updateVoteUI(){
     const top = voteWorks().map(w=>[w, voteCounts[w.id] || 0]).filter(x=>x[1] > 0).sort((a,b)=>b[1]-a[1]).slice(0,5);
     const curNameEl = document.getElementById("voteName");
     const savedName = (curNameEl && curNameEl.value) || (function(){ try{ return localStorage.getItem("zke_voter_name") || ""; }catch(e){ return ""; } })();
-    const hearts = [0,1,2].map(i=> i < myVotes.length ? "🎬" : "🤍").join(" ");
-    rank.innerHTML = '<div class="vote-steps"><b>投票の手順</b><br>① 下にお名前・ニックネームを入れる<br>② 見たい作品の「🎬 これ！」を押して、<b>3つまで</b>選ぶ（押した時点で投票完了です。もう一度押すと取り消せます）<br>③ 3つ選んだらおしまい。ありがとうございます！</div>'
+    const picked = myVotes.filter(x=>!isWantId(x)).length;
+    const hearts = [0,1,2].map(i=> i < picked ? "🎬" : "🤍").join(" ");
+    rank.innerHTML = '<div class="vote-steps"><b>投票の手順</b><br>① 下にお名前・ニックネームを入れる<br>② 見たい作品の「🎬 これ！」を押して、<b>3つまで</b>選ぶ（押した時点で投票完了です。もう一度押すと取り消せます）<br>③ 3つ選んだらおしまい。ありがとうございます！<br>※20分を超える作品は対象外ですが、「対象外だけど観たい！」ボタンで気持ちを伝えられます（3つの枠とは別です）。</div>'
       + '<div style="text-align:center;padding:6px 0 2px"><div style="font-size:26px;font-weight:bold;color:#8a4b00">🎬 どれが見たい？</div>'
       + '<div style="font-size:15px;margin-top:4px">2027年3月13日（土）第1部で上映してほしい作品、<b>おいしいのを3つ</b>選んでください！</div>'
       + '<div style="font-size:20px;letter-spacing:4px;margin-top:6px">' + hearts + '</div>'
-      + '<div style="font-size:13px;color:#8a4b00">' + (myVotes.length >= 3 ? "3つ選べました！ありがとうございます🎉（もう一度押すと取り消して選び直せます）" : "あと " + (3 - myVotes.length) + " つ選べます") + '</div></div>'
+      + '<div style="font-size:13px;color:#8a4b00">' + (picked >= 3 ? "3つ選べました！ありがとうございます🎉（もう一度押すと取り消して選び直せます）" : "あと " + (3 - picked) + " つ選べます") + '</div></div>'
       + '<div style="text-align:center;margin:8px 0">お名前・ニックネーム：<input id="voteName" type="text" maxlength="30" placeholder="例：新田" value="' + esc(savedName) + '" onclick="event.stopPropagation()" style="font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid #d9b96a"></div>'
-      + "同窓会に参加しない方も投票できます。誰がどれに入れたかも表示されます。20分を超える作品は投票対象外です。『豪華絢爛タカクボ・スペシャル』は短編4本に分けて投票できます。<br>"
+      + "同窓会に参加しない方も投票できます。誰がどれに入れたかも表示されます。20分を超える作品は投票対象外です。『豪華絢爛タカクボ・スペシャル』は中身が短編4本なので、1本ずつ分けて投票対象にしています。<br>"
       + "※アンケート結果の通り上映されるとは限りません！上映時間や作品の状態などで、幹事が決めさせていただきます。"
       + (top.length ? "<br>いまの上位：" + top.map((x,i)=>(i+1) + "位 " + esc(x[0].t) + "（" + x[1] + "票）").join(" ／ ") : "<br>まだ票はありません。見てみたい作品に投票してください。");
   }
@@ -2530,7 +2549,7 @@ async function toggleVote(id){
   if(!voterName){ try{ voterName = localStorage.getItem("zke_voter_name") || ""; }catch(e){} }
   if(on && !voterName){ alert("先に上のお名前・ニックネーム欄に名前を入れてください（誰が入れたか表示されます）。"); if(nameEl) nameEl.focus(); return; }
   if(voterName){ try{ localStorage.setItem("zke_voter_name", voterName); }catch(e){} }
-  if(on && myVotes.length >= 3){ alert("投票は1人3票までです。別の作品に入れたいときは、入れた票をもう一度押して取り消してください。"); return; }
+  if(on && !isWantId(id) && myVotes.filter(x=>!isWantId(x)).length >= 3){ alert("投票は1人3票までです。別の作品に入れたいときは、入れた票をもう一度押して取り消してください。"); return; }
   if(on){ myVotes.push(id); voteCounts[id] = (voteCounts[id] || 0) + 1; (voteVoters[id] = voteVoters[id] || []).push(voterName); }
   else { myVotes = myVotes.filter(x=>x !== id); voteCounts[id] = Math.max(0, (voteCounts[id] || 0) - 1); voteVoters[id] = (voteVoters[id] || []).filter(n=>n !== voterName); }
   saveMyVotes(); updateVoteUI();
