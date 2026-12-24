@@ -1803,6 +1803,7 @@ if(e.name && (!localStorage.getItem("zke_my_name") || normalizeName(localStorage
 if(!e.name){ formAlert("お名前を入れてください"); return;}
 if(!editing || normalizeName((allData.find(x=>x.id===editing.id)||{}).name||"") !== normalizeName(e.name)){ const nameErr = checkRegistrantName(e.name); if(nameErr){ formAlert(nameErr); return; } }
 if(e.marks.slice(0,2).some(m=>!m)){ formAlert("2つの項目すべてで ○×△ のどれかを押してください"); return;}
+if(!e.marks[2]) e.marks[2]="△"; if(!e.marks[3]) e.marks[3]="△"; /* v169: 非表示の3/20は△で保存（サーバー必須チェック対策） */
 const dupE = dupNameEntry(e.name, editing? editing.id : null);
 if(dupE){ formAlert("同じ名前が登録されています。修正する場合は、出欠表のその名前をクリックしてください。"); return; }
 suppressWelcome = true;
