@@ -2497,10 +2497,14 @@ function updateVoteUI(){
     const top = voteWorks().map(w=>[w, voteCounts[w.id] || 0]).filter(x=>x[1] > 0).sort((a,b)=>b[1]-a[1]).slice(0,5);
     const curNameEl = document.getElementById("voteName");
     const savedName = (curNameEl && curNameEl.value) || (function(){ try{ return localStorage.getItem("zke_voter_name") || ""; }catch(e){ return ""; } })();
-    rank.innerHTML = "<b>🎬 同窓会 第1部 上映作品アンケート</b><br>"
-      + "2027年3月13日（土）第1部で上映してほしい作品に投票してください（1人3票まで、もう一度押すと取り消し）。同窓会に参加しない方も投票できます。誰がどれに入れたかも表示されます。20分を超える作品は投票対象外です。『豪華絢爛タカクボ・スペシャル』は短編4本に分けて投票できます。<br>"
-      + "※アンケート結果の通り上映されるとは限りません！上映時間や作品の状態などで、幹事が決めさせていただきます。<br>"
-      + 'お名前：<input id="voteName" type="text" maxlength="30" placeholder="例：新田" value="' + esc(savedName) + '" onclick="event.stopPropagation()"> あなたは ' + myVotes.length + "/3 票"
+    const hearts = [0,1,2].map(i=> i < myVotes.length ? "🎬" : "🤍").join(" ");
+    rank.innerHTML = '<div style="text-align:center;padding:6px 0 2px"><div style="font-size:26px;font-weight:bold;color:#8a4b00">🎬 どれが見たい？</div>'
+      + '<div style="font-size:15px;margin-top:4px">2027年3月13日（土）第1部で上映してほしい作品、<b>おいしいのを3つ</b>選んでください！</div>'
+      + '<div style="font-size:20px;letter-spacing:4px;margin-top:6px">' + hearts + '</div>'
+      + '<div style="font-size:13px;color:#8a4b00">' + (myVotes.length >= 3 ? "3つ選べました！ありがとうございます🎉（もう一度押すと取り消して選び直せます）" : "あと " + (3 - myVotes.length) + " つ選べます") + '</div></div>'
+      + '<div style="text-align:center;margin:8px 0">お名前・ニックネーム：<input id="voteName" type="text" maxlength="30" placeholder="例：新田" value="' + esc(savedName) + '" onclick="event.stopPropagation()" style="font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid #d9b96a"></div>'
+      + "同窓会に参加しない方も投票できます。誰がどれに入れたかも表示されます。20分を超える作品は投票対象外です。『豪華絢爛タカクボ・スペシャル』は短編4本に分けて投票できます。<br>"
+      + "※アンケート結果の通り上映されるとは限りません！上映時間や作品の状態などで、幹事が決めさせていただきます。"
       + (top.length ? "<br>いまの上位：" + top.map((x,i)=>(i+1) + "位 " + esc(x[0].t) + "（" + x[1] + "票）").join(" ／ ") : "<br>まだ票はありません。見てみたい作品に投票してください。");
   }
 }
@@ -2514,7 +2518,7 @@ async function toggleVote(id){
   const nameEl = document.getElementById("voteName");
   let voterName = nameEl ? nameEl.value.trim() : "";
   if(!voterName){ try{ voterName = localStorage.getItem("zke_voter_name") || ""; }catch(e){} }
-  if(on && !voterName){ alert("先に上のお名前欄に名前を入れてください（誰が入れたか表示されます）。"); if(nameEl) nameEl.focus(); return; }
+  if(on && !voterName){ alert("先に上のお名前・ニックネーム欄に名前を入れてください（誰が入れたか表示されます）。"); if(nameEl) nameEl.focus(); return; }
   if(voterName){ try{ localStorage.setItem("zke_voter_name", voterName); }catch(e){} }
   if(on && myVotes.length >= 3){ alert("投票は1人3票までです。別の作品に入れたいときは、入れた票をもう一度押して取り消してください。"); return; }
   if(on){ myVotes.push(id); voteCounts[id] = (voteCounts[id] || 0) + 1; (voteVoters[id] = voteVoters[id] || []).push(voterName); }
