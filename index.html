@@ -138,6 +138,12 @@ table.grid td.cmt img.thumb{float:left;margin:0 6px 3px 0}
 .guide-red{display:inline-block;background:#e53935;color:#fff;font-weight:bold;border-radius:8px;padding:2px 10px;font-size:17px}
 #voteName{border:3px solid #e53935 !important;background:#fff !important;color:#111 !important;font-size:20px !important;padding:10px !important}
 .vote-steps{font-size:19px;line-height:2.1}
+#guideModal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9998;display:flex;align-items:center;justify-content:center}
+.guide-box{background:#1c1c1c;color:#fff;border:3px solid #e53935;border-radius:16px;padding:24px;max-width:520px;width:92%;font-size:20px;line-height:1.7}
+.guide-box input{width:100%;font-size:22px;padding:12px;border:3px solid #e53935;border-radius:10px;background:#fff;color:#111;box-sizing:border-box}
+.guide-bigbtn{background:#e53935;color:#fff;font-size:22px;font-weight:bold;border:0;border-radius:12px;padding:14px 28px;cursor:pointer;width:100%;margin-top:16px}
+#guideAssistant{position:fixed;left:12px;right:12px;bottom:12px;z-index:9997;background:#e53935;color:#fff;font-size:20px;font-weight:bold;border-radius:14px;padding:14px 18px;box-shadow:0 4px 20px rgba(0,0,0,.5);display:none}
+
 #thumbGate{color:#222;font-size:18px}
 #thumbGate .note{color:#555}
 @media (max-width:520px){.vote-row{flex-wrap:wrap}.vote-row img{width:52px;height:40px}.vote-pick{margin-left:auto}}
@@ -2493,15 +2499,44 @@ function thumbCard(w){
     + '</div>';
 }
 let voteSortByVotes=false; let voteSortByViews=true;
+
+/* ガイドアシスタント */
+function guideAssistant(html){ const a=document.getElementById("guideAssistant"); if(!a) return; if(html){a.innerHTML=html;a.style.display="block";}else a.style.display="none"; }
+function openGuide(){
+  closeGuide();
+  const m=document.createElement("div"); m.id="guideModal";
+  m.innerHTML='<div class="guide-box"><div style="font-size:26px;font-weight:bold">🎬 投票ガイド</div>'
+   +'<p><span class="guide-red">① ここを入力</span><br>お名前・ニックネームを入れてください</p>'
+   +'<input id="guideName" maxlength="30" placeholder="例：新田">'
+   +'<button type="button" class="guide-bigbtn" onclick="guideStep2()">次へ →</button>'
+   +'<button type="button" class="guide-bigbtn" style="background:#444" onclick="closeGuide()">ガイドを閉じる</button></div>';
+  document.body.appendChild(m);
+  const cur=(document.getElementById("voteName")||{}).value||""; document.getElementById("guideName").value=cur;
+  document.getElementById("guideName").focus();
+}
+function closeGuide(){ const m=document.getElementById("guideModal"); if(m)m.remove(); }
+function guideStep2(){
+  const n=document.getElementById("guideName").value.trim();
+  if(!n){ alert("お名前・ニックネームを入れてください"); return; }
+  const vn=document.getElementById("voteName"); if(vn){vn.value=n; vn.dispatchEvent(new Event("input"));}
+  closeGuide(); guideUpdate();
+  window.scrollTo({top:document.getElementById("thumbGrid").offsetTop,behavior:"smooth"});
+}
+function guideUpdate(){
+  const mine=myVotes.filter(id=>!isWantId(id)).length;
+  if(mine>=3) guideAssistant('🎉 <b>③ おしまい！</b> 3つ選べました。投票ありがとうございます！ <button type="button" onclick="guideAssistant(null)" style="float:right;font-size:18px;border:0;border-radius:8px;padding:4px 14px;cursor:pointer">閉じる</button>');
+  else guideAssistant('👉 <span style="background:#fff;color:#e53935;border-radius:8px;padding:1px 10px">② ここを押す</span> 見たい作品の「🎬 これ！」を押してください（あと<b>'+(3-mine)+'つ</b>）');
+}
+
 function toggleViewSort(){ voteSortByViews=!voteSortByViews; renderThumbs(); }
 function toggleVoteSort(){ voteSortByVotes=!voteSortByVotes; renderThumbs(); }
 function renderThumbs(){
   const g = document.getElementById("thumbGrid"); if(!g || !window.ZKE_THUMBS) return;
   if(voteSortByViews){
     const works = voteWorks().slice().sort((a,b)=>((VIEW_COUNTS[b.id]||0)-(VIEW_COUNTS[a.id]||0)));
-    g.innerHTML = '<div id="voteRank"></div><h3 class="thumb-group-title">👁 視聴回数順（Facebook・YouTube、2026-12-25調べ）</h3>' + works.map(thumbCard).join("");
+    g.innerHTML = '<div id="guideAssistant"></div><div id="voteRank"></div><h3 class="thumb-group-title">👁 視聴回数順（Facebook・YouTube、2026-12-25調べ）</h3>' + works.map(thumbCard).join("");
   }else{
-    g.innerHTML = '<div id="voteRank"></div>' + THUMB_GROUPS.map(([key, label]) => {
+    g.innerHTML = '<div id="guideAssistant"></div><div id="voteRank"></div>' + THUMB_GROUPS.map(([key, label]) => {
       let works = voteWorks().filter(w => w.id.split("-")[1] === key);
       if(voteSortByVotes) works = works.slice().sort((a,b)=>((voteCounts[b.id]||voteCounts[wantId(b.id)]||0)-(voteCounts[a.id]||voteCounts[wantId(a.id)]||0)));
       if(!works.length) return "";
@@ -2541,7 +2576,7 @@ function updateVoteUI(){
     const savedName = (curNameEl && curNameEl.value) || (function(){ try{ return localStorage.getItem("zke_voter_name") || ""; }catch(e){ return ""; } })();
     const picked = myVotes.filter(x=>!isWantId(x)).length;
     const hearts = [0,1,2].map(i=> i < picked ? "🎬" : "🤍").join(" ");
-    rank.innerHTML = '<img src="poster.jpg" alt="大同窓会 東京編" style="width:100%;border-radius:10px;display:block;margin:0 0 12px">' + '<div class="vote-steps"><b>投票の手順（この順番にやるだけです）</b><br><span class="guide-red">① ここを入力</span> 下の赤い枠にお名前・ニックネームを入れてください<br><span class="guide-red">② ここを押す</span> 見たい作品の「🎬 これ！」ボタンを押してください（<b>3つまで</b>）<br><span class="guide-red">③ おしまい</span> 押した時点で投票完了です。3つ選んだら終わりです。もう一度押すと取り消せます<br><button type="button" class="vote-pick" onclick="toggleVoteSort()">並び替え：票数順／いつもの順</button> <button type="button" class="vote-pick" onclick="toggleViewSort()">👁 視聴回数順／グループ順</button><br>※20分を超える作品は対象外ですが、「対象外だけど観たい！」ボタンで気持ちを伝えられます（3つの枠とは別です）。</div>'
+    rank.innerHTML = '<img src="poster.jpg" alt="大同窓会 東京編" style="width:100%;border-radius:10px;display:block;margin:0 0 12px">' + '<div class="vote-steps"><b>投票の手順（この順番にやるだけです）</b> <button type="button" class="guide-red" style="border:0;cursor:pointer" onclick="openGuide()">▶ ガイドを開く</button><br><span class="guide-red">① ここを入力</span> 下の赤い枠にお名前・ニックネームを入れてください<br><span class="guide-red">② ここを押す</span> 見たい作品の「🎬 これ！」ボタンを押してください（<b>3つまで</b>）<br><span class="guide-red">③ おしまい</span> 押した時点で投票完了です。3つ選んだら終わりです。もう一度押すと取り消せます<br><button type="button" class="vote-pick" onclick="toggleVoteSort()">並び替え：票数順／いつもの順</button> <button type="button" class="vote-pick" onclick="toggleViewSort()">👁 視聴回数順／グループ順</button><br>※20分を超える作品は対象外ですが、「対象外だけど観たい！」ボタンで気持ちを伝えられます（3つの枠とは別です）。</div>'
       + '<div style="text-align:center;padding:6px 0 2px"><div style="font-size:28px;font-weight:bold;color:#ffb74d">🎬 どれが見たい？</div>'
       + '<div style="font-size:15px;margin-top:4px">2027年3月13日（土）第1部で上映してほしい作品、<b>おいしいのを3つ</b>選んでください！</div>'
       + '<div style="font-size:20px;letter-spacing:4px;margin-top:6px">' + hearts + '</div>'
