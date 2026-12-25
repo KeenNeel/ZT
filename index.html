@@ -2482,7 +2482,7 @@ function voteWorks(){
       ["烈！南斗萬亡拳","家庭教はつらいよ","原始猿人オテモヤン","ZIGZAG"].forEach((t,i)=>{
         out.push(Object.assign({},w,{id:"work-1-19"+(i+1),no:"1-19-"+(i+1),t:t,len:"―",note:"『豪華絢爛タカクボ・スペシャル』短編"+(i+1)+"/4"}));
       });
-    }else out.push(w);
+    }else if((lenSec(w.len)||0) <= 1200) out.push(w);
   });
   return out;
 }
@@ -2583,7 +2583,7 @@ function updateVoteUI(){
       + '<div style="text-align:center;margin:14px 0"><div style="font-size:20px;font-weight:bold;margin-bottom:6px">① お名前・ニックネーム</div><input id="voteName" type="text" maxlength="30" placeholder="例：新田" value="' + esc(savedName) + '" onclick="event.stopPropagation()" style="width:min(420px,90%);text-align:center"></div>'
       + '<div style="text-align:center;font-size:22px">' + hearts + '</div>'
       + '<div style="text-align:center;font-size:19px;color:#ffcf87;margin-bottom:8px">' + (picked >= 5 ? "③ 5つ選べました！ありがとうございます🎉" : "② 下にスクロールしながら作品を選んでください。あと " + (5 - picked) + " つ選んでください") + '</div>'
-      + '<div style="font-size:15px;color:#ccc">参加しない方も投票できます。誰がどれに入れたか表示されます。20分を超える作品は対象外ですが「対象外だけど観たい！」で気持ちを伝えられます（5つの枠とは別で、いくつでも押せます）。結果の通り上映されるとは限りません。</div>'
+      + '<div style="font-size:15px;color:#ccc">参加しない方も投票できます。誰がどれに入れたか表示されます。20分を超える作品は載せていません。結果の通り上映されるとは限りません。</div>'
       + '<div style="text-align:right;margin-top:8px"><button type="button" class="vote-pick" onclick="toggleViewSort()">👁 視聴回数順／グループ順</button> <button type="button" class="vote-pick" onclick="toggleVoteSort()">票数順／いつもの順</button></div>'
       + (function(){
           const totalVotes = Object.keys(voteCounts).filter(k=>!isWantId(k)).reduce((s,k)=>s+(voteCounts[k]||0),0);
