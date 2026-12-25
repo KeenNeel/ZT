@@ -2528,6 +2528,16 @@ function guideUpdate(){
   else guideAssistant('👉 <span style="background:#fff;color:#e53935;border-radius:8px;padding:1px 10px">② ここを押す</span> 下にスクロールしながら、見たい作品の「🎬 これ！」を押してください（あと<b>'+(5-mine)+'つ</b>）');
 }
 
+
+async function sendFreeRequest(){
+  const name=(document.getElementById("voteName")||{}).value.trim();
+  const text=(document.getElementById("freeReq")||{}).value.trim();
+  if(!name){ alert("先に①お名前・ニックネームを入れてください"); return; }
+  if(!text){ alert("リクエストしたい作品名を入れてください"); return; }
+  try{ await postJSON({action:"message", name, message:"【上映リクエスト（その他）】"+text}); alert("リクエストを幹事に送りました。ありがとうございます！"); document.getElementById("freeReq").value=""; }
+  catch(e){ alert("送信できませんでした。もう一度お試しください"); }
+}
+
 function toggleViewSort(){ voteSortByViews=!voteSortByViews; renderThumbs(); }
 function toggleVoteSort(){ voteSortByVotes=!voteSortByVotes; renderThumbs(); }
 function renderThumbs(){
@@ -2583,7 +2593,7 @@ function updateVoteUI(){
       + '<div style="text-align:center;margin:14px 0"><div style="font-size:20px;font-weight:bold;margin-bottom:6px">① お名前・ニックネーム</div><input id="voteName" type="text" maxlength="30" placeholder="例：新田" value="' + esc(savedName) + '" onclick="event.stopPropagation()" style="width:min(420px,90%);text-align:center"></div>'
       + '<div style="text-align:center;font-size:22px">' + hearts + '</div>'
       + '<div style="text-align:center;font-size:19px;color:#ffcf87;margin-bottom:8px">' + (picked >= 5 ? "③ 5つ選べました！ありがとうございます🎉" : "② 下にスクロールしながら作品を選んでください。あと " + (5 - picked) + " つ選んでください") + '</div>'
-      + '<div style="font-size:15px;color:#ccc">参加しない方も投票できます。誰がどれに入れたか表示されます。20分を超える作品は載せていません。結果の通り上映されるとは限りません。</div>'
+      + '<div style="font-size:15px;color:#ccc">参加しない方も投票できます。誰がどれに入れたか表示されます。20分を超える作品は載せていません。<div style="margin-top:14px;border:2px dashed #ffb74d;border-radius:12px;padding:14px"><div style="font-size:20px;font-weight:bold">その他（自由記入）</div><div style="font-size:16px;margin:6px 0">リストにない作品を見たいときは、ここに書いて送ってください。※リクエストされてもデータがなければ上映できません。</div><input id="freeReq" type="text" maxlength="100" placeholder="例：○○○（作品名）" style="width:min(420px,90%);font-size:19px;padding:10px;border-radius:10px;border:3px solid #ffb74d;background:#fff;color:#111"><br><button type="button" class="guide-bigbtn" style="width:auto" onclick="sendFreeRequest()">幹事に送る</button></div>結果の通り上映されるとは限りません。</div>'
       + '<div style="text-align:right;margin-top:8px"><button type="button" class="vote-pick" onclick="toggleViewSort()">👁 視聴回数順／グループ順</button> <button type="button" class="vote-pick" onclick="toggleVoteSort()">票数順／いつもの順</button></div>'
       + (function(){
           const totalVotes = Object.keys(voteCounts).filter(k=>!isWantId(k)).reduce((s,k)=>s+(voteCounts[k]||0),0);
