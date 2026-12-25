@@ -2534,7 +2534,7 @@ async function sendFreeRequest(){
   const text=(document.getElementById("freeReq")||{}).value.trim();
   if(!name){ alert("先に①お名前・ニックネームを入れてください"); return; }
   if(!text){ alert("リクエストしたい作品名を入れてください"); return; }
-  try{ await postJSON({action:"message", name, message:"【上映リクエスト（その他）】"+text}); alert("リクエストを幹事に送りました。ありがとうございます！"); document.getElementById("freeReq").value=""; }
+  try{ await postData({action:"message", name, message:"【上映リクエスト（その他）】"+text}); alert("リクエストを幹事に送りました。ありがとうございます！"); document.getElementById("freeReq").value=""; }
   catch(e){ alert("送信できませんでした。もう一度お試しください"); }
 }
 
